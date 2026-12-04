@@ -1,5 +1,5 @@
 //! Verification cost breakdown for the Weil pairing compression note on
-//! round 3: level I, every component of the standard path and of the
+//! round 3: levels I, III and V (one test each), every component of the standard path and of the
 //! compressed path timed on a copy of the state its own path feeds it, on
 //! each of the 100 KAT vectors (the median of 200 iterations after 5
 //! warm-ups per vector), reported as the median over the vectors. The
@@ -42,9 +42,11 @@ use sqisign_verify::sqisign::{
 };
 use sqisign_verify::theta::chain::theta_chain_compute_and_eval;
 use sqisign_verify::theta::{ChainMode, ThetaCoupleCurve, ThetaKernelCouplePoints};
-use sqisign_verify::{Level, Level1};
+use sqisign_verify::{Level, Level1, Level3, Level5};
 
 const KAT_L1: &str = include_str!("../kat/PQCsignKAT_270_SQIsign_p324_3.rsp");
+const KAT_L3: &str = include_str!("../kat/PQCsignKAT_417_SQIsign_p500_27.rsp");
+const KAT_L5: &str = include_str!("../kat/PQCsignKAT_549_SQIsign_p664_17.rsp");
 
 const ITERS: usize = 200;
 
@@ -762,4 +764,14 @@ fn compressed_bytes_of(params: &VerifyParams) -> usize {
 #[test]
 fn paper_timing_level1_breakdown() {
     print!("{}", breakdown::<Level1>("level I (p324_3)", KAT_L1));
+}
+
+#[test]
+fn paper_timing_level3_breakdown() {
+    print!("{}", breakdown::<Level3>("level III (p500_27)", KAT_L3));
+}
+
+#[test]
+fn paper_timing_level5_breakdown() {
+    print!("{}", breakdown::<Level5>("level V (p664_17)", KAT_L5));
 }

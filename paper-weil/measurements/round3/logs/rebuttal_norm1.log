@@ -1,0 +1,31 @@
+    Finished `release` profile [optimized] target(s) in 0.06s
+     Running tests/paper_norm1.rs (target/release/deps/paper_norm1-58a238141e09ce93)
+
+running 3 tests
+test paper_norm1_level1 ... ==== level I (p324_3): 100 KAT vectors, N = 198; kernels: x86-64 assembly (mulx, adcx, adox) ====
+g * conj(g) == 1: 100/100; h * conj(h) == 1: 100/100
+g^-1 == conj(g): 100/100; h^-1 == conj(h): 100/100
+dlog from the conjugates == dlog from the inverses: 100/100
+g of order exactly 2^N: 100/100
+two inversions 14.89 us, two conjugations 0.032 us (per vector the median of 2000 iterations after 20 warm-ups, then the median over the vectors)
+inversions and discrete logarithm 202.0 us, conjugations and discrete logarithm 187.0 us, saving 15.0 us (7.4%)
+ok
+test paper_norm1_level3 ... ==== level III (p500_27): 100 KAT vectors, N = 304; kernels: x86-64 assembly (mulx, adcx, adox) ====
+g * conj(g) == 1: 100/100; h * conj(h) == 1: 100/100
+g^-1 == conj(g): 100/100; h^-1 == conj(h): 100/100
+dlog from the conjugates == dlog from the inverses: 100/100
+g of order exactly 2^N: 100/100
+two inversions 34.90 us, two conjugations 0.036 us (per vector the median of 2000 iterations after 20 warm-ups, then the median over the vectors)
+inversions and discrete logarithm 507.9 us, conjugations and discrete logarithm 472.3 us, saving 35.6 us (7.0%)
+ok
+test paper_norm1_level5 ... ==== level V (p664_17): 100 KAT vectors, N = 402; kernels: x86-64 assembly (mulx, adcx, adox) ====
+g * conj(g) == 1: 100/100; h * conj(h) == 1: 100/100
+g^-1 == conj(g): 100/100; h^-1 == conj(h): 100/100
+dlog from the conjugates == dlog from the inverses: 100/100
+g of order exactly 2^N: 100/100
+two inversions 82.29 us, two conjugations 0.043 us (per vector the median of 2000 iterations after 20 warm-ups, then the median over the vectors)
+inversions and discrete logarithm 1345.8 us, conjugations and discrete logarithm 1262.2 us, saving 83.6 us (6.2%)
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 836.80s
+

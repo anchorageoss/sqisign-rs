@@ -1,0 +1,118 @@
+Machine record of the rebuttal runs of 2026-12-04 (rebuttal_timing_1.log, rebuttal_norm1.log, rebuttal_timing_2.log)
+
+==== first pass: paper_timing into rebuttal_timing_1.log, then paper_norm1 into rebuttal_norm1.log ====
+date: 2026-12-04 02:01:39 UTC
+rustc: rustc 1.99.0 (b940084d7 2026-09-28)
+cargo: cargo 1.99.0 (5f94df478 2026-08-27)
+toolchain selected with RUSTUP_TOOLCHAIN=1.99.0-x86_64-unknown-linux-gnu (rust-toolchain.toml says stable, which is rustc 1.100.0 (0ef1bc386 2026-11-09) on this machine)
+git: branch fix/compressed-nbt, head b5bb2fb58b1da971ab52dc57482756807a007ddc
+kernel: Linux 6.12.110+
+pinned to cpu 13 with taskset; its SMT sibling is cpu 29
+governor of cpu 13: not exposed
+load average before the run (1, 5, 15 minutes): 0.08 0.34 0.28
+waited 280 seconds for the 1-minute load to fall under 0.10 (limit 1800)
+busy share over 5 seconds before the run: cpu 13 0.40%, cpu 29 1.00%
+language servers paused with SIGSTOP for the run (pids): 2903457 2903668 2903669 2904664 
+builds running: 0
+paper_timing start: 2026-12-04 02:01:49 UTC, load 0.07 0.32 0.28
+paper_timing end: 2026-12-04 03:10:19 UTC, load 1.15 1.13 1.09
+paper_norm1 start: 2026-12-04 03:10:19 UTC, load 1.15 1.13 1.09
+paper_norm1 end: 2026-12-04 03:24:16 UTC, load 1.05 1.08 1.08
+
+==== second pass: paper_timing into rebuttal_timing_2.log ====
+date: 2026-12-04 03:28:18 UTC
+rustc: rustc 1.99.0 (b940084d7 2026-09-28)
+cargo: cargo 1.99.0 (5f94df478 2026-08-27)
+toolchain selected with RUSTUP_TOOLCHAIN=1.99.0-x86_64-unknown-linux-gnu (rust-toolchain.toml says stable, which is rustc 1.100.0 (0ef1bc386 2026-11-09) on this machine)
+git: branch fix/compressed-nbt, head b5bb2fb58b1da971ab52dc57482756807a007ddc
+kernel: Linux 6.12.110+
+pinned to cpu 13 with taskset; its SMT sibling is cpu 29
+governor of cpu 13: not exposed
+load average before the run (1, 5, 15 minutes): 0.09 0.59 0.88
+waited 230 seconds for the 1-minute load to fall under 0.10 (limit 1800)
+busy share over 5 seconds before the run: cpu 13 0.40%, cpu 29 0.40%
+language servers paused with SIGSTOP for the run (pids): 2903457 2903668 2903669 2904664 
+builds running: 0
+paper_timing start: 2026-12-04 03:28:28 UTC, load 0.15 0.59 0.88
+paper_timing end: 2026-12-04 04:37:04 UTC, load 1.27 1.15 1.10
+
+uptime at the end:  04:37:57 up 51 days, 22:39
+
+---- lscpu ----
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           46 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  32
+On-line CPU(s) list:                     0-31
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   85
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+Socket(s):                               2
+Stepping:                                7
+BogoMIPS:                                5600.49
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat avx512_vnni md_clear arch_capabilities
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               512 KiB (16 instances)
+L1i cache:                               512 KiB (16 instances)
+L2 cache:                                16 MiB (16 instances)
+L3 cache:                                66 MiB (2 instances)
+NUMA node(s):                            2
+NUMA node0 CPU(s):                       0-7,16-23
+NUMA node1 CPU(s):                       8-15,24-31
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; Enhanced IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+Vulnerability Vmscape:                   Not affected
+
+---- lscpu -e ----
+CPU NODE SOCKET CORE L1d:L1i:L2:L3 ONLINE
+  0    0      0    0 0:0:0:0          yes
+  1    0      0    1 1:1:1:0          yes
+  2    0      0    2 2:2:2:0          yes
+  3    0      0    3 3:3:3:0          yes
+  4    0      0    4 4:4:4:0          yes
+  5    0      0    5 5:5:5:0          yes
+  6    0      0    6 6:6:6:0          yes
+  7    0      0    7 7:7:7:0          yes
+  8    1      1    8 8:8:8:1          yes
+  9    1      1    9 9:9:9:1          yes
+ 10    1      1   10 10:10:10:1       yes
+ 11    1      1   11 11:11:11:1       yes
+ 12    1      1   12 12:12:12:1       yes
+ 13    1      1   13 13:13:13:1       yes
+ 14    1      1   14 14:14:14:1       yes
+ 15    1      1   15 15:15:15:1       yes
+ 16    0      0    0 0:0:0:0          yes
+ 17    0      0    1 1:1:1:0          yes
+ 18    0      0    2 2:2:2:0          yes
+ 19    0      0    3 3:3:3:0          yes
+ 20    0      0    4 4:4:4:0          yes
+ 21    0      0    5 5:5:5:0          yes
+ 22    0      0    6 6:6:6:0          yes
+ 23    0      0    7 7:7:7:0          yes
+ 24    1      1    8 8:8:8:1          yes
+ 25    1      1    9 9:9:9:1          yes
+ 26    1      1   10 10:10:10:1       yes
+ 27    1      1   11 11:11:11:1       yes
+ 28    1      1   12 12:12:12:1       yes
+ 29    1      1   13 13:13:13:1       yes
+ 30    1      1   14 14:14:14:1       yes
+ 31    1      1   15 15:15:15:1       yes
