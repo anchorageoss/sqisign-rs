@@ -1,0 +1,70 @@
+    Finished `release` profile [optimized] target(s) in 0.07s
+     Running tests/paper_timing.rs (target/release/deps/paper_timing-0e16228b68e9a85d)
+
+running 3 tests
+test paper_timing_level1_breakdown ... ==== level I (p324_3): 100 KAT vectors, e_rsp = 196, N = 198, signature 200 bytes, compressed 174 bytes; per vector the median of 200 iterations after 5 warm-ups, then over the vectors the median (min, max); kernels: x86-64 assembly (mulx, adcx, adox) ====
+component (microseconds)                              S med    S min    S max      C med    C min    C max
+decoding                                                0.3      0.3      0.3        3.0      3.0      3.0
+E_aux from A_aux                                        0.2      0.2      0.2        0.2      0.2      0.2
+challenge derivation E_pk -> E_chl                    590.2    587.3    593.8      590.2    587.3    594.1
+bases from the hints at 2^N, both curves              207.6    207.4    212.6      207.6    207.4    210.4
+two Weil pairings at 2^N                                  -        -        -      555.6    552.6    558.6
+two inversions and the discrete logarithm                 -        -        -      198.4    196.9    200.9
+det M and the dropped entry                               -        -        -        0.4      0.4      0.5
+matrix range and normal-form check                      0.0      0.0      0.0        0.0      0.0      0.0
+basis change, apply M                                 384.6    353.4    672.8      389.0    353.4    669.1
+(2^e_rsp, 2^e_rsp) theta chain to E_com              3049.8   3041.4   3071.0     3050.4   3042.9   3069.8
+challenge hash and compare                             15.3      9.2     21.3       15.3      9.2     21.3
+Tate: bases from the hints at 2^m*, both curves           -        -        -      123.1    122.0    123.8
+Tate: two ladders at 2^m*                                 -        -        -      389.2    387.6    391.1
+Tate: reduction of the bases to 2^N                       -        -        -      117.0    116.8    117.4
+sum of component medians                             4248.0                       5010.0                  
+FULL verification from bytes, prepared key           4254.5   4214.4   4539.4     5017.8   4975.5   5307.7
+integrated overhead, the components the compressed path adds (pairings 555.6 + inversions and dlog 198.4 + recovery 0.4 + decoding 3.0 - 0.3): 757.0 us, 17.8% of the standard verification (4254.5 us); full medians differ by 763.3 us (17.9%)
+pairing stage, medians over the vectors: Weil (bases at 2^N + two Weil pairings, the two table rows) 763.2 us; Tate (bases at 2^m* + two ladders + reduction to 2^N, m* = 261) 629.4 us; saving 133.8 us (17.5%); overhead with the Tate ladders 623.2 us, 14.6% of the standard verification
+ok
+test paper_timing_level3_breakdown ... ==== level III (p500_27): 100 KAT vectors, e_rsp = 302, N = 304, signature 306 bytes, compressed 267 bytes; per vector the median of 200 iterations after 5 warm-ups, then over the vectors the median (min, max); kernels: x86-64 assembly (mulx, adcx, adox) ====
+component (microseconds)                              S med    S min    S max      C med    C min    C max
+decoding                                                0.4      0.4      0.4        4.9      4.9      4.9
+E_aux from A_aux                                        0.2      0.2      0.2        0.2      0.2      0.2
+challenge derivation E_pk -> E_chl                   1396.7   1393.0   1402.2     1396.3   1392.0   1403.0
+bases from the hints at 2^N, both curves              523.3    521.4    527.0      523.3    521.5    526.5
+two Weil pairings at 2^N                                  -        -        -     1367.9   1364.5   1372.6
+two inversions and the discrete logarithm                 -        -        -      505.1    503.5    507.5
+det M and the dropped entry                               -        -        -        0.5      0.5      0.5
+matrix range and normal-form check                      0.0      0.0      0.0        0.0      0.0      0.0
+basis change, apply M                                 894.9    843.2   1625.7      889.5    841.9   1622.2
+(2^e_rsp, 2^e_rsp) theta chain to E_com              7761.4   7745.4   7785.8     7765.0   7739.4   7798.3
+challenge hash and compare                             25.9     19.9     31.9       25.9     19.9     46.0
+Tate: bases from the hints at 2^m*, both curves           -        -        -      311.1    307.9    314.3
+Tate: two ladders at 2^m*                                 -        -        -      950.3    946.9    955.7
+Tate: reduction of the bases to 2^N                       -        -        -      286.6    281.8    287.9
+sum of component medians                            10602.8                      12478.6                  
+FULL verification from bytes, prepared key          10609.5  10542.4  11331.2    12509.0  12426.0  13233.0
+integrated overhead, the components the compressed path adds (pairings 1367.9 + inversions and dlog 505.1 + recovery 0.5 + decoding 4.9 - 0.4): 1878.0 us, 17.7% of the standard verification (10609.5 us); full medians differ by 1899.5 us (17.9%)
+pairing stage, medians over the vectors: Weil (bases at 2^N + two Weil pairings, the two table rows) 1891.2 us; Tate (bases at 2^m* + two ladders + reduction to 2^N, m* = 402) 1548.1 us; saving 343.1 us (18.1%); overhead with the Tate ladders 1534.9 us, 14.5% of the standard verification
+ok
+test paper_timing_level5_breakdown ... ==== level V (p664_17): 100 KAT vectors, e_rsp = 400, N = 402, signature 406 bytes, compressed 352 bytes; per vector the median of 200 iterations after 5 warm-ups, then over the vectors the median (min, max); kernels: x86-64 assembly (mulx, adcx, adox) ====
+component (microseconds)                              S med    S min    S max      C med    C min    C max
+decoding                                                0.5      0.5      0.5        6.5      6.5      6.5
+E_aux from A_aux                                        0.3      0.3      0.3        0.3      0.3      0.4
+challenge derivation E_pk -> E_chl                   3862.7   3851.7   3899.5     3863.4   3849.1   3892.7
+bases from the hints at 2^N, both curves             1336.3   1332.6   1346.5     1335.5   1332.2   1347.3
+two Weil pairings at 2^N                                  -        -        -     3588.6   3578.3   3610.3
+two inversions and the discrete logarithm                 -        -        -     1336.8   1333.7   1344.6
+det M and the dropped entry                               -        -        -        0.8      0.8      0.8
+matrix range and normal-form check                      0.0      0.0      0.0        0.0      0.0      0.0
+basis change, apply M                                2288.9   2169.8   4171.0     2291.0   2163.1   4217.1
+(2^e_rsp, 2^e_rsp) theta chain to E_com             21434.5  21333.2  21593.6    21429.8  21338.3  21555.2
+challenge hash and compare                             50.3     44.2     56.2       50.1     44.0     56.3
+Tate: bases from the hints at 2^m*, both curves           -        -        -      780.4    778.1    793.9
+Tate: two ladders at 2^m*                                 -        -        -     2498.0   2490.7   2511.8
+Tate: reduction of the bases to 2^N                       -        -        -      730.1    728.2    736.3
+sum of component medians                            28973.6                      33902.8                  
+FULL verification from bytes, prepared key          29053.6  28801.1  30979.7    34135.0  33908.3  35949.5
+integrated overhead, the components the compressed path adds (pairings 3588.6 + inversions and dlog 1336.8 + recovery 0.8 + decoding 6.5 - 0.5): 4932.2 us, 17.0% of the standard verification (29053.6 us); full medians differ by 5081.3 us (17.5%)
+pairing stage, medians over the vectors: Weil (bases at 2^N + two Weil pairings, the two table rows) 4924.1 us; Tate (bases at 2^m* + two ladders + reduction to 2^N, m* = 533) 4008.6 us; saving 915.5 us (18.6%); overhead with the Tate ladders 4016.7 us, 13.8% of the standard verification
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4110.12s
+
