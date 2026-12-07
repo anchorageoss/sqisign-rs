@@ -94,6 +94,13 @@ conversion of round-2 keys or signatures.
   two-point verifier with two half-chains, and 0.54 of its peak heap.
   Tests: `crates/sqisign-rs/tests/one_half.rs`. Struct literals of
   `HdVerifyOptions` need the new field.
+- The compact signer reduces its response lattice once per commitment
+  instead of once per sample (`quat::lattice::BallSampler`): the same
+  signature bytes and the same sample counts for the same key, message and
+  randomness (`crates/sqisign-rs/tests/response_loop.rs`, against the old
+  loop kept behind the feature `reference-loop`). Signing medians go from
+  356 / 902 / 1707 to 46 / 143 / 285 megacycles at levels I / III / V
+  (`paper-dim4/bench/sessions/2026-12-07-fast-sign`).
 - The compact signature is bit-packed: `A_com` as two `⌈log2 p⌉`-bit
   integers, `(q − 3)/4` in `e − 2` bits, three scalars of `r` bits, two
   hint bytes, least significant bit first, zero padding: 139 / 212 / 278
