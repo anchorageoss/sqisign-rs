@@ -43,8 +43,8 @@ use sqisign_rs::mp::ShakeRng;
 use sqisign_rs::sqisign::{level1, level3, level5, Params};
 use sqisign_verify::hd::{
     challenge_limbs, hd_verify_bytes_with, hd_verify_profiled_full, parse_public_key,
-    parse_signature,
-    HdLevel, HdSignature, HdVerifyOptions, KernelPoints, SLOTS, SLOT_NAMES,
+    parse_signature, HalfChains, HdLevel, HdSignature, HdVerifyOptions, KernelPoints, SLOTS,
+    SLOT_NAMES,
 };
 use sqisign_verify::{P324_3, P500_27, P664_17};
 
@@ -198,7 +198,10 @@ fn compact<T: Timer, L: HdLevel, const N: usize>(
             let (_, s) =
                 compact_sign_stats::<L, N>(params, &pk, &sk, &i.to_le_bytes(), &mut r, &mut sig)
                     .unwrap();
-            format!("{};{};{}", s.response_samples, s.primality_tests, s.restarts)
+            format!(
+                "{};{};{}",
+                s.response_samples, s.primality_tests, s.restarts
+            )
         });
     }
 
@@ -218,6 +221,7 @@ fn compact<T: Timer, L: HdLevel, const N: usize>(
     for (name, mode) in MODES {
         let opts = HdVerifyOptions {
             kernel_points: mode,
+            ..Default::default()
         };
         let mut f = Raw::open(
             raw,
@@ -239,10 +243,37 @@ fn compact<T: Timer, L: HdLevel, const N: usize>(
         }
     }
 
+    // the same signatures with one half-chain (HalfChains::One), four points and two
+    for (name, mode) in [MODES[0], MODES[1]] {
+        let opts = HdVerifyOptions {
+            kernel_points: mode,
+            half_chains: HalfChains::One,
+        };
+        let mut f = Raw::open(
+            raw,
+            &format!("dim4-{level}-verify-{name}-onehalf"),
+            &format!("compact | {level} | verify from bytes ({pk_len} + {sig_len} bytes, packed layout), {mode:?}, one half-chain, {sigs} signatures x {runs_per_sig} runs in turn; extra = signature;fell back F1;fell back F2"),
+        );
+        for it in 0..sigs * runs_per_sig {
+            let j = it % sigs;
+            let (s, msg) = &set[j];
+            f.time::<T, _>(|| {
+                let (verdict, report) =
+                    hd_verify_bytes_with::<L>(black_box(s), black_box(&pkb), msg, &opts);
+                assert_eq!(verdict, Ok(()));
+                format!(
+                    "{j};{};{}",
+                    report.fell_back[0] as u8, report.fell_back[1] as u8
+                )
+            });
+        }
+    }
+
     // the phase profile, four points and two
     for (name, mode) in [MODES[0], MODES[1]] {
         let opts = HdVerifyOptions {
             kernel_points: mode,
+            ..Default::default()
         };
         let mut file = File::create(raw.join(format!("dim4-{level}-profile-{name}.csv"))).unwrap();
         writeln!(file, "# compact | {level} | phase profile of verify from bytes, {mode:?}: per phase, both half-chains added, in the unit of the timer ({}): cycles with rdtsc, nanoseconds with the wall clock; total = around decode and verify", T::NAME).unwrap();
@@ -304,12 +335,18 @@ fn run_blocks<T: Timer>(raw: &Path, only: &Option<String>) {
     const N5: usize = sqisign_rs::precomp::p664_17::IBZ_NLIMBS;
     let want = |b: &str| only.as_deref().is_none_or(|o| o == b);
     let blocks: [(&str, Box<dyn Fn()>); 6] = [
-        ("dim2-I", Box::new(|| dim2::<T, sqisign_rs::Level1>("I", raw))),
+        (
+            "dim2-I",
+            Box::new(|| dim2::<T, sqisign_rs::Level1>("I", raw)),
+        ),
         (
             "dim2-III",
             Box::new(|| dim2::<T, sqisign_rs::Level3>("III", raw)),
         ),
-        ("dim2-V", Box::new(|| dim2::<T, sqisign_rs::Level5>("V", raw))),
+        (
+            "dim2-V",
+            Box::new(|| dim2::<T, sqisign_rs::Level5>("V", raw)),
+        ),
         (
             "dim4-I",
             Box::new(|| compact::<T, P324_3, N1>("I", &level1(), 52, 100, 5, 40, raw)),

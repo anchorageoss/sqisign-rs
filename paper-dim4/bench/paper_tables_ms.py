@@ -41,6 +41,11 @@ for lvl in ("I", "III", "V"):
     print(f"| Rust, dimension 4 (compact) | {lvl} | {cell(ms(f'dim4-{lvl}-keygen'))} | {cell(ms(f'dim4-{lvl}-sign'))} | {cell(four)} | {four / d2:.1f} |")
     print(f"| two points | {lvl} | | | {cell(two)} | {two / d2:.1f} |")
     print(f"| two points, no check at the gluing | {lvl} | | | {cell(nc)} | {nc / d2:.1f} |")
+    # one half-chain (HalfChains::One): present from the sessions that measure it
+    if f"dim4-{lvl}-verify-two-onehalf" in R:
+        one4, one2 = ms(f"dim4-{lvl}-verify-four-onehalf"), ms(f"dim4-{lvl}-verify-two-onehalf")
+        print(f"| four points, one half-chain | {lvl} | | | {cell(one4)} | {one4 / d2:.1f} |")
+        print(f"| two points, one half-chain | {lvl} | | | {cell(one2)} | {one2 / d2:.1f} |")
 print()
 print("## Two-point over four-point verification")
 print()
@@ -49,6 +54,15 @@ print("|---|---|---:|")
 for lvl in ("I", "III", "V"):
     four, two = ms(f"dim4-{lvl}-verify-four"), ms(f"dim4-{lvl}-verify-two")
     print(f"| {lvl} | {two:.2f} / {four:.2f} | {two / four:.2f} |")
+if all(f"dim4-{lvl}-verify-two-onehalf" in R for lvl in ("I", "III", "V")):
+    print()
+    print("## One half-chain over two, two points")
+    print()
+    print("| level | one / two | ratio | over four points, two half-chains |")
+    print("|---|---|---:|---:|")
+    for lvl in ("I", "III", "V"):
+        four, two, one = ms(f"dim4-{lvl}-verify-four"), ms(f"dim4-{lvl}-verify-two"), ms(f"dim4-{lvl}-verify-two-onehalf")
+        print(f"| {lvl} | {one:.2f} / {two:.2f} | {one / two:.2f} | {one / four:.2f} |")
 L = N["loop"]
 print()
 print("## The good-degree loop at level I")

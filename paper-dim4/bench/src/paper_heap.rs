@@ -22,7 +22,9 @@ use sqisign_rs::compact::{
 };
 use sqisign_rs::mp::ShakeRng;
 use sqisign_rs::sqisign::{level1, level3, level5, Params};
-use sqisign_verify::hd::{hd_verify_bytes_with, HdLevel, HdVerifyOptions, KernelPoints};
+use sqisign_verify::hd::{
+    hd_verify_bytes_with, HalfChains, HdLevel, HdVerifyOptions, KernelPoints,
+};
 use sqisign_verify::{P324_3, P500_27, P664_17};
 
 struct Counting;
@@ -72,11 +74,7 @@ fn peak<T>(f: impl FnOnce() -> T) -> (T, usize, usize) {
     PEAK.store(base, Relaxed);
     let c0 = COUNT.load(Relaxed);
     let r = f();
-    (
-        r,
-        PEAK.load(Relaxed) - base,
-        COUNT.load(Relaxed) - c0,
-    )
+    (r, PEAK.load(Relaxed) - base, COUNT.load(Relaxed) - c0)
 }
 
 fn compact<L: HdLevel, const N: usize>(level: &str, params: &Params<N>, out: &mut fs::File) {
@@ -88,12 +86,19 @@ fn compact<L: HdLevel, const N: usize>(level: &str, params: &Params<N>, out: &mu
         let msg = format!("heap {j}").into_bytes();
         let mut sig = vec![0u8; compact_signature_bytes::<L>()];
         compact_sign::<L, N>(params, &pk, &sk, &msg, &mut r, &mut sig).unwrap();
-        for (name, mode) in [
-            ("four", KernelPoints::Four),
-            ("two", KernelPoints::TwoWithImageCheck),
+        for (name, mode, half_chains) in [
+            ("four", KernelPoints::Four, HalfChains::Two),
+            ("two", KernelPoints::TwoWithImageCheck, HalfChains::Two),
+            ("four-onehalf", KernelPoints::Four, HalfChains::One),
+            (
+                "two-onehalf",
+                KernelPoints::TwoWithImageCheck,
+                HalfChains::One,
+            ),
         ] {
             let opts = HdVerifyOptions {
                 kernel_points: mode,
+                half_chains,
             };
             let ((verdict, _), bytes, n) =
                 peak(|| hd_verify_bytes_with::<L>(&sig, &pkb, &msg, &opts));

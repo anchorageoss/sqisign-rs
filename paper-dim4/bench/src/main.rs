@@ -304,6 +304,7 @@ fn dim4_verify(a: &Args, raw_dir: &Path, name: &str, mode: KernelPoints, label: 
     let set = signature_set(a);
     let opts = HdVerifyOptions {
         kernel_points: mode,
+        ..Default::default()
     };
     let mut raw = Raw::open(
         raw_dir,
@@ -333,6 +334,7 @@ fn profile(a: &Args, raw_dir: &Path, name: &str, mode: KernelPoints, label: &str
     let set = signature_set(a);
     let opts = HdVerifyOptions {
         kernel_points: mode,
+        ..Default::default()
     };
     let path = raw_dir.join(format!("{name}.csv"));
     let new = !path.exists();
@@ -774,7 +776,11 @@ fn basis_dim2(a: &Args, raw_dir: &Path) {
         .unwrap();
     if new {
         writeln!(file, "# the torsion basis from hints per curve (basis-dim2): cycles per basis, median and minimum over reps repetitions of n bases, rdtsc; kind = dim2-native (the dimension-2 verifier's function on its own level-I keys, f = challenge bits + 2), dim2-on-ours-f130 and dim2-on-ours-f324 (the same function on this round's E_pk and E_com with a hint computed outside the timing), ours (hd_torsion_basis with the wire hints, the full exponent)").unwrap();
-        writeln!(file, "round,kind,curve,f,n,reps,median_per_basis,min_per_basis").unwrap();
+        writeln!(
+            file,
+            "round,kind,curve,f,n,reps,median_per_basis,min_per_basis"
+        )
+        .unwrap();
     }
     let reps = 11usize;
     let n = 100u64;
@@ -829,7 +835,12 @@ fn basis_dim2(a: &Args, raw_dir: &Path) {
         vec![("E_pk".to_string(), p.a_pk.clone(), p.hint_pk_p, p.hint_pk_q)];
     for (j, (sig, _msg)) in set.sigs.iter().enumerate() {
         let s = parse_signature::<P324_3>(sig).unwrap();
-        curves.push((format!("E_com sig {j}"), s.a_com.clone(), s.hint_com_p, s.hint_com_q));
+        curves.push((
+            format!("E_com sig {j}"),
+            s.a_com.clone(),
+            s.hint_com_p,
+            s.hint_com_q,
+        ));
     }
     for (name, a_coeff, hp, hq) in &curves {
         let r = measure(&mut || {
