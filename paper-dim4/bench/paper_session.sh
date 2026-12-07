@@ -133,7 +133,12 @@ if [ "${PASSES:-0}" = 1 ]; then
   exit 0
 fi
 if [ "$RESUME_FROM" -le 2 ]; then pass 2; fi
-if ! other python3 "$HERE/paper_report.py" "$OUT" --check-noise >> "$LOG" 2>&1; then
+# PASSES=3: a third pass whatever the first two say; the session's values
+# are then the medians of the three.
+if [ "${PASSES:-0}" = 3 ]; then
+  say "third pass (PASSES=3)"
+  [ -d "$OUT/pass3/raw" ] || pass 3
+elif ! other python3 "$HERE/paper_report.py" "$OUT" --check-noise >> "$LOG" 2>&1; then
   say "a median moved by more than $PAPER_NOISE between the two passes: third pass"
   [ -d "$OUT/pass3/raw" ] || pass 3
 fi

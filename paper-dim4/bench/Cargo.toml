@@ -41,6 +41,14 @@ name = "zero_trace"
 path = "src/zero_trace.rs"
 required-features = ["instrument"]
 
+# The verifier with one half-chain against the verifier with two on the
+# tampered inputs of tamper.rs (half_chains.rs): feature `instrument`, never
+# in a session build.
+[[bin]]
+name = "half_chains"
+path = "src/half_chains.rs"
+required-features = ["instrument"]
+
 [dependencies]
 sqisign-rs = { path = "../../crates/sqisign-rs", features = ["compact"] }
 sqisign-verify = { path = "../../crates/verify", features = ["compact"] }
