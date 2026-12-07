@@ -1,0 +1,38 @@
+=== one_half
+level I, 24 signatures: 24 top-bit flips, 5 valid, the same verdict with one half-chain and with two
+test one_half_top_bit_flips_level1 ... ok
+compact level I vector: 422 plain steps related by VARPI; 110 structured variants; verdicts of the changed inputs, the same in both verifiers: {"DegreeNotGood": 20, "MalformedInput": 5, "MiddleCodomainMismatch": 143, "NonCanonicalHint": 10, "ResponseRecovery": 7}
+compact level I vector: ms, two half-chains: four-point 26.80, two-point 16.62; one half-chain: four-point 15.70, two-point 10.52; one half two-point / two halves two-point = 0.633, / two halves four-point = 0.392
+test one_half_level1 ... ok
+compact level III vector: 637 plain steps related by VARPI; 110 structured variants; verdicts of the changed inputs, the same in both verifiers: {"DegreeNotGood": 10, "MalformedInput": 5, "MiddleCodomainMismatch": 152, "NonCanonicalHint": 4, "ResponseRecovery": 14}
+compact level III vector: ms, two half-chains: four-point 68.10, two-point 41.68; one half-chain: four-point 39.78, two-point 26.57; one half two-point / two halves two-point = 0.637, / two halves four-point = 0.390
+test one_half_level3 ... ok
+compact level V vector: 853 plain steps related by VARPI; 110 structured variants; verdicts of the changed inputs, the same in both verifiers: {"DegreeNotGood": 5, "MalformedInput": 5, "MiddleCodomainMismatch": 167, "NonCanonicalHint": 3, "ResponseRecovery": 5}
+compact level V vector: ms, two half-chains: four-point 195.13, two-point 119.37; one half-chain: four-point 116.81, two-point 74.14; one half two-point / two halves two-point = 0.621, / two halves four-point = 0.380
+test one_half_level5 ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 53.46s
+=== two_point
+flags: 33 tampered variants rejected after the half-chains, flags equal to the diagnostic's
+test fall_back_flags_through_rejections ... ok
+level I: 5 vectors accepted in the three modes with no fall-back; 70 tampered variants rejected with the same reason in the three modes; 5 flips of a scalar's top bit, 0 of them valid, the same in the three modes; 844 plain steps with the same codomain in both two-point modes
+test conformance_level1 ... ok
+test fall_back_on_unpaired_inputs ... ok
+level III: 5 vectors accepted in the three modes with no fall-back; 75 tampered variants rejected with the same reason in the three modes; 0 flips of a scalar's top bit, 0 of them valid, the same in the three modes; 1274 plain steps with the same codomain in both two-point modes
+test conformance_level3 ... ok
+level I, 24 signatures: 24 accepted, 336 tampered variants rejected, 24 top-bit flips (5 valid), 4022 plain steps
+test twenty_four_signatures_level1 ... ok
+level V: 5 vectors accepted in the three modes with no fall-back; 70 tampered variants rejected with the same reason in the three modes; 5 flips of a scalar's top bit, 0 of them valid, the same in the three modes; 1706 plain steps with the same codomain in both two-point modes
+test conformance_level5 ... ok
+test one_half_chain_on_the_tampered_variants has been running for over 60 seconds
+one half-chain against two, the same verdict and reason: level I 240 runs (15 accept),          level III 240 (15), level V 240 (15), 24 signatures of level I 1152 (87)
+test one_half_chain_on_the_tampered_variants ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 88.35s
+=== compact_rejections
+test pairing_of_small_order_is_reported ... ok
+test rejections_level1 ... ok
+test rejections_level3 ... ok
+test restart_on_a_fresh_commitment ... ok
+test rejections_level5 ... ok
+top bit of a or b: 2 of 12 flipped signatures verify; no other bit of a scalar does (264 flips on one signature)
+test top_bit_of_a_scalar_level1 ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.00s

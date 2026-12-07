@@ -1,0 +1,162 @@
+level 1: 20 signatures of one key; each tampered input in the three kernel modes, with two half-chains and with one (a run is one input in one mode)
+
+[honest]
+  inputs 20 (the decoder rejects 0), runs 60, the same verdict and reason in 60
+  verdicts with two half-chains: ACCEPTED 60
+  runs with both half-chains computed 60: codomains compared 5094, related by VARPI 5094; the middle test on one codomain as on two in 60 (it holds in 60); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 60 runs, different in 0
+  images where the middle test holds: 20 inputs, components compared 80, the same up to sign 80
+  images where it fails (no verifier computes them): 0 inputs, components compared 0, the same up to sign 0; one image only for 0 inputs
+
+[sig-bit]
+  inputs 22240 (the decoder rejects 134), runs 66318, the same verdict and reason in 66318
+  verdicts with two half-chains: ACCEPTED 21, DegreeNotGood 10212, MiddleCodomainMismatch 16059, NonCanonicalHint 36351, ResponseRecovery 3675
+  runs with both half-chains computed 16080: codomains compared 1365177, related by VARPI 1365177; the middle test on one codomain as on two in 16080 (it holds in 21); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 16080 runs, different in 0
+  images where the middle test holds: 7 inputs, components compared 28, the same up to sign 28
+  images where it fails (no verifier computes them): 5353 inputs, components compared 21412, the same up to sign 212; one image only for 0 inputs
+
+[pk-bit]
+  inputs 13440 (the decoder rejects 120), runs 39960, the same verdict and reason in 39960
+  verdicts with two half-chains: ChallengeRecovery 5820, NonCanonicalHint 34140
+  runs with both half-chains computed 0: codomains compared 0, related by VARPI 0; the middle test on one codomain as on two in 0 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 0 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 0 inputs, components compared 0, the same up to sign 0; one image only for 0 inputs
+
+[msg-bit]
+  inputs 660 (the decoder rejects 0), runs 1980, the same verdict and reason in 1980
+  verdicts with two half-chains: MiddleCodomainMismatch 1980
+  runs with both half-chains computed 1980: codomains compared 168102, related by VARPI 168102; the middle test on one codomain as on two in 1980 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 1980 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 660 inputs, components compared 2640, the same up to sign 0; one image only for 0 inputs
+
+[acom-bit+canonical-hints]
+  inputs 13006 (the decoder rejects 0), runs 39018, the same verdict and reason in 39018
+  verdicts with two half-chains: ResponseRecovery 39018
+  runs with both half-chains computed 0: codomains compared 0, related by VARPI 0; the middle test on one codomain as on two in 0 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 0 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 0 inputs, components compared 0, the same up to sign 0; one image only for 0 inputs
+
+[acom-bit, hint check off]
+  inputs 13006 (the decoder rejects 0), runs 39018, the same verdict and reason in 39018
+  verdicts with two half-chains: ResponseRecovery 39018
+  runs with both half-chains computed 0: codomains compared 0, related by VARPI 0; the middle test on one codomain as on two in 0 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 0 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 0 inputs, components compared 0, the same up to sign 0; one image only for 0 inputs
+
+[apk-bit+canonical-hints]
+  inputs 13000 (the decoder rejects 0), runs 39000, the same verdict and reason in 39000
+  verdicts with two half-chains: ChallengeRecovery 39000
+  runs with both half-chains computed 0: codomains compared 0, related by VARPI 0; the middle test on one codomain as on two in 0 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 0 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 0 inputs, components compared 0, the same up to sign 0; one image only for 0 inputs
+
+[top-bit]
+  inputs 60 (the decoder rejects 0), runs 180, the same verdict and reason in 180
+  verdicts with two half-chains: ACCEPTED 27, MiddleCodomainMismatch 153
+  runs with both half-chains computed 180: codomains compared 15282, related by VARPI 15282; the middle test on one codomain as on two in 180 (it holds in 27); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 180 runs, different in 0
+  images where the middle test holds: 9 inputs, components compared 36, the same up to sign 36
+  images where it fails (no verifier computes them): 51 inputs, components compared 204, the same up to sign 204; one image only for 0 inputs
+
+[top-bit, with the third scalar]
+  inputs 80 (the decoder rejects 0), runs 240, the same verdict and reason in 240
+  verdicts with two half-chains: ACCEPTED 33, MiddleCodomainMismatch 207
+  runs with both half-chains computed 240: codomains compared 20376, related by VARPI 20376; the middle test on one codomain as on two in 240 (it holds in 33); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 240 runs, different in 0
+  images where the middle test holds: 11 inputs, components compared 44, the same up to sign 44
+  images where it fails (no verifier computes them): 69 inputs, components compared 276, the same up to sign 276; one image only for 0 inputs
+
+[negation of some scalars]
+  inputs 120 (the decoder rejects 0), runs 360, the same verdict and reason in 360
+  verdicts with two half-chains: MiddleCodomainMismatch 360
+  runs with both half-chains computed 360: codomains compared 30564, related by VARPI 30564; the middle test on one codomain as on two in 360 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 360 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 120 inputs, components compared 480, the same up to sign 0; one image only for 0 inputs
+
+[negation]
+  inputs 20 (the decoder rejects 0), runs 60, the same verdict and reason in 60
+  verdicts with two half-chains: ACCEPTED 60
+  runs with both half-chains computed 60: codomains compared 5094, related by VARPI 5094; the middle test on one codomain as on two in 60 (it holds in 60); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 60 runs, different in 0
+  images where the middle test holds: 20 inputs, components compared 80, the same up to sign 80
+  images where it fails (no verifier computes them): 0 inputs, components compared 0, the same up to sign 0; one image only for 0 inputs
+
+[both-even]
+  inputs 360 (the decoder rejects 0), runs 1080, the same verdict and reason in 1080
+  verdicts with two half-chains: ResponseRecovery 1080
+  runs with both half-chains computed 0: codomains compared 0, related by VARPI 0; the middle test on one codomain as on two in 0 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 0 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 0 inputs, components compared 0, the same up to sign 0; one image only for 0 inputs
+
+[zero-and-one scalars]
+  inputs 280 (the decoder rejects 0), runs 840, the same verdict and reason in 840
+  verdicts with two half-chains: MiddleCodomainMismatch 792, ResponseRecovery 48
+  runs with both half-chains computed 792: codomains compared 67239, related by VARPI 67239; the middle test on one codomain as on two in 792 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 792 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 264 inputs, components compared 1056, the same up to sign 0; one image only for 0 inputs
+
+[other degree]
+  inputs 580 (the decoder rejects 0), runs 1740, the same verdict and reason in 1740
+  verdicts with two half-chains: DegreeNotGood 60, GluingBound 240, MiddleCodomainMismatch 1440
+  runs with both half-chains computed 1440: codomains compared 112323, related by VARPI 112323; the middle test on one codomain as on two in 1440 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 1440 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 480 inputs, components compared 1920, the same up to sign 0; one image only for 0 inputs
+
+[other degree, scalars (1, 0, 0)]
+  inputs 580 (the decoder rejects 0), runs 1740, the same verdict and reason in 1740
+  verdicts with two half-chains: DegreeNotGood 60, GluingBound 240, MiddleCodomainMismatch 1440
+  runs with both half-chains computed 1440: codomains compared 112323, related by VARPI 112323; the middle test on one codomain as on two in 1440 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 1440 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 480 inputs, components compared 1920, the same up to sign 0; one image only for 0 inputs
+
+[other degree, random scalars]
+  inputs 580 (the decoder rejects 0), runs 1740, the same verdict and reason in 1740
+  verdicts with two half-chains: DegreeNotGood 60, GluingBound 240, MiddleCodomainMismatch 1440
+  runs with both half-chains computed 1440: codomains compared 112323, related by VARPI 112323; the middle test on one codomain as on two in 1440 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 1440 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 480 inputs, components compared 1920, the same up to sign 0; one image only for 0 inputs
+
+[random scalars]
+  inputs 800 (the decoder rejects 0), runs 2400, the same verdict and reason in 2400
+  verdicts with two half-chains: MiddleCodomainMismatch 1875, ResponseRecovery 525
+  runs with both half-chains computed 1875: codomains compared 159066, related by VARPI 159066; the middle test on one codomain as on two in 1875 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 1875 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 625 inputs, components compared 2500, the same up to sign 0; one image only for 0 inputs
+
+[crafted commitment curve]
+  inputs 800 (the decoder rejects 0), runs 2400, the same verdict and reason in 2400
+  verdicts with two half-chains: MiddleCodomainMismatch 1440, NonCanonicalHint 120, ResponseRecovery 840
+  runs with both half-chains computed 1440: codomains compared 122256, related by VARPI 122256; the middle test on one codomain as on two in 1440 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 1440 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 480 inputs, components compared 1920, the same up to sign 0; one image only for 0 inputs
+
+[crafted key curve]
+  inputs 260 (the decoder rejects 0), runs 780, the same verdict and reason in 780
+  verdicts with two half-chains: ChallengeRecovery 240, MiddleCodomainMismatch 420, NonCanonicalHint 120
+  runs with both half-chains computed 420: codomains compared 35658, related by VARPI 35658; the middle test on one codomain as on two in 420 (it holds in 0); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 420 runs, different in 0
+  images where the middle test holds: 0 inputs, components compared 0, the same up to sign 0
+  images where it fails (no verifier computes them): 140 inputs, components compared 560, the same up to sign 0; one image only for 0 inputs
+
+[total over the tampered classes]
+  inputs 79872 (the decoder rejects 254), runs 238854, the same verdict and reason in 238854
+  verdicts with two half-chains: ACCEPTED 141, ChallengeRecovery 45060, DegreeNotGood 10392, GluingBound 720, MiddleCodomainMismatch 27606, NonCanonicalHint 70731, ResponseRecovery 84204
+  runs with both half-chains computed 27747: codomains compared 2325783, related by VARPI 2325783; the middle test on one codomain as on two in 27747 (it holds in 141); half-chains differing in falling back 0
+  fall-back flag of the first half-chain compared in 27747 runs, different in 0
+  images where the middle test holds: 47 inputs, components compared 188, the same up to sign 188
+  images where it fails (no verifier computes them): 9202 inputs, components compared 36808, the same up to sign 692; one image only for 0 inputs
+  findings 0
