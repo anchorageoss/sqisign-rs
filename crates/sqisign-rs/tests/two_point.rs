@@ -198,6 +198,37 @@ fn check_verdicts<L: HdLevel>(vs: &[Vector]) -> (usize, usize, usize, usize) {
     (accepted, rejected, top_total, top_valid)
 }
 
+/// The verifier with one half-chain against the verifier with two: the
+/// same verdict and the same reason in each of the three kernel modes, on
+/// every vector and on every tampered variant, the top-bit flips among
+/// them. Returns the runs compared and those that accept.
+fn check_half_chains<L: HdLevel>(vs: &[Vector]) -> (usize, usize) {
+    let (mut runs, mut accepted) = (0, 0);
+    for (i, v) in vs.iter().enumerate() {
+        let (variants, top) = tampered::<L>(v);
+        let honest = (
+            "honest".to_string(),
+            v.sig.clone(),
+            v.pk.clone(),
+            v.msg.clone(),
+        );
+        for (label, sig, pk, msg) in [honest].iter().chain(&variants).chain(&top) {
+            for two in [FOUR, TWO_CHECK, TWO_NO_CHECK] {
+                let one = HdVerifyOptions {
+                    half_chains: HalfChains::One,
+                    ..two
+                };
+                let (r2, _) = hd_verify_bytes_with::<L>(sig, pk, msg, &two);
+                let (r1, _) = hd_verify_bytes_with::<L>(sig, pk, msg, &one);
+                assert_eq!(r1, r2, "vector {i}, {label}, {:?}", two.kernel_points);
+                runs += 1;
+                accepted += r2.is_ok() as usize;
+            }
+        }
+    }
+    (runs, accepted)
+}
+
 /// The parsed signature of a vector as the `hd` layer's input.
 fn with_hd_signature<L: HdLevel, T>(
     sig: &[u8],
@@ -323,6 +354,39 @@ fn twenty_four_signatures_level1() {
     );
     assert_eq!(accepted, 24);
     assert_eq!(rejected, 24 * 14);
+}
+
+/// One half-chain against two on the tampered sets of this file: the five
+/// vectors of each level and the twenty-four signatures of level I.
+#[test]
+fn one_half_chain_on_the_tampered_variants() {
+    let (r1, a1) = check_half_chains::<P324_3>(&vectors::<P324_3, N1>(
+        &level1(),
+        "compact level I vector",
+        COUNT,
+    ));
+    let (r3, a3) = check_half_chains::<P500_27>(&vectors::<P500_27, N3>(
+        &level3(),
+        "compact level III vector",
+        COUNT,
+    ));
+    let (r5, a5) = check_half_chains::<P664_17>(&vectors::<P664_17, N5>(
+        &level5(),
+        "compact level V vector",
+        COUNT,
+    ));
+    let (r24, a24) = check_half_chains::<P324_3>(&vectors::<P324_3, N1>(
+        &level1(),
+        "compact level I signature",
+        24,
+    ));
+    eprintln!(
+        "one half-chain against two, the same verdict and reason: level I {r1} runs ({a1} accept),          level III {r3} ({a3}), level V {r5} ({a5}), 24 signatures of level I {r24} ({a24})"
+    );
+    assert_eq!(
+        [r1, r3, r5, r24],
+        [16 * 3 * COUNT, 16 * 3 * COUNT, 16 * 3 * COUNT, 16 * 3 * 24]
+    );
 }
 
 /// The fall-back branch: with the gluing images of `g2` and `g3` replaced

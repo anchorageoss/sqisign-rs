@@ -119,10 +119,10 @@ pub use response::{
     recover_response, recover_response_prof, ResponseError, ResponseRecovery, ResponseScalars,
 };
 pub use self_contained::{
-    hd_codomains, hd_image, hd_image_one_half, hd_kernel_setup, hd_verify, hd_verify_bool,
-    hd_verify_profiled, hd_verify_profiled_full, hd_verify_profiled_record, hd_verify_with,
-    middle_fixed_by_involution, permute_varpi, HalfChains, HdCodomains, HdKernelSetup, HdSignature,
-    HdVerifyOptions, HdVerifyReport, KernelPoints, MAX_GLUING_M, VARPI,
+    hd_codomains, hd_dual_images, hd_image, hd_image_one_half, hd_kernel_setup, hd_verify,
+    hd_verify_bool, hd_verify_profiled, hd_verify_profiled_full, hd_verify_profiled_record,
+    hd_verify_with, middle_fixed_by_involution, permute_varpi, HalfChains, HdCodomains,
+    HdKernelSetup, HdSignature, HdVerifyOptions, HdVerifyReport, KernelPoints, MAX_GLUING_M, VARPI,
 };
 pub use strategy::{
     optimised_strategy, run_strategy_chain, run_strategy_chain_prof, StrategyChain,

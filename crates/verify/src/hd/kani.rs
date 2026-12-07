@@ -474,19 +474,22 @@ pub fn starting_two_symplectic_matrices(
     Some((m1, m2))
 }
 
-/// The four `4×4` blocks of an `8×8` matrix: `(A, B, C, D)` with
-/// `A = M[0..4][0..4]`, `B = M[4..8][0..4]`, `C = M[0..4][4..8]`, `D = M[4..8][4..8]`.
 /// The first starting matrix alone: `M1 = (Y | X)` with `X` the closed-form
 /// kernel block [`kernel_matrix_f1`] and `Y` its completion. It is the `M1`
 /// of [`starting_two_symplectic_matrices`]: there the kernel block is
 /// `-(matrix_F_dual · Y2)`, which lies in the same Lagrangian as `X` and has
-/// the same pairings with `Y`, hence equals `X`. The verifier that computes
-/// one half-chain needs no second matrix.
+/// the same pairings with `Y`, hence equals `X`. This needs the norm
+/// equation `a1² + a2² + q = 0` modulo `mask + 1`, which holds for the
+/// verifier's triples (it solves `2^e - q = a1² + a2²` itself); on other
+/// triples the two matrices can differ. The verifier that computes one
+/// half-chain needs no second matrix.
 pub fn starting_symplectic_matrix_f1(a1: W, a2: W, q: W, mask: W) -> Option<[[W; 8]; 8]> {
     let (c1, d1) = kernel_matrix_f1(a1, a2, q, mask);
     complete_symplectic_dim4(&c1, &d1, mask)
 }
 
+/// The four `4×4` blocks of an `8×8` matrix: `(A, B, C, D)` with
+/// `A = M[0..4][0..4]`, `B = M[4..8][0..4]`, `C = M[0..4][4..8]`, `D = M[4..8][4..8]`.
 #[allow(clippy::type_complexity)] // four 4×4 blocks (A, B, C, D).
 fn blocks8(m: &[[W; 8]; 8]) -> ([[W; 4]; 4], [[W; 4]; 4], [[W; 4]; 4], [[W; 4]; 4]) {
     (

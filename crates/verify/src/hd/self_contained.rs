@@ -857,6 +857,31 @@ pub fn hd_image_one_half<L: HdLevel>(
     one_half_image(&s, &chain1, &sc1)
 }
 
+/// Diagnostic: a vector `y` on the middle codomain through the second half
+/// of the image check, both ways: with the second half-chain's data (the
+/// verifier with two half-chains), and with the first half-chain's data on
+/// [`VARPI`] of `y` (the verifier with one). The outer `None` where the
+/// setup or a half-chain is not computable; an inner `None` where that dual
+/// rejects the vector. For comparing the two verifiers on vectors other
+/// than the image of `T`, the zero vector among them.
+#[allow(clippy::type_complexity)]
+pub fn hd_dual_images<L: HdLevel>(
+    sig: &HdSignature<L>,
+    y: &ThetaPointDim4<L>,
+) -> Option<(Option<TuplePoint4<L>>, Option<TuplePoint4<L>>)> {
+    let s = build_setup(sig).ok()?;
+    let mask = W::mask(L::R);
+    let (m1, m2) = starting_two_symplectic_matrices(s.a1, s.a2, s.q4, mask)?;
+    let mg1 = gluing_bc_dim4_f1(s.a1, s.a2, s.q4, s.m, &m1);
+    let mg2 = gluing_bc_dim4_f2(s.a1, s.a2, s.q4, s.m, &m2);
+    let (chain1, sc1, _) = run_half(&s, &m1, &mg1, false, KernelPoints::Four, &mut NoProfiler)?;
+    let (chain2, sc2, _) = run_half(&s, &m2, &mg2, true, KernelPoints::Four, &mut NoProfiler)?;
+    Some((
+        eval_f2_dual(&chain2, &sc2.codomains, y),
+        eval_f2_dual(&chain1, &sc1.codomains, &permute_varpi(y)),
+    ))
+}
+
 /// Diagnostic: the codomain null points of both half-chains under `opts`,
 /// for comparing the two-point and four-point chains step by step. Returns
 /// `None` if the setup or a half-chain is not computable. The verdict is not
@@ -998,6 +1023,39 @@ mod zero_divisor_tests {
             assert!(!image_matches(&ft(&a1p, &a2p, &id), &a1p, bad));
         }
         assert!(!image_matches(&ft(&zero, &zero, &zero), &zero, &zero));
+    }
+
+    /// The middle test of the verifier with one half-chain goes through
+    /// the projective comparison: it holds on a vector fixed by
+    /// `H . VARPI` up to a scalar and fails on the zero vector, which
+    /// `VARPI` and the Hadamard transform both fix.
+    #[test]
+    fn involution_test_rejects_the_zero_vector() {
+        let v = ThetaPointDim4::<P>::new(core::array::from_fn(|k| {
+            Fp2::from_small(7 * k as u64 * k as u64 + 3)
+        }));
+        // c = 4 v + H(VARPI(v)): then H(VARPI(c)) = 4 c
+        let h = hadamard(permute_varpi(&v).coords());
+        let four = Fp2::<P>::from_small(4);
+        let c = ThetaPointDim4::<P>::new(core::array::from_fn(|k| {
+            v.coords()[k].mul(&four).add(&h[k])
+        }));
+        assert!(middle_fixed_by_involution(&c));
+        assert!(!middle_fixed_by_involution(&v));
+        let zero = ThetaPointDim4::<P>::new(core::array::from_fn(|_| Fp2::zero()));
+        assert!(permute_varpi(&zero).is_zero());
+        assert!(!middle_fixed_by_involution(&zero));
+    }
+
+    /// `VARPI` is an involution of the sixteen indices and exchanges index
+    /// bits 0 and 1, and 2 and 3.
+    #[test]
+    fn varpi_exchanges_the_index_bits() {
+        for (i, &j) in VARPI.iter().enumerate() {
+            assert_eq!(VARPI[j], i);
+            let swap = |b: usize| ((b & 1) << 1) | ((b >> 1) & 1);
+            assert_eq!(j, swap(i & 3) | (swap(i >> 2) << 2));
+        }
     }
 
     /// The dimension-1 null point needs an affine point.

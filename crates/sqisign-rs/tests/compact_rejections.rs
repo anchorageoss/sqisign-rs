@@ -2,7 +2,9 @@
 //! and V: a degree that is not good (the goodness test repeated before
 //! Cornacchia), hints that are not the canonical ones of their curves, a
 //! pairing of order below `2^r`, `a` and `b` both even; and the signer's
-//! restart on a fresh commitment. Feature `compact`.
+//! restart on a fresh commitment. On every tampered input the verifier with
+//! one half-chain gives the verdict and the reason of the verifier with
+//! two, in the three kernel modes. Feature `compact`.
 #![cfg(feature = "compact")]
 
 use sqisign_rs::compact::{
@@ -12,14 +14,62 @@ use sqisign_rs::compact::{
 use sqisign_rs::mp::ShakeRng;
 use sqisign_rs::sqisign::{level1, level3, level5, Params};
 use sqisign_verify::hd::{
-    canonical_hints, hd_torsion_basis, hd_verify_bytes, hd_verify_parsed, is_good_degree,
-    parse_public_key, parse_signature, HdLevel, HdReject, ParsedPublicKey, ParsedSignature, U6, W,
+    canonical_hints, hd_torsion_basis, hd_verify_bytes, hd_verify_bytes_with, hd_verify_parsed,
+    hd_verify_parsed_with, is_good_degree, parse_public_key, parse_signature, HalfChains, HdLevel,
+    HdReject, HdVerifyOptions, KernelPoints, ParsedPublicKey, ParsedSignature, U6, W,
 };
 use sqisign_verify::{P324_3, P500_27, P664_17};
 
 const N1: usize = sqisign_rs::precomp::p324_3::IBZ_NLIMBS;
 const N3: usize = sqisign_rs::precomp::p500_27::IBZ_NLIMBS;
 const N5: usize = sqisign_rs::precomp::p664_17::IBZ_NLIMBS;
+
+/// The two verifiers of each kernel mode: two half-chains, then one.
+fn half_chain_options() -> [[HdVerifyOptions; 2]; 3] {
+    [
+        KernelPoints::Four,
+        KernelPoints::TwoWithImageCheck,
+        KernelPoints::TwoWithoutImageCheck,
+    ]
+    .map(|kernel_points| {
+        [HalfChains::Two, HalfChains::One].map(|half_chains| HdVerifyOptions {
+            kernel_points,
+            half_chains,
+        })
+    })
+}
+
+/// The default verifier's verdict on a parsed input, after checking that
+/// in each kernel mode the verifier with one half-chain gives the verdict
+/// and the reason of the verifier with two.
+fn verdict_parsed<L: HdLevel>(
+    sig: &ParsedSignature<L>,
+    pk: &ParsedPublicKey<L>,
+    msg: &[u8],
+) -> Result<(), HdReject> {
+    for [two, one] in half_chain_options() {
+        assert_eq!(
+            hd_verify_parsed_with::<L>(sig, pk, msg, &one).0,
+            hd_verify_parsed_with::<L>(sig, pk, msg, &two).0,
+            "one half-chain against two, {:?}",
+            two.kernel_points
+        );
+    }
+    hd_verify_parsed::<L>(sig, pk, msg)
+}
+
+/// [`verdict_parsed`] from bytes.
+fn verdict_bytes<L: HdLevel>(sig: &[u8], pk: &[u8], msg: &[u8]) -> Result<(), HdReject> {
+    for [two, one] in half_chain_options() {
+        assert_eq!(
+            hd_verify_bytes_with::<L>(sig, pk, msg, &one).0,
+            hd_verify_bytes_with::<L>(sig, pk, msg, &two).0,
+            "one half-chain against two, {:?}",
+            two.kernel_points
+        );
+    }
+    hd_verify_bytes::<L>(sig, pk, msg)
+}
 
 fn signed<L: HdLevel, const N: usize>(
     params: &Params<N>,
@@ -42,7 +92,7 @@ fn signed<L: HdLevel, const N: usize>(
 
 fn rejections<L: HdLevel, const N: usize>(params: &Params<N>, label: &[u8]) {
     let (pk, sig, msg) = signed::<L, N>(params, label);
-    assert_eq!(hd_verify_parsed::<L>(&sig, &pk, &msg), Ok(()));
+    assert_eq!(verdict_parsed::<L>(&sig, &pk, &msg), Ok(()));
     let e = L::E_EMBED;
     assert!(is_good_degree(e, &sig.q));
 
@@ -51,7 +101,7 @@ fn rejections<L: HdLevel, const N: usize>(params: &Params<N>, label: &[u8]) {
     let with_q = |q: U6| {
         let mut s = sig.clone();
         s.q = q;
-        hd_verify_parsed::<L>(&s, &pk, &msg)
+        verdict_parsed::<L>(&s, &pk, &msg)
     };
     assert_eq!(with_q(U6::pow2(e)), Err(HdReject::DegreeNotGood));
     assert_eq!(
@@ -101,7 +151,7 @@ fn rejections<L: HdLevel, const N: usize>(params: &Params<N>, label: &[u8]) {
             };
             *h += delta;
             assert_eq!(
-                hd_verify_parsed::<L>(&s, &p, &msg),
+                verdict_parsed::<L>(&s, &p, &msg),
                 Err(HdReject::NonCanonicalHint),
                 "hint {which} + {delta}"
             );
@@ -112,7 +162,7 @@ fn rejections<L: HdLevel, const N: usize>(params: &Params<N>, label: &[u8]) {
     let mut s = sig.clone();
     s.a = s.a & (W::mask(L::R) ^ W::ONE);
     s.b = s.b & (W::mask(L::R) ^ W::ONE);
-    assert!(hd_verify_parsed::<L>(&s, &pk, &msg).is_err());
+    assert!(verdict_parsed::<L>(&s, &pk, &msg).is_err());
 }
 
 #[test]
@@ -240,14 +290,14 @@ fn top_bit_of_a_scalar_level1() {
         for scalar in 0..2 {
             let top = a0 + scalar * r + r - 1;
             trials += 1;
-            valid += hd_verify_bytes::<L>(&flip(&sig, top), &pkb, &msg).is_ok() as usize;
+            valid += verdict_bytes::<L>(&flip(&sig, top), &pkb, &msg).is_ok() as usize;
         }
         if n == 0 {
             for scalar in 0..3 {
                 for bit in 0..r - 1 {
                     let t = flip(&sig, a0 + scalar * r + bit);
                     assert!(
-                        hd_verify_bytes::<L>(&t, &pkb, &msg).is_err(),
+                        verdict_bytes::<L>(&t, &pkb, &msg).is_err(),
                         "scalar {scalar} bit {bit}"
                     );
                 }
