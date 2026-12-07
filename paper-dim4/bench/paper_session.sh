@@ -91,7 +91,7 @@ wait_quiet() {
     waited=$((waited + 10))
     if [ $waited -gt 1800 ] && [ $ok -lt 30 ]; then
       say "not quiet after 30 minutes: load $(cat /proc/loadavg)"
-      { echo "--- not quiet at $(date -u +%FT%TZ): load $(cat /proc/loadavg)"; ps -eo pcpu,psr,pid,etime,args --sort=-pcpu | head -25; } >> "$OUT/machine.txt"
+      { echo "--- not quiet at $(date -u +%FT%TZ): load $(cat /proc/loadavg)"; ps -eo pcpu,psr,pid,etime,comm --sort=-pcpu | head -25; } >> "$OUT/machine.txt"
       exit 3
     fi
     sleep 10
