@@ -49,6 +49,14 @@ name = "half_chains"
 path = "src/half_chains.rs"
 required-features = ["instrument"]
 
+# Where signing time goes, stage by stage, for both signers
+# (sign_profile.rs, SECENG-2852): feature `instrument`, never in a session
+# build.
+[[bin]]
+name = "sign_profile"
+path = "src/sign_profile.rs"
+required-features = ["instrument"]
+
 [dependencies]
 sqisign-rs = { path = "../../crates/sqisign-rs", features = ["compact"] }
 sqisign-verify = { path = "../../crates/verify", features = ["compact"] }

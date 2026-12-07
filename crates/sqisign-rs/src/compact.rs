@@ -50,6 +50,7 @@ use crate::id2iso::{
     kernel_dlogs_to_ideal_even,
 };
 use crate::mp::{DefaultDomain, Ibz, Rng, ShakeRng};
+use crate::profile;
 use crate::quat::{Mat2x2, QuatIdeal, Vec2};
 use crate::sqisign::Params;
 use zeroize::{Zeroize, Zeroizing};
@@ -394,6 +395,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
 
     // commitment (round 3)
     let (mut e_com, b_com, ideal_commit) = loop {
+        let t = profile::now();
         let Some(ideal) =
             QuatIdeal::random_given_prime_norm(&params.sec_degree, alg, rng).map(Zeroizing::new)
         else {
@@ -405,10 +407,15 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         };
         drop(Zeroizing::new(beta));
         let ideal = Zeroizing::new(ideal);
-        if let Some((e, b)) = arbitrary_isogeny_evaluation::<L, N>(&ideal, alg, act, rng) {
+        profile::add(profile::HD_COMMIT_IDEAL, t);
+        let t = profile::now();
+        let evaluated = arbitrary_isogeny_evaluation::<L, N>(&ideal, alg, act, rng);
+        profile::add(profile::HD_COMMIT_ISOGENY, t);
+        if let Some((e, b)) = evaluated {
             break (e, Zeroizing::new(b), ideal);
         }
     };
+    let t = profile::now();
     e_com.normalize();
     let a_com = e_com.a.clone();
     let (b_com_can, hp_com, hq_com) = hinted_basis::<L>(&e_com).ok_or(E::CommitmentBasis)?;
@@ -416,8 +423,10 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         change_of_basis_matrix_tate::<L, N>(&b_com_can, &b_com, &mut e_com, f)
             .ok_or(E::CommitmentBasis)?,
     );
+    profile::add(profile::HD_COMMIT_BASIS, t);
 
     // challenge: SHAKE256("SQI" || pk || A_com || msg), λ bits
+    let t = profile::now();
     let mut pkb = [0u8; MAX_PK_WIRE_BYTES];
     let n = compact_public_key_to_bytes(pk, &mut pkb).ok_or(E::Encode)?;
     let mut chal = [0u8; MAX_CHAL_BYTES];
@@ -435,6 +444,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         kernel_dlogs_to_ideal_even(&vec, L::LAMBDA, alg, act).ok_or(E::Challenge)?;
     let (ideal_chall_two, chall_split) =
         (Zeroizing::new(ideal_chall_two), Zeroizing::new(chall_split));
+    profile::add(profile::HD_CHALLENGE, t);
 
     // the response: response_element's construction once (the intersection
     // with the secret ideal, its small equivalent K' with the connecting
@@ -442,6 +452,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
     // ball until the degree is good: q odd, ≡ 3 mod 4, 2^e − q a probable
     // prime. (`response_element` itself would redo the lattice reduction on
     // every sample.)
+    let t = profile::now();
     let inter = Zeroizing::new(QuatIdeal::intersect_o0(
         &ideal_chall_two,
         &sk.secret_ideal,
@@ -458,6 +469,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         return Err(E::NoGoodResponse);
     }
     let prod = Zeroizing::new(QuatIdeal::mul_o0(&k_ideal, &ideal_commit));
+    profile::add(profile::HD_RESPONSE_LATTICE, t);
     #[cfg(feature = "instrument")]
     rec.gram
         .push(crate::quat::ideal::product_gram_matrix(&prod, alg));
@@ -466,6 +478,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
     let mut bound = Ibz::<N>::one().mul_2exp(L::E_EMBED).sub(&Ibz::one());
     bound.set_bound(L::E_EMBED as i32 + 1);
     let mut found = None;
+    let t_loop = profile::now();
     for _ in 0..max_tries {
         stats.response_samples += 1;
         let Some((gamma, mut q)) = prod
@@ -474,11 +487,13 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         else {
             continue;
         };
+        let t = profile::now();
         q.set_bound(L::E_EMBED as i32 + 1);
-        if q.is_zero() || !q.is_odd() || q.modulo(&four).cmp_i32(3) != core::cmp::Ordering::Equal {
-            continue;
-        }
-        if q >= two_e {
+        let odd_3_mod_4 =
+            !q.is_zero() && q.is_odd() && q.modulo(&four).cmp_i32(3) == core::cmp::Ordering::Equal;
+        let in_range = odd_3_mod_4 && q < two_e;
+        profile::add(profile::LOOP_PARITY, t);
+        if !in_range {
             continue;
         }
         // The verifier's own test (forty Miller-Rabin rounds on 2^e − q
@@ -487,17 +502,27 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         // either reason.
         stats.primality_tests += 1;
         let q6 = to_u6(&q);
-        if !is_good_degree(L::E_EMBED, &q6) {
+        let t = profile::now();
+        let good = is_good_degree(L::E_EMBED, &q6);
+        profile::add(profile::LOOP_GOODNESS, t);
+        if !good {
             continue;
         }
-        match norm_equation_2f_minus_q(L::E_EMBED, &q6) {
-            Some((_, a2)) if a2.trailing_zeros() as usize <= MAX_GLUING_M => {}
-            _ => continue,
+        let t = profile::now();
+        let glues = matches!(
+            norm_equation_2f_minus_q(L::E_EMBED, &q6),
+            Some((_, a2)) if a2.trailing_zeros() as usize <= MAX_GLUING_M
+        );
+        profile::add(profile::LOOP_NORM_EQUATION, t);
+        if !glues {
+            continue;
         }
         found = Some((gamma, q));
         break;
     }
+    profile::add(profile::HD_LOOP, t_loop);
     let (gamma, q) = found.ok_or(E::NoGoodResponse)?;
+    let t_response = profile::now();
 
     // ε = β̄ γ' (the n(K') factor sits in the content) and its action matrix
     // The challenge ideal is `I_c · s` with `s` the split element (`1`, or
@@ -575,6 +600,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         out,
     )
     .ok_or(E::Encode)?;
+    profile::add(profile::HD_RESPONSE, t_response);
     Ok(n)
 }
 

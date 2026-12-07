@@ -8,6 +8,7 @@ use crate::id2iso::{
     matrix_application_even_basis, E0Actions, Id2IsoStats,
 };
 use crate::mp::{Ibz, Rng, ShakeRng, SplitRng};
+use crate::profile;
 use crate::quat::protocol::response_element;
 use crate::quat::{Mat2x2, QuatAlg, QuatIdeal, Vec2};
 use alloc::vec::Vec;
@@ -237,6 +238,7 @@ pub fn sign<L: FpBackend + PrimePrecomp, const N: usize>(
 
     // the commitment: a prime-norm ideal, its small equivalent coprime to
     // two, and its isogeny with the images of E0's basis
+    let t = profile::now();
     let (mut e_com, b_com, ideal_commit) = {
         let mut com = SplitRng {
             domain: domain(&seed, b"com"),
@@ -253,9 +255,11 @@ pub fn sign<L: FpBackend + PrimePrecomp, const N: usize>(
         let (e_com, b_com) = arbitrary_isogeny_evaluation::<L, N>(&ideal, alg, act, &mut com)?;
         (e_com, Zeroizing::new(b_com), ideal)
     };
+    profile::add(profile::D2_COMMIT, t);
 
     // the challenge: a scalar, the kernel P + [s] Q in the canonical basis
     // of E_pk, pulled back to E0 through the secret key's basis change
+    let t = profile::now();
     let chall_coeff = hash_to_challenge(vp, pk, &e_com, msg);
     let vec = Vec2([
         Ibz::set(1, 2),
@@ -266,13 +270,16 @@ pub fn sign<L: FpBackend + PrimePrecomp, const N: usize>(
         kernel_dlogs_to_ideal_even(&vec, vp.challenge_bits, alg, act)?;
     let (ideal_chall_two, chall_split) =
         (Zeroizing::new(ideal_chall_two), Zeroizing::new(chall_split));
+    profile::add(profile::D2_CHALLENGE, t);
 
     // the response and the auxiliary ideal
+    let t_aux;
     let (ideal_skchall, resp_quat, deg_odd, aux_ideal, mut aux_split) = {
         let mut res = SplitRng {
             domain: domain(&seed, b"res"),
             default: &mut def,
         };
+        let t = profile::now();
         let (ideal_skchall, resp_quat, deg_odd, sk_chall_quat) = response_element(
             &sk.secret_ideal,
             &ideal_chall_two,
@@ -282,6 +289,8 @@ pub fn sign<L: FpBackend + PrimePrecomp, const N: usize>(
             alg,
             &mut res,
         )?;
+        profile::add(profile::D2_RESPONSE_QUAT, t);
+        t_aux = profile::now();
         let (ideal_skchall, resp_quat, deg_odd, sk_chall_quat) = (
             Zeroizing::new(ideal_skchall),
             Zeroizing::new(resp_quat),
@@ -344,6 +353,8 @@ pub fn sign<L: FpBackend + PrimePrecomp, const N: usize>(
     }
     let resp_aux_quat = Zeroizing::new(aux_split.mul(&resp_quat, alg));
     endomorphism_application_even_basis(&mut b_aux, &e_aux, &resp_aux_quat, f, false, alg, act)?;
+    profile::add(profile::D2_AUX, t_aux);
+    let t = profile::now();
 
     // reduce both bases to the relevant order
     let b_com = Zeroizing::new(ec_dbl_iter_basis(
@@ -382,6 +393,8 @@ pub fn sign<L: FpBackend + PrimePrecomp, const N: usize>(
         &push,
         ChainMode::Both,
     )?;
+    profile::add(profile::D2_CHAIN, t);
+    let t = profile::now();
     let img = |i: usize| out.images[i].as_ref().expect("pushed point");
     // the auxiliary curve is the second factor, the challenge curve the first
     let mut e_aux_2 = out.codomain.e2.clone();
@@ -415,6 +428,7 @@ pub fn sign<L: FpBackend + PrimePrecomp, const N: usize>(
             *x = digits(s);
         }
     }
+    profile::add(profile::D2_REST, t);
 
     Some(Signature {
         e_aux_a,

@@ -5,6 +5,7 @@ use super::dim4::qf_eval;
 use super::lll::applications::bound_parallelogram;
 use super::{Mat4x4, QuatAlg, QuatAlgElem, QuatLattice, Vec4};
 use crate::mp::{Ibz, Rng};
+use crate::profile;
 
 impl<const N: usize> QuatLattice<N> {
     /// Divide basis and denominator by their gcd; the denominator becomes
@@ -86,6 +87,32 @@ impl<const N: usize> QuatLattice<N> {
         g
     }
 
+    /// What [`Self::sample_from_ball`] derives from the lattice and the
+    /// radius alone, with no randomness: the Gram matrix, the reduced dual
+    /// basis and the parallelogram that contains the ball. `None` if the
+    /// ball is trivial. A caller that samples the same lattice many times
+    /// computes this once and calls [`BallSampler::draw`] per sample.
+    pub fn ball_sampler(&self, radius: &Ibz<N>, alg: &QuatAlg<N>) -> Option<BallSampler<N>> {
+        debug_assert!(*radius > Ibz::zero());
+        let lat = *self;
+        let t = profile::now();
+        let gram = super::ideal::product_gram_matrix(&lat, alg);
+        profile::add(profile::LOOP_GRAM, t);
+        let rad = radius.mul_2exp(1);
+        let t = profile::now();
+        let parallelogram = bound_parallelogram(&lat, &rad, alg);
+        profile::add(profile::LOOP_REDUCTION, t);
+        let (box_, u) = parallelogram?;
+        Some(BallSampler {
+            lat,
+            gram,
+            rad,
+            radius_bound: radius.get_bound(),
+            box_,
+            u,
+        })
+    }
+
     /// Sample a uniform non-zero element of norm at most `radius` (relative
     /// to the ideal norm) from a product lattice as output by
     /// [`super::QuatIdeal::mul_o0`]. Returns the element and the norm
@@ -97,50 +124,83 @@ impl<const N: usize> QuatLattice<N> {
         alg: &QuatAlg<N>,
         rng: &mut impl Rng,
     ) -> Option<(QuatAlgElem<N>, Ibz<N>)> {
-        debug_assert!(*radius > Ibz::zero());
-        let lat = *self;
-        let g = super::ideal::product_gram_matrix(&lat, alg);
-        let rad = radius.mul_2exp(1);
-        let (box_, u) = bound_parallelogram(&lat, &rad, alg)?;
+        let sampler = self.ball_sampler(radius, alg)?;
+        let (x, norm) = sampler.draw(rng)?;
+        Some((sampler.element(&x), norm))
+    }
+}
+
+/// The ball of a product lattice, ready to be sampled: see
+/// [`QuatLattice::ball_sampler`]. Holds no secret beyond the lattice.
+#[derive(Clone, Copy)]
+pub struct BallSampler<const N: usize> {
+    lat: QuatLattice<N>,
+    /// Gram matrix of the lattice divided by the ideal norm; its value at a
+    /// coefficient vector is twice the relative norm.
+    gram: Mat4x4<N>,
+    /// Twice the radius.
+    rad: Ibz<N>,
+    radius_bound: i32,
+    /// Half-widths of the parallelogram, and the map from its coordinates
+    /// to coefficient vectors on the lattice basis.
+    box_: Vec4<N>,
+    u: Mat4x4<N>,
+}
+
+impl<const N: usize> BallSampler<N> {
+    /// One uniform non-zero vector of the ball: its coefficients on the
+    /// lattice basis and its norm divided by the ideal norm. Rejection
+    /// sampling from the parallelogram; each attempt draws the four
+    /// coordinates in order (none for a coordinate whose half-width is
+    /// zero). `None` if the randomness failed.
+    pub fn draw(&self, rng: &mut impl Rng) -> Option<(Vec4<N>, Ibz<N>)> {
         let mut x = Vec4::zero();
-        let mut tmp;
         loop {
+            let t = profile::now();
             for i in 0..4 {
-                if box_.0[i].is_zero() {
+                if self.box_.0[i].is_zero() {
                     x.0[i] = Ibz::zero();
                 } else {
-                    let two_b = box_.0[i].mul_2exp(1);
+                    let two_b = self.box_.0[i].mul_2exp(1);
                     let v = Ibz::rand_interval(&Ibz::zero(), &two_b, rng)?;
-                    let mut v = v.sub(&box_.0[i]);
-                    v.set_bound(box_.0[i].get_bound());
+                    let mut v = v.sub(&self.box_.0[i]);
+                    v.set_bound(self.box_.0[i].get_bound());
                     x.0[i] = v;
                 }
             }
-            let y = u.eval_t(&x);
-            tmp = qf_eval(&g, &y);
-            let rejected = (tmp.get() % 4 == 0) || tmp > rad;
+            profile::add(profile::LOOP_DRAW, t);
+            let t = profile::now();
+            let y = self.u.eval_t(&x);
+            let tmp = qf_eval(&self.gram, &y);
+            let rejected = (tmp.get() % 4 == 0) || tmp > self.rad;
+            profile::add(profile::LOOP_NORM, t);
             if !rejected {
-                x = y;
-                break;
+                debug_assert!(tmp.is_even());
+                let mut norm = tmp.div_2exp(1);
+                norm.set_bound(self.radius_bound);
+                return Some((y, norm));
             }
         }
-        debug_assert!(tmp.is_even());
-        let ideal_norm = tmp.div_2exp(1);
+    }
+
+    /// The lattice element with the coefficients `x` that [`Self::draw`]
+    /// returned.
+    pub fn element(&self, x: &Vec4<N>) -> QuatAlgElem<N> {
+        let t = profile::now();
         let mut res = QuatAlgElem {
-            denom: lat.denom,
-            coord: lat.basis.eval(&x),
+            denom: self.lat.denom,
+            coord: self.lat.basis.eval(x),
         };
         res.normalize();
         res.denom.set_bound(3);
         for i in 0..4 {
             res.coord.0[i].set_bound(
-                (radius.get_bound() + lat.basis.0[0][0].get_bound()) / 2
+                (self.radius_bound + self.lat.basis.0[0][0].get_bound()) / 2
                     + res.denom.get_bound()
                     + 3,
             );
         }
-        let mut ideal_norm = ideal_norm;
-        ideal_norm.set_bound(radius.get_bound());
-        Some((res, ideal_norm))
+        profile::add(profile::LOOP_ELEMENT, t);
+        res
     }
 }
