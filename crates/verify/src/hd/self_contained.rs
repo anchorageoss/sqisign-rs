@@ -43,7 +43,7 @@ use crate::hd::goodness::is_good_degree;
 use crate::hd::hd_verify::HdReject;
 use crate::hd::isogeny::apply_plain_image_checked;
 use crate::hd::kani::{
-    gluing_bc_dim4_f1, gluing_bc_dim4_f2, norm_equation_2f_minus_q,
+    gluing_bc_dim4_f1, gluing_bc_dim4_f2, norm_equation_2f_minus_q, starting_symplectic_matrix_f1,
     starting_two_symplectic_matrices,
 };
 use crate::hd::point::ThetaPointDim4;
@@ -94,6 +94,21 @@ pub enum KernelPoints {
 pub struct HdVerifyOptions {
     /// The kernel points carried after the gluing.
     pub kernel_points: KernelPoints,
+    /// The half-chains computed.
+    pub half_chains: HalfChains,
+}
+
+/// How many half-chains the verifier computes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum HalfChains {
+    /// `F1` and `F2_dual`, compared in the middle: the default.
+    #[default]
+    Two,
+    /// `F1` only. The second half-chain is the first one read in another
+    /// theta structure, so the middle comparison becomes a test on the one
+    /// middle null point and `F2` is evaluated with the data of `F1` (see
+    /// [`VARPI`]). The report's second fall-back flag is `false`.
+    One,
 }
 
 /// What [`hd_verify_with`] reports beside the verdict.
@@ -555,6 +570,9 @@ fn self_derived_check<L: HdLevel, P: Profiler>(
     opts: &HdVerifyOptions,
     prof: &mut P,
 ) -> (Result<(), HdReject>, HdVerifyReport) {
+    if opts.half_chains == HalfChains::One {
+        return one_half_check(s, opts, prof);
+    }
     let none = HdVerifyReport::default();
     let t0 = prof.now();
     let mask = W::mask(L::R);
@@ -727,6 +745,116 @@ pub fn hd_image<L: HdLevel>(
     let a1p = jac_mul_w(&s.p_com, &s.a1, &s.e_com);
     let a2p = jac_mul_w(&s.p_com, &s.a2, &s.e_com);
     Some((ft, a1p, a2p))
+}
+
+// Verification from the first half-chain alone.
+//
+// The automorphism Gamma(X1, X2, Y1, Y2) = (X1, -X2, -Y1, Y2) of
+// E_com^2 x E_chl^2 satisfies Gamma F Gamma = F^ (Lin, Zhao, Zheng, ePrint
+// 2026/2983), so the kernel of the second half-chain is Gamma of the kernel
+// of the first, and the second half-chain is the first one read in another
+// theta structure. In this verifier's structures the two readings differ, at
+// every codomain from the gluing on, by the permutation VARPI of the
+// coordinates that exchanges index bits 0 <-> 1 and 2 <-> 3. Hence:
+//   * the middle check `C1 ~ H(C2)` is `C1 ~ H(VARPI(C1))`;
+//   * `F2 = dual(F2_dual)` is evaluated with the first half-chain's own
+//     data, on VARPI of the point.
+
+/// The permutation of the sixteen theta coordinates that exchanges index
+/// bits 0 and 1, and index bits 2 and 3.
+pub const VARPI: [usize; 16] = [0, 2, 1, 3, 8, 10, 9, 11, 4, 6, 5, 7, 12, 14, 13, 15];
+
+/// [`VARPI`] applied to a theta point.
+pub fn permute_varpi<L: FpBackend>(p: &ThetaPointDim4<L>) -> ThetaPointDim4<L> {
+    let c = p.coords();
+    ThetaPointDim4::new(core::array::from_fn(|i| c[VARPI[i]].clone()))
+}
+
+/// The middle check of the verifier with one half-chain: `C ~ H(VARPI(C))`,
+/// projectively.
+pub fn middle_fixed_by_involution<L: FpBackend>(c: &ThetaPointDim4<L>) -> bool {
+    middle_codomain_matches(c, &permute_varpi(c))
+}
+
+/// [`self_derived_check`] with the first half-chain only
+/// ([`HalfChains::One`]).
+fn one_half_check<L: HdLevel, P: Profiler>(
+    s: &Setup<L>,
+    opts: &HdVerifyOptions,
+    prof: &mut P,
+) -> (Result<(), HdReject>, HdVerifyReport) {
+    let none = HdVerifyReport::default();
+    let t0 = prof.now();
+    let mask = W::mask(L::R);
+    let m1 = match starting_symplectic_matrix_f1(s.a1, s.a2, s.q4, mask) {
+        Some(m) => m,
+        None => return (Err(HdReject::ChainFailed), none),
+    };
+    let mg1 = gluing_bc_dim4_f1(s.a1, s.a2, s.q4, s.m, &m1);
+    let t1 = prof.now();
+    prof.add(SLOT_SETUP, t1 - t0);
+    prof.sub_add(13, t1 - t0);
+    let (chain1, sc1, fb1) = match run_half(s, &m1, &mg1, false, opts.kernel_points, prof) {
+        Some(r) => r,
+        None => return (Err(HdReject::ChainFailed), none),
+    };
+    let report = HdVerifyReport {
+        fell_back: [fb1, false],
+    };
+    let t1 = prof.now();
+    let c1 = match sc1.last_codomain() {
+        Some(c) => c,
+        None => return (Err(HdReject::ChainFailed), report),
+    };
+    let matches = middle_fixed_by_involution(c1);
+    let t2 = prof.now();
+    prof.add(SLOT_COMPARE, t2 - t1);
+    if !matches {
+        return (Err(HdReject::MiddleCodomainMismatch), report);
+    }
+    let image_ok = one_half_image(s, &chain1, &sc1)
+        .map(|(ft, a1p, a2p)| image_matches(&ft, &a1p, &a2p))
+        .unwrap_or(false);
+    prof.add(SLOT_IMAGE, prof.now() - t2);
+    if !image_ok {
+        return (Err(HdReject::HdImageMismatch), report);
+    }
+    (Ok(()), report)
+}
+
+/// `F(T)` for `T = (P_com, 0, 0, 0)` from the first half-chain alone: `T`
+/// through `F1`, [`VARPI`], then the dual of `F1` (its plain steps in
+/// reverse, then its splitting). The result is `F(T)` up to the sign of
+/// each component.
+#[allow(clippy::type_complexity)]
+fn one_half_image<L: HdLevel>(
+    s: &Setup<L>,
+    chain1: &KaniGluingChainHalf<L>,
+    sc1: &StrategyChain<L>,
+) -> Option<(TuplePoint4<L>, JacPoint<L>, JacPoint<L>)> {
+    let id = JacPoint::<L>::identity();
+    let t4 = TuplePoint4::new(s.p_com.clone(), id.clone(), id.clone(), id);
+    let mut pt = chain1.evaluate(&t4)?;
+    for inv in &sc1.image_precomp {
+        pt = apply_plain_image_checked(inv, &pt)?;
+    }
+    let ft = eval_f2_dual(chain1, &sc1.codomains, &permute_varpi(&pt))?;
+    let a1p = jac_mul_w(&s.p_com, &s.a1, &s.e_com);
+    let a2p = jac_mul_w(&s.p_com, &s.a2, &s.e_com);
+    Some((ft, a1p, a2p))
+}
+
+/// Diagnostic: [`hd_image`] as the verifier with one half-chain computes it.
+#[allow(clippy::type_complexity)]
+pub fn hd_image_one_half<L: HdLevel>(
+    sig: &HdSignature<L>,
+) -> Option<(TuplePoint4<L>, JacPoint<L>, JacPoint<L>)> {
+    let s = build_setup(sig).ok()?;
+    let mask = W::mask(L::R);
+    let m1 = starting_symplectic_matrix_f1(s.a1, s.a2, s.q4, mask)?;
+    let mg1 = gluing_bc_dim4_f1(s.a1, s.a2, s.q4, s.m, &m1);
+    let (chain1, sc1, _) = run_half(&s, &m1, &mg1, false, KernelPoints::Four, &mut NoProfiler)?;
+    one_half_image(&s, &chain1, &sc1)
 }
 
 /// Diagnostic: the codomain null points of both half-chains under `opts`,

@@ -101,7 +101,8 @@ pub use isogeny::IsogenyDim4;
 pub use kani::{
     complete_symplectic_dim4, gluing_bc_dim4_f1, gluing_bc_dim4_f2, gluing_dim2_f1, gluing_dim2_f2,
     inverse_mod_pow2, is_symplectic_dim4, kernel_matrix_f1, kernel_matrix_f2_dual, matrix_f,
-    matrix_f_dual, norm_equation_2f_minus_q, starting_two_symplectic_matrices, sum_of_two_squares,
+    matrix_f_dual, norm_equation_2f_minus_q, starting_symplectic_matrix_f1,
+    starting_two_symplectic_matrices, sum_of_two_squares,
 };
 pub use params::{
     pk_wire_bytes, sig_wire_bits, sig_wire_bytes, HdLevel, MAX_FP2_BYTES, MAX_PK_WIRE_BYTES,
@@ -118,9 +119,10 @@ pub use response::{
     recover_response, recover_response_prof, ResponseError, ResponseRecovery, ResponseScalars,
 };
 pub use self_contained::{
-    hd_codomains, hd_image, hd_kernel_setup, hd_verify, hd_verify_bool, hd_verify_profiled,
-    hd_verify_profiled_full, hd_verify_profiled_record, hd_verify_with, HdCodomains, HdKernelSetup,
-    HdSignature, HdVerifyOptions, HdVerifyReport, KernelPoints, MAX_GLUING_M,
+    hd_codomains, hd_image, hd_image_one_half, hd_kernel_setup, hd_verify, hd_verify_bool,
+    hd_verify_profiled, hd_verify_profiled_full, hd_verify_profiled_record, hd_verify_with,
+    middle_fixed_by_involution, permute_varpi, HalfChains, HdCodomains, HdKernelSetup, HdSignature,
+    HdVerifyOptions, HdVerifyReport, KernelPoints, MAX_GLUING_M, VARPI,
 };
 pub use strategy::{
     optimised_strategy, run_strategy_chain, run_strategy_chain_prof, StrategyChain,

@@ -23,8 +23,8 @@ use sqisign_rs::sqisign::{level1, level3, level5, Params};
 use sqisign_verify::hd::{
     challenge_limbs, gluing_images_paired, hd_codomains, hd_kernel_setup, hd_verify_bytes,
     hd_verify_bytes_with, null_fixed_by_pi, parse_public_key, parse_signature, run_strategy_chain,
-    run_strategy_chain_two_point_checked, HdLevel, HdReject, HdSignature, HdVerifyOptions,
-    KernelPoints, ThetaPointDim4, ThetaStructureDim4,
+    run_strategy_chain_two_point_checked, HalfChains, HdLevel, HdReject, HdSignature,
+    HdVerifyOptions, KernelPoints, ThetaPointDim4, ThetaStructureDim4,
 };
 use sqisign_verify::{P324_3, P500_27, P664_17};
 
@@ -36,12 +36,15 @@ const COUNT: usize = 5;
 
 const FOUR: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::Four,
+    half_chains: HalfChains::Two,
 };
 const TWO_CHECK: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithImageCheck,
+    half_chains: HalfChains::Two,
 };
 const TWO_NO_CHECK: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithoutImageCheck,
+    half_chains: HalfChains::Two,
 };
 
 /// A vector: the public key, the signature and the message.

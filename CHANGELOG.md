@@ -81,6 +81,19 @@ conversion of round-2 keys or signatures.
   permutations of those of `g0`, `g1` and that the gluing codomain's null
   point is fixed by the permutation, in release builds too, and falls
   back to four points otherwise.
+- The compact verifier can compute one half-chain instead of two
+  (`HalfChains::One`, a new field of `HdVerifyOptions`; not the default).
+  The second half-chain is the first one read in another theta structure,
+  which differs from the first's by the permutation `hd::VARPI` of the
+  sixteen coordinates (index bits 0 and 1 exchanged, and 2 and 3) at every
+  codomain from the gluing on. The middle comparison becomes
+  `N ~ H(VARPI(N))` on the one middle null point, and the dual evaluation
+  runs on `VARPI` of the point with the first half-chain's data. The first
+  starting matrix is built alone (`hd::starting_symplectic_matrix_f1`); it
+  equals the one built through the second. About 0.65 of the cycles of the
+  two-point verifier with two half-chains, and 0.54 of its peak heap.
+  Tests: `crates/sqisign-rs/tests/one_half.rs`. Struct literals of
+  `HdVerifyOptions` need the new field.
 - The compact signature is bit-packed: `A_com` as two `⌈log2 p⌉`-bit
   integers, `(q − 3)/4` in `e − 2` bits, three scalars of `r` bits, two
   hint bytes, least significant bit first, zero padding: 139 / 212 / 278
