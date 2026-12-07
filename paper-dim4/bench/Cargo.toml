@@ -69,7 +69,15 @@ default = []
 round2 = ["dep:sqisign-rs-r2"]
 # The Fp2 operation counts per phase (SECENG-2434); never in a session build.
 op-counters = ["sqisign-verify/op-counters"]
-instrument = ["sqisign-rs/instrument", "sqisign-verify/instrument"]
+instrument = [
+    "sqisign-rs/instrument",
+    "sqisign-rs/reference-loop",
+    "sqisign-verify/instrument",
+]
+# The compact signer's good-degree loop as it was before SECENG-2852, as
+# extra rows of `paper` (dim4-<level>-sign-reference) and a switch of
+# sign_profile: PAPER_FEATURES=reference-loop for paper_session.sh.
+reference-loop = ["sqisign-rs/reference-loop"]
 
 [profile.release]
 lto = "fat"

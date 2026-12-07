@@ -1,7 +1,7 @@
 //! Where signing time goes, stage by stage (SECENG-2852; feature
 //! `instrument`, never part of a timing session):
 //!
-//!     sign_profile --level 1|3|5 [--signs n] [--dim2 n] --out <dir>
+//!     sign_profile --level 1|3|5 [--signs n] [--dim2 n] [--reference] --out <dir>
 //!
 //! * `compact-<level>.csv`: `n` compact signatures on the stream of
 //!   `paper`'s signing block at that level (the same key, messages and
@@ -14,6 +14,10 @@
 //! * `summary-<level>.txt`: totals, the cost of a rejected sample by stage,
 //!   and the fixed cost by stage of both signers.
 //!
+//! With `--reference` the compact signatures go through the good-degree
+//! loop as it was before SECENG-2852 (`compact_sign_stats_reference`: the
+//! response lattice reduced for every sample).
+//!
 //! The timer brackets cost about 30 cycles each, so a slot that runs once
 //! per sample carries that much overhead per run; the summary prints the
 //! run counts next to the totals.
@@ -25,7 +29,9 @@ use std::path::{Path, PathBuf};
 
 use rand::rngs::StdRng;
 use rand::SeedableRng;
-use sqisign_rs::compact::{compact_keygen, compact_sign_stats, compact_signature_bytes};
+use sqisign_rs::compact::{
+    compact_keygen, compact_sign_stats, compact_sign_stats_reference, compact_signature_bytes,
+};
 use sqisign_rs::mp::ShakeRng;
 use sqisign_rs::profile::{self, Slot, SLOTS, SLOT_NAMES};
 use sqisign_rs::sqisign::{level1, level3, level5, Params};
@@ -88,7 +94,12 @@ fn write_rows(path: &Path, header: &str, rows: &[Row]) {
     }
 }
 
-fn compact<L: HdLevel, const N: usize>(level: &str, params: &Params<N>, signs: u64) -> Vec<Row> {
+fn compact<L: HdLevel, const N: usize>(
+    level: &str,
+    params: &Params<N>,
+    signs: u64,
+    reference: bool,
+) -> Vec<Row> {
     let mut r = ShakeRng::new(format!("paper session {level} sign").as_bytes(), b"sgn");
     let (pk, sk) = compact_keygen::<L, N>(params, &mut r).unwrap();
     let mut sig = vec![0u8; compact_signature_bytes::<L>()];
@@ -96,9 +107,13 @@ fn compact<L: HdLevel, const N: usize>(level: &str, params: &Params<N>, signs: u
     for i in 0..signs {
         profile::take();
         let c0 = clock();
-        let (_, s) =
-            compact_sign_stats::<L, N>(params, &pk, &sk, &i.to_le_bytes(), &mut r, &mut sig)
-                .unwrap();
+        let msg = i.to_le_bytes();
+        let (_, s) = if reference {
+            compact_sign_stats_reference::<L, N>(params, &pk, &sk, &msg, &mut r, &mut sig, 4096)
+        } else {
+            compact_sign_stats::<L, N>(params, &pk, &sk, &msg, &mut r, &mut sig)
+        }
+        .unwrap();
         let total = clock() - c0;
         rows.push(Row {
             total,
@@ -159,6 +174,7 @@ fn fit(x: &[f64], y: &[f64]) -> (f64, f64) {
     (slope, my - slope * mx)
 }
 
+#[allow(clippy::needless_range_loop)]
 fn summary(level: &str, c: &[Row], d: &[Row]) -> String {
     let mut s = String::new();
     let mc = |u: f64| u / 1e6;
@@ -285,6 +301,7 @@ fn summary(level: &str, c: &[Row], d: &[Row]) -> String {
 fn main() {
     let argv: Vec<String> = std::env::args().skip(1).collect();
     let (mut out, mut level, mut signs, mut d2) = (PathBuf::from("."), 1u32, 100u64, 0u64);
+    let mut reference = false;
     let mut i = 0;
     while i < argv.len() {
         let value = || argv.get(i + 1).expect("a value").clone();
@@ -293,6 +310,11 @@ fn main() {
             "--level" => level = value().parse().expect("--level 1|3|5"),
             "--signs" => signs = value().parse().expect("--signs <n>"),
             "--dim2" => d2 = value().parse().expect("--dim2 <n>"),
+            "--reference" => {
+                reference = true;
+                i += 1;
+                continue;
+            }
             s => panic!("unknown argument {s}"),
         }
         i += 2;
@@ -306,24 +328,27 @@ fn main() {
     let (roman, c, d) = match level {
         1 => (
             "I",
-            compact::<P324_3, N1>("I", &level1(), signs),
+            compact::<P324_3, N1>("I", &level1(), signs, reference),
             dim2::<sqisign_rs::Level1>("I", d2),
         ),
         3 => (
             "III",
-            compact::<P500_27, N3>("III", &level3(), signs),
+            compact::<P500_27, N3>("III", &level3(), signs, reference),
             dim2::<sqisign_rs::Level3>("III", d2),
         ),
         5 => (
             "V",
-            compact::<P664_17, N5>("V", &level5(), signs),
+            compact::<P664_17, N5>("V", &level5(), signs, reference),
             dim2::<sqisign_rs::Level5>("V", d2),
         ),
         l => panic!("level {l}: 1, 3 or 5"),
     };
     write_rows(
         &out.join(format!("compact-{roman}.csv")),
-        &format!("compact | {roman} | sign, the stream of paper's signing block, {signs} signatures, per stage"),
+        &format!(
+            "compact | {roman} | sign{}, the stream of paper's signing block, {signs} signatures, per stage",
+            if reference { " with the loop before SECENG-2852" } else { "" }
+        ),
         &c,
     );
     if !d.is_empty() {

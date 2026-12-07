@@ -23,45 +23,43 @@ pub const LOOP_NORM: usize = 3;
 pub const LOOP_ELEMENT: usize = 4;
 /// The loop: the parity, mod-4 and range tests on `q`.
 pub const LOOP_PARITY: usize = 5;
-/// The loop: the signer's trial division of `2^e - q`.
-pub const LOOP_TRIAL: usize = 6;
 /// The loop: the verifier's goodness test (`is_good_degree`).
-pub const LOOP_GOODNESS: usize = 7;
+pub const LOOP_GOODNESS: usize = 6;
 /// The loop: the norm equation of a good degree and the gluing bound.
-pub const LOOP_NORM_EQUATION: usize = 8;
+pub const LOOP_NORM_EQUATION: usize = 7;
 /// Compact signer: the commitment ideal.
-pub const HD_COMMIT_IDEAL: usize = 9;
+pub const HD_COMMIT_IDEAL: usize = 8;
 /// Compact signer: the commitment isogeny (`arbitrary_isogeny_evaluation`).
-pub const HD_COMMIT_ISOGENY: usize = 10;
+pub const HD_COMMIT_ISOGENY: usize = 9;
 /// Compact signer: the hinted basis of the commitment curve and the change
 /// of basis by Tate pairings.
-pub const HD_COMMIT_BASIS: usize = 11;
+pub const HD_COMMIT_BASIS: usize = 10;
 /// Compact signer: the challenge and its ideal.
-pub const HD_CHALLENGE: usize = 12;
+pub const HD_CHALLENGE: usize = 11;
 /// Compact signer: the intersection with the secret ideal, its small
 /// equivalent and the response lattice.
-pub const HD_RESPONSE_LATTICE: usize = 13;
+pub const HD_RESPONSE_LATTICE: usize = 12;
 /// Compact signer: the good-degree loop as a whole.
-pub const HD_LOOP: usize = 14;
+pub const HD_LOOP: usize = 13;
 /// Compact signer: the action matrix of the response, the scalars and the
 /// encoding.
-pub const HD_RESPONSE: usize = 15;
+pub const HD_RESPONSE: usize = 14;
 /// Dimension-2 signer: the commitment.
-pub const D2_COMMIT: usize = 16;
+pub const D2_COMMIT: usize = 15;
 /// Dimension-2 signer: the challenge and its ideal.
-pub const D2_CHALLENGE: usize = 17;
+pub const D2_CHALLENGE: usize = 16;
 /// Dimension-2 signer: the response quaternion (`response_element`).
-pub const D2_RESPONSE_QUAT: usize = 18;
+pub const D2_RESPONSE_QUAT: usize = 17;
 /// Dimension-2 signer: the auxiliary ideal, the isogeny of its
 /// intersection with the response ideal, and the response applied to the
 /// image basis.
-pub const D2_AUX: usize = 19;
+pub const D2_AUX: usize = 18;
 /// Dimension-2 signer: the dimension-2 chain with its kernel.
-pub const D2_CHAIN: usize = 20;
+pub const D2_CHAIN: usize = 19;
 /// Dimension-2 signer: the rest of the response (bases, hints, matrices).
-pub const D2_REST: usize = 21;
+pub const D2_REST: usize = 20;
 /// The number of slots.
-pub const SLOTS: usize = 22;
+pub const SLOTS: usize = 21;
 
 /// The names of the slots, in order.
 pub const SLOT_NAMES: [&str; SLOTS] = [
@@ -71,7 +69,6 @@ pub const SLOT_NAMES: [&str; SLOTS] = [
     "loop: coefficient vector and norm from the Gram matrix, ball test, one attempt",
     "loop: building the quaternion of the sample (BallSampler::element)",
     "loop: parity, mod-4 and range tests on q",
-    "loop: trial division of 2^e - q by the signer's table",
     "loop: goodness test of the verifier (is_good_degree)",
     "loop: norm equation of a good degree and the gluing bound",
     "compact: commitment ideal (random_given_prime_norm, small_equivalent_coprime)",

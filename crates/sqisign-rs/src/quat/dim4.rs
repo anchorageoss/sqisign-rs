@@ -274,6 +274,24 @@ impl<const N: usize> Mat4x4<N> {
     }
 }
 
+/// The form `u qf u^T`: its value at `x` is the value of `qf` at
+/// `u.eval_t(x)`, exactly.
+pub fn qf_base_change<const N: usize>(qf: &Mat4x4<N>, u: &Mat4x4<N>) -> Mat4x4<N> {
+    let mut out = Mat4x4::zero();
+    for a in 0..4 {
+        // qf applied to row a of u
+        let t = qf.eval(&Vec4([u.0[a][0], u.0[a][1], u.0[a][2], u.0[a][3]]));
+        for b in 0..4 {
+            let mut acc = u.0[b][0].mul(&t.0[0]);
+            for i in 1..4 {
+                acc = acc.add(&u.0[b][i].mul(&t.0[i]));
+            }
+            out.0[b][a] = acc;
+        }
+    }
+    out
+}
+
 /// Quadratic form evaluation `coord^T qf coord`.
 pub fn qf_eval<const N: usize>(qf: &Mat4x4<N>, coord: &Vec4<N>) -> Ibz<N> {
     let sum = qf.eval(coord);

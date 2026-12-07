@@ -57,7 +57,7 @@ if [ "$RESUME_FROM" = 0 ]; then
 } > "$OUT/machine.txt" 2>&1
 
 say "build from clean: release, lto fat, codegen-units 1 (Cargo.toml), no target-cpu"
-( cd "$HERE" && run other cargo clean && run other cargo build --release --bin paper --bin paper_heap ) >> "$LOG" 2>&1 || { say "build failed"; exit 1; }
+( cd "$HERE" && run other cargo clean && run other cargo build --release ${PAPER_FEATURES:+--features "$PAPER_FEATURES"} --bin paper --bin paper_heap ) >> "$LOG" 2>&1 || { say "build failed"; exit 1; }
 sha256sum "$HERE/target/release/paper" "$HERE/target/release/paper_heap" "$REF"/build/apps/benchmark_p* | tee -a "$LOG" > "$OUT/binaries.sha256"
 else
   say "resume at pass $RESUME_FROM with the binaries of binaries.sha256"

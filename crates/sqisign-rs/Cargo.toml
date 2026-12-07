@@ -28,6 +28,10 @@ compact = ["sqisign-verify/compact"]
 # matrix of each response lattice and the re-encodings of each signature
 # under every hint pair of its commitment curve.
 instrument = ["compact", "sqisign-verify/instrument"]
+# Test and measurement builds only: `compact_sign_stats_reference`, the
+# compact signer with its good-degree loop as it was before SECENG-2852,
+# for the test that the two sign alike and the bench's "before" rows.
+reference-loop = ["compact"]
 
 [dev-dependencies]
 rand_core = { version = "0.6", features = ["getrandom"] }

@@ -205,6 +205,38 @@ fn compact<T: Timer, L: HdLevel, const N: usize>(
         });
     }
 
+    // The same signatures through the good-degree loop as it was before
+    // SECENG-2852 (the same key, messages and randomness on a second copy
+    // of the stream): the "before" rows of the signer, in the same session.
+    #[cfg(feature = "reference-loop")]
+    {
+        let mut r = ShakeRng::new(format!("paper session {level} sign").as_bytes(), b"sgn");
+        let (pk, sk) = compact_keygen::<L, N>(params, &mut r).unwrap();
+        let mut f = Raw::open(
+            raw,
+            &format!("dim4-{level}-sign-reference"),
+            &format!("compact | {level} | sign with the loop before SECENG-2852 (lattice reduced per sample), the messages and randomness of dim4-{level}-sign, {signs} runs; extra = response samples;primality tests;restarts"),
+        );
+        for i in 0..signs as u64 {
+            f.time::<T, _>(|| {
+                let (_, s) = sqisign_rs::compact::compact_sign_stats_reference::<L, N>(
+                    params,
+                    &pk,
+                    &sk,
+                    &i.to_le_bytes(),
+                    &mut r,
+                    &mut sig,
+                    4096,
+                )
+                .unwrap();
+                format!(
+                    "{};{};{}",
+                    s.response_samples, s.primality_tests, s.restarts
+                )
+            });
+        }
+    }
+
     // the signatures every mode verifies
     let mut r = ShakeRng::new(format!("paper session {level} set").as_bytes(), b"set");
     let (pk, sk) = compact_keygen::<L, N>(params, &mut r).unwrap();

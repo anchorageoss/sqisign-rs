@@ -299,6 +299,7 @@ pub fn compact_sign_records<L: HdLevel, const N: usize>(
         entropy,
         out,
         MAX_RESPONSE_TRIES,
+        ResponseLoop::Once,
         &mut rec,
     )?;
     Ok((n, stats, rec))
@@ -333,7 +334,66 @@ pub fn compact_sign_stats_with_budget<L: HdLevel, const N: usize>(
     max_tries: usize,
 ) -> Result<(usize, CompactSignStats), CompactSignError> {
     let mut rec = SignRecords::default();
-    sign_with_budget(params, pk, sk, msg, entropy, out, max_tries, &mut rec)
+    sign_with_budget(
+        params,
+        pk,
+        sk,
+        msg,
+        entropy,
+        out,
+        max_tries,
+        ResponseLoop::Once,
+        &mut rec,
+    )
+}
+
+/// [`compact_sign_stats`] through the good-degree loop as it was before
+/// SECENG-2852: the response lattice reduced again and a quaternion built
+/// for every sample. Same signature and same counts for the same key,
+/// message and randomness; kept for the test that says so and for the
+/// bench's "before" rows; `max_tries` as in
+/// [`compact_sign_stats_with_budget`]. Test and measurement builds only
+/// (feature `reference-loop`).
+#[cfg(feature = "reference-loop")]
+pub fn compact_sign_stats_reference<L: HdLevel, const N: usize>(
+    params: &Params<N>,
+    pk: &CompactPublicKey<L>,
+    sk: &CompactSecretKey<L, N>,
+    msg: &[u8],
+    entropy: &mut impl Rng,
+    out: &mut [u8],
+    max_tries: usize,
+) -> Result<(usize, CompactSignStats), CompactSignError> {
+    let mut rec = SignRecords::default();
+    sign_with_budget(
+        params,
+        pk,
+        sk,
+        msg,
+        entropy,
+        out,
+        max_tries,
+        ResponseLoop::PerSample,
+        &mut rec,
+    )
+}
+
+/// How the good-degree loop gets its samples.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum ResponseLoop {
+    /// The response lattice reduced once per commitment
+    /// ([`crate::quat::lattice::BallSampler`]).
+    Once,
+    /// `sample_from_ball` per sample: the loop before SECENG-2852.
+    #[cfg_attr(not(feature = "reference-loop"), allow(dead_code))]
+    PerSample,
+}
+
+/// A sample of the good-degree loop: its coefficients on the basis of the
+/// response lattice, or the quaternion already built from them.
+enum Response<const N: usize> {
+    Coefficients(Zeroizing<crate::quat::Vec4<N>>),
+    Element(Zeroizing<crate::quat::QuatAlgElem<N>>),
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -345,6 +405,7 @@ fn sign_with_budget<L: HdLevel, const N: usize>(
     entropy: &mut impl Rng,
     out: &mut [u8],
     max_tries: usize,
+    response_loop: ResponseLoop,
     rec: &mut SignRecords<N>,
 ) -> Result<(usize, CompactSignStats), CompactSignError> {
     use CompactSignError as E;
@@ -356,7 +417,16 @@ fn sign_with_budget<L: HdLevel, const N: usize>(
         MAX_COMMITMENTS * (MAX_RESPONSE_TRIES / max_tries.clamp(1, MAX_RESPONSE_TRIES));
     for _ in 0..commitments {
         match sign_one_commitment(
-            params, pk, sk, msg, &mut rng, out, &mut stats, max_tries, rec,
+            params,
+            pk,
+            sk,
+            msg,
+            &mut rng,
+            out,
+            &mut stats,
+            max_tries,
+            response_loop,
+            rec,
         ) {
             Ok(n) => return Ok((n, stats)),
             // failures of this commitment: try another
@@ -382,6 +452,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
     out: &mut [u8],
     stats: &mut CompactSignStats,
     max_tries: usize,
+    response_loop: ResponseLoop,
     rec: &mut SignRecords<N>,
 ) -> Result<usize, CompactSignError> {
     use CompactSignError as E;
@@ -477,14 +548,29 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
     let _ = &rec;
     let mut bound = Ibz::<N>::one().mul_2exp(L::E_EMBED).sub(&Ibz::one());
     bound.set_bound(L::E_EMBED as i32 + 1);
-    let mut found = None;
+    // The response lattice is reduced once for the commitment; a sample is
+    // then four draws per attempt and one value of a quadratic form, and the
+    // quaternion is built for the accepted sample alone. Same attempts on
+    // the same randomness as `sample_from_ball` called per sample, which is
+    // what `ResponseLoop::PerSample` still does (identity test, SECENG-2852).
     let t_loop = profile::now();
+    let sampler = match response_loop {
+        ResponseLoop::Once => prod.ball_sampler(&bound, alg).map(Zeroizing::new),
+        ResponseLoop::PerSample => None,
+    };
+    let mut found = None;
     for _ in 0..max_tries {
         stats.response_samples += 1;
-        let Some((gamma, mut q)) = prod
-            .sample_from_ball(&bound, alg, rng)
-            .map(|(g, q)| (Zeroizing::new(g), q))
-        else {
+        let sample = match response_loop {
+            ResponseLoop::Once => sampler.as_ref().and_then(|s| {
+                let (y, q) = s.draw(rng)?;
+                Some((Response::Coefficients(Zeroizing::new(y)), q))
+            }),
+            ResponseLoop::PerSample => prod
+                .sample_from_ball(&bound, alg, rng)
+                .map(|(g, q)| (Response::Element(Zeroizing::new(g)), q)),
+        };
+        let Some((gamma, mut q)) = sample else {
             continue;
         };
         let t = profile::now();
@@ -496,10 +582,10 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         if !in_range {
             continue;
         }
-        // The verifier's own test (forty Miller-Rabin rounds on 2^e − q
-        // with the first forty primes as bases) and its bound on
-        // m = v_2(a_2), so that no signature produced here is rejected for
-        // either reason.
+        // The verifier's own test (trial division of 2^e − q by the first
+        // forty primes, then forty Miller-Rabin rounds with them as bases,
+        // leaving at the first that fails) and its bound on m = v_2(a_2),
+        // so that no signature produced here is rejected for either reason.
         stats.primality_tests += 1;
         let q6 = to_u6(&q);
         let t = profile::now();
@@ -521,8 +607,13 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         break;
     }
     profile::add(profile::HD_LOOP, t_loop);
-    let (gamma, q) = found.ok_or(E::NoGoodResponse)?;
     let t_response = profile::now();
+    let (gamma, q) = match (found.ok_or(E::NoGoodResponse)?, sampler.as_ref()) {
+        ((Response::Element(g), q), _) => (g, q),
+        ((Response::Coefficients(y), q), Some(s)) => (Zeroizing::new(s.element(&y)), q),
+        // coefficients come from the sampler
+        ((Response::Coefficients(_), _), None) => return Err(E::NoGoodResponse),
+    };
 
     // ε = β̄ γ' (the n(K') factor sits in the content) and its action matrix
     // The challenge ideal is `I_c · s` with `s` the split element (`1`, or
