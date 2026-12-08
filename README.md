@@ -5,6 +5,42 @@
 [![KAT](https://github.com/anchorageoss/sqisign-rs/actions/workflows/kat.yml/badge.svg?branch=main)](https://github.com/anchorageoss/sqisign-rs/actions/workflows/kat.yml)
 [![Tests](https://github.com/anchorageoss/sqisign-rs/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/anchorageoss/sqisign-rs/actions/workflows/tests.yml)
 
+## Dimension-4 compact signatures (experimental)
+
+This repository also holds the code for the paper "Improving the
+Efficiency of 4-Dimensional SQIsign"
+([ePrint 2026/2906](https://eprint.iacr.org/2026/2906)): SQIsign with a
+dimension-4 verifier and compact signatures, at the primes of the round-3
+submission. That code is not on `main` yet. It is on the branch
+`agent/dim4-two-point`, at the tag `paper-dim4-2026-12-r1`.
+
+```sh
+git clone https://github.com/anchorageoss/sqisign-rs
+cd sqisign-rs
+git checkout paper-dim4-2026-12-r1
+
+# tests
+cargo test --release --workspace --features sqisign-rs/compact,sqisign-verify/compact
+
+# benchmark on one pinned core (Linux); the raw timings land in out/raw
+cd paper-dim4/bench
+cargo build --release --bin paper
+taskset -c 2 ./target/release/paper --out out
+```
+
+`paper-dim4/bench/paper_session.sh` runs the full protocol of the paper,
+with the C reference next to it. Measured on an n2-standard-32, one pinned
+core, in megacycles at levels I / III / V:
+
+| | I | III | V | compared with |
+|---|---|---|---|---|
+| verify, two points, one half-chain | 29.01 | 73.46 | 179.46 | 2.60 / 2.47 / 2.25 times the dimension-2 verifier in the same code |
+| sign | 46.30 | 142.50 | 285.24 | 0.50 / 0.46 / 0.42 of the C reference signer |
+
+This code is experimental and not constant time.
+
+## SQIsign round 3
+
 A pure Rust implementation of SQIsign as submitted to the third round of
 NIST's post-quantum signature process (the submission of 2026-09-01,
 the-sqisign at tag `nist-v3`): key generation, signing and verification
