@@ -1,0 +1,164 @@
+===== check_least_degree =====
+Proposition (quadratic form), maximal orders of class number one, p < 2000:
+  D =   3: 76 of 76 primes agree
+  D =   7: 79 of 79 primes agree
+  D =   8: 78 of 78 primes agree
+  D =  11: 78 of 78 primes agree
+  D =  19: 74 of 74 primes agree
+  D =  43: 80 of 80 primes agree
+  D =  67: 76 of 76 primes agree
+  D = 163: 80 of 80 primes agree
+Proposition (quadratic form), targets = roots of class polynomials, p < 1500:
+  D =  12 (class number  1): 60 of 60 primes agree
+  D =  15 (class number  2): 59 of 59 primes agree
+  D =  16 (class number  1): 121 of 121 primes agree
+  D =  20 (class number  2): 60 of 60 primes agree
+  D =  23 (class number  3): 62 of 62 primes agree
+  D =  24 (class number  2): 59 of 59 primes agree
+  D =  27 (class number  1): 60 of 60 primes agree
+  D =  28 (class number  1): 59 of 59 primes agree
+  D =  31 (class number  3): 57 of 57 primes agree
+  D =  35 (class number  2): 59 of 59 primes agree
+  D =  39 (class number  4): 59 of 59 primes agree
+  D =  40 (class number  2): 59 of 59 primes agree
+  D =  47 (class number  5): 60 of 60 primes agree
+  D =  68 (class number  4): 58 of 58 primes agree
+  D =  71 (class number  7): 60 of 60 primes agree
+  D =  84 (class number  4): 59 of 59 primes agree
+  D =  95 (class number  8): 62 of 62 primes agree
+  D = 104 (class number  6): 59 of 59 primes agree
+  D = 119 (class number 10): 63 of 63 primes agree
+  D = 344 (class number 10): 65 of 65 primes agree
+Theorem (single equation): d_D = least degree at which j_D appears:
+  D =  3, p = 11 mod 12, p < 2500: 93 of 93 primes agree
+  D =  8, p = 7 mod 8, 7 < p < 2500: 91 of 91 primes agree
+  D = 12, p = 11 mod 12, p < 1500: 60 of 60 primes agree
+  D = 27, p = 11 mod 12, p < 1500: 60 of 60 primes agree
+Propositions for D = 7 and D = 28:
+  D =  7, p < 2000: 78 of 78 primes agree
+  D = 28, p < 2000: 78 of 78 primes agree
+
+===== check_kernels =====
+Proposition (quadratic form): j(E/G) among the curves admitting O_D, p < 1500, extension degree <= 8:
+  D =   3:  48 primes,  96 kernels, 0 failures
+  D =   7:  46 primes, 110 kernels, 0 failures
+  D =   8:  53 primes, 106 kernels, 0 failures
+  D =  11:  52 primes, 104 kernels, 0 failures
+  D =  19:  45 primes, 120 kernels, 0 failures
+  D =  43:  52 primes, 116 kernels, 0 failures
+  D =  67:  47 primes, 116 kernels, 0 failures
+  D = 163:  49 primes, 116 kernels, 0 failures
+  D =  12:  51 primes, 102 kernels, 0 failures
+  D =  27:  55 primes, 110 kernels, 0 failures
+  D =  28:  51 primes, 132 kernels, 0 failures
+  D =  15:  43 primes, 118 kernels, 0 failures
+  D =  20:  55 primes, 110 kernels, 0 failures
+  D =  23:  46 primes, 118 kernels, 0 failures
+  D =  68:  54 primes, 108 kernels, 0 failures
+  D = 344:  51 primes, 196 kernels, 0 failures
+Theorem (single equation): j(E/G) = j_D, p < 3000, extension degree <= 12:
+  D = 3: 86 primes, 0 failures
+  D = 8: 95 primes, 0 failures
+Proposition (D = 28), minimum given by 7*delta^2 - p = X^2, p < 3000, extension degree <= 10:
+  28 primes: X*iota + pi gives j = 16581375 in 28, X*iota + iota*pi gives j = -3375 in 28
+
+===== check_chains =====
+D = 3:
+  D =    3, m = 2            (  4-bit p):   1 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^2          (  6-bit p):   2 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^3          (  8-bit p):   3 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^9          ( 20-bit p):   9 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^17         ( 36-bit p):  17 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^19         ( 40-bit p):  19 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^32         ( 66-bit p):  32 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^38         ( 78-bit p):  38 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^47         ( 96-bit p):  47 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^103        (208-bit p): 103 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^108        (218-bit p): 108 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^153        (308-bit p): 153 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^162        (326-bit p): 162 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^229        (460-bit p): 229 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^235        (472-bit p): 235 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^2*3        (  9-bit p):   3 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^250*3      (505-bit p): 251 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^287*3      (579-bit p): 288 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    3, m = 2^329*3^2    (666-bit p): 331 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+D = 8:
+  D =    8, m = 2            (  5-bit p):   1 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^2          (  7-bit p):   2 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^5          ( 13-bit p):   5 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^7          ( 17-bit p):   7 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^8          ( 19-bit p):   8 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^14         ( 31-bit p):  14 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^29         ( 61-bit p):  29 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^43         ( 89-bit p):  43 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^52         (107-bit p):  52 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^62         (127-bit p):  62 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^259        (521-bit p): 259 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^302        (607-bit p): 302 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    8, m = 2^170*3      (347-bit p): 171 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+D = 12 and D = 27:
+  D =   12, m = 2^161        (326-bit p): 161 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   27, m = 2^250        (505-bit p): 250 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+D = 7 and D = 28:
+  D =    7, m = 2^8*3        ( 22-bit p):   9 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    7, m = 2^149*3      (304-bit p): 150 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =    7, m = 2^207*3^2    (424-bit p): 209 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   28, m = 2^148*3      (304-bit p): 149 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+D = 11, 19, 43, 67, 163:
+  D =   11, m = 2^13         ( 30-bit p):  13 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   11, m = 2^123        (250-bit p): 123 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   11, m = 2^181        (366-bit p): 181 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   11, m = 2^106*3      (219-bit p): 107 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   19, m = 2^5*3        ( 18-bit p):   6 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   19, m = 2^99*3       (206-bit p): 100 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   19, m = 2^150*3^2    (311-bit p): 152 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   43, m = 2^8*3        ( 25-bit p):   9 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   43, m = 2^44*3       ( 97-bit p):  45 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   43, m = 2^160*3^2    (332-bit p): 162 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   67, m = 2^16*3       ( 42-bit p):  17 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   67, m = 2^100*3      (210-bit p): 101 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   67, m = 2^105*3^2    (223-bit p): 107 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =  163, m = 2^7*3        ( 25-bit p):   8 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =  163, m = 2^108*3      (227-bit p): 109 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =  163, m = 2^133*3^2    (280-bit p): 135 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+Primes c*2^f - 1 used in isogeny-based cryptography, with the pair (D, m) of the corollary:
+  D =    3, m = 2^162        (326-bit p): 162 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   27, m = 2^250        (505-bit p): 250 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =   68, m = 2^331        (669-bit p): 331 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =  468, m = 2^186        (381-bit p): 186 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =  308, m = 2^282        (573-bit p): 282 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D =  164, m = 2^378        (764-bit p): 378 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D = 2532, m = 2^153        (318-bit p): 153 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D = 2372, m = 2^236        (484-bit p): 236 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+  D = 1268, m = 2^313        (637-bit p): 313 steps; ends at the expected curve: True; no repeated j: True; all j in F_p: True
+
+===== check_equations =====
+1. Theorem (single equation): no admissible quadruple below d_D
+   D =  3:     76 primes below 2000, exceptions: 0
+   D =  8:     78 primes below 2000, exceptions: 0
+   D = 12:   1524 primes below 60000, exceptions: 0
+   D = 11:  54256 primes below 3000000, exceptions: 0
+   D = 27:  54271 primes below 3000000, exceptions: 0
+2. Proposition (D = 7): 7d^2 - p or 7d^2 - 2p a square
+   disagreements with the proposition on the quadratic form below 20000: 0
+   6506 primes below 300000: first equation gives the minimum for 4627, only the second for 1879 (first such prime: 31)
+3. Proposition (D = 28): 28d^2 - p or 7d^2 - p a square
+   6506 primes below 300000, exceptions: 0; values of c^2+e^2 at the minimum (p < 20000): [1, 4]
+   minimum from 28d^2 - p: 4190; from 7d^2 - p only: 2316; least degrees to j = 16581375 and j = -3375 equal: 2316
+4. Descent formulas, applied to every solution with delta <= 400 and p < 4000
+   D = 27, c^2+e^2 = 13: 1000 cases, 0 failures
+   D = 11, c^2+e^2 = 5: 1326 cases, 0 failures
+   D = 28, c^2+e^2 = 9: 744 cases, 0 failures
+   D = 28, c^2+e^2 = 8: 379 cases, 0 failures
+5. Primes c*2^f - 1: the pair (D, m) of the corollary, and the class number of discriminant -D
+   p =   3*2^324 - 1: D =    3, m = 2^162, h(-D) = 1
+   p =  27*2^500 - 1: D =   27, m = 2^250, h(-D) = 1
+   p =  17*2^664 - 1: D =   68, m = 2^331, h(-D) = 4
+   p = 117*2^374 - 1: D =  468, m = 2^186, h(-D) = 8
+   p =  77*2^566 - 1: D =  308, m = 2^282, h(-D) = 8
+   p =  41*2^758 - 1: D =  164, m = 2^378, h(-D) = 8
+   p = 633*2^308 - 1: D = 2532, m = 2^153, h(-D) = 20
+   p = 593*2^474 - 1: D = 2372, m = 2^236, h(-D) = 24
+   p = 317*2^628 - 1: D = 1268, m = 2^313, h(-D) = 10
+
