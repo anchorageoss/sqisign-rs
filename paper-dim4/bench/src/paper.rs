@@ -283,6 +283,7 @@ fn compact<T: Timer, L: HdLevel, const N: usize>(
         let opts = HdVerifyOptions {
             kernel_points: mode,
             half_chains: HalfChains::One,
+            light: false,
         };
         let mut f = Raw::open(
             raw,

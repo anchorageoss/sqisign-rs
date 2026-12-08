@@ -16,7 +16,8 @@
 use crate::ec::isogeny::iso_isogeny_2chain_eval;
 use crate::ec::jacobian::{jac_add, jac_dbl, jac_dbl_ws};
 use crate::ec::pairing::weil;
-use crate::ec::point::{ec_dbl_iter_basis, ec_ladder3pt};
+use crate::ec::point::{ec_dbl_iter, ec_dbl_iter_basis, ec_ladder3pt, xdbladd};
+use crate::ec::EcPoint;
 use crate::ec::{EcBasis, EcCurve, JacPoint};
 use crate::fp::{Fp2, FpBackend};
 
@@ -222,6 +223,120 @@ pub fn recover_challenge_prof<L: HdLevel, P: Profiler>(
     let q_chal_resc = jac_dbl_iter(&im_q, L::LAMBDA as usize, &e_chal);
     prof.sub_add(5, prof.now() - t);
 
+    Some(ChallengeRecovery {
+        e_chal,
+        w_chal,
+        p_chal_resc,
+        q_chal_resc,
+    })
+}
+
+/// The three-point ladder with its whole final state, variable time (public
+/// data): for `n` the number of bits of `m` walked, `(x(P + [m] Q),
+/// x([2^n] Q), x(P + [m] Q - [2^n] Q))`. The ladder holds `X0 = [2^i] Q`,
+/// `X1 = P + [m mod 2^i] Q` and `X2 = X1 - X0` after `i` bits, so the two
+/// points it normally discards are the doubled `Q` and the difference that
+/// lifts it.
+fn ladder3pt_state<L: FpBackend>(
+    m: &[u64],
+    p: &EcPoint<L>,
+    q: &EcPoint<L>,
+    pq: &EcPoint<L>,
+    e: &EcCurve<L>,
+) -> Option<[EcPoint<L>; 3]> {
+    if !e.is_a24_computed_and_normalized || !bool::from(e.a24.z.ct_is_one()) {
+        return None;
+    }
+    if bool::from(pq.has_zero_coordinate()) {
+        return None;
+    }
+    let (mut x0, mut x1, mut x2) = (q.clone(), p.clone(), pq.clone());
+    for &word in m {
+        for i in 0..64 {
+            if (word >> i) & 1 == 1 {
+                let (n0, n1) = xdbladd(&x0, &x1, &x2, &e.a24, true);
+                x0 = n0;
+                x1 = n1;
+            } else {
+                let (n0, n2) = xdbladd(&x0, &x2, &x1, &e.a24, true);
+                x0 = n0;
+                x2 = n2;
+            }
+        }
+    }
+    Some([x1, x0, x2])
+}
+
+/// [`recover_challenge_prof`] with less work (lab): the ladder runs on the
+/// basis of order `2^(lambda + r)` and its final state gives `x(K)`,
+/// `x(2^lambda Q)` and `x(K - 2^lambda Q)` for `K = P + [c] Q`. Their
+/// images under the challenge isogeny are `x(P_resc)`, `x(Q_resc)` and
+/// `x(P_resc - Q_resc)`: no scalar multiplication and no doubling on
+/// `E_chall`, the pairing is taken there at order `2^r`, and only `K` is
+/// doubled down to the kernel. The pair `(P_resc, Q_resc)` is that of
+/// [`recover_challenge_prof`] up to a common sign (the root that lifts
+/// `P_resc`), under which the pairing does not change.
+pub fn recover_challenge_light_prof<L: HdLevel, P: Profiler>(
+    a_pk: &Fp2<L>,
+    hp: u32,
+    hq: u32,
+    chal: &[u64],
+    prof: &mut P,
+) -> Option<ChallengeRecovery<L>> {
+    let f = L::TWO_ADIC_EXPONENT;
+    let rescale1 = (f - L::LAMBDA - L::R) as usize;
+    // the ladder walks whole limbs: its 2^n is 2^lambda only then
+    if L::LAMBDA % 64 != 0 {
+        return recover_challenge_prof::<L, P>(a_pk, hp, hq, chal, prof);
+    }
+    let mut e_pk = EcCurve::from_a(a_pk)?;
+    e_pk.normalize_a24();
+
+    let t = prof.now();
+    let (p_pk, q_pk) = hd_torsion_basis::<L>(a_pk, hp, hq)?;
+    prof.sub_add(0, prof.now() - t);
+    let t = prof.now();
+    let pmq = jac_add(&p_pk, &q_pk.neg(), &e_pk);
+    let base = EcBasis::new(p_pk.to_xz(), q_pk.to_xz(), pmq.to_xz());
+    let basis_rplamb = ec_dbl_iter_basis(&base, rescale1, &mut e_pk);
+    let chal_limbs = (L::LAMBDA as usize) / 64;
+    if chal.len() < chal_limbs {
+        return None;
+    }
+    let chal = &chal[..chal_limbs];
+    let mut images = ladder3pt_state(
+        chal,
+        &basis_rplamb.p,
+        &basis_rplamb.q,
+        &basis_rplamb.pmq,
+        &e_pk,
+    )?;
+    // order 2^(lambda + 2): [2^(r - 2)] K
+    let kernel = ec_dbl_iter(&images[0], L::R as usize - 2, &mut e_pk);
+    prof.sub_add(1, prof.now() - t);
+    let t = prof.now();
+    let mut e_chal = iso_isogeny_2chain_eval(&e_pk, &kernel, L::LAMBDA + 2, &mut images)?;
+    e_chal.normalize();
+    e_chal.normalize_a24();
+    prof.sub_add(2, prof.now() - t);
+    let t = prof.now();
+    if images.iter().any(|x| bool::from(x.has_zero_coordinate())) {
+        return None;
+    }
+    let mut xp = images[0].clone();
+    xp.normalize();
+    let p_chal_resc = curve_point_lift(&xp.x, &e_chal.a);
+    let q_chal_resc = hd_lift_q(
+        &p_chal_resc.x,
+        &p_chal_resc.y,
+        &images[1],
+        &images[2],
+        &e_chal.a,
+    );
+    prof.sub_add(3, prof.now() - t);
+    let t = prof.now();
+    let w_chal = weil(L::R, &images[0], &images[1], &images[2], &mut e_chal);
+    prof.sub_add(4, prof.now() - t);
     Some(ChallengeRecovery {
         e_chal,
         w_chal,

@@ -44,6 +44,9 @@ instrument = ["compact"]
 # an uncompressed signature (E_com, q, R1, R2), to price the decompression
 # the compact verifier does. Not a format of this crate.
 uncompressed = ["compact"]
+# Lab: every field inversion by constant-time division steps
+# (Bernstein-Yang) instead of the exponentiation.
+divstep-inv = []
 
 [package.metadata.docs.rs]
 features = ["compact", "rk"]

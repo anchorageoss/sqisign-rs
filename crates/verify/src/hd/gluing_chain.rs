@@ -189,6 +189,64 @@ pub fn point_matrix_product_k_fixed<L: FpBackend>(
     })
 }
 
+/// [`point_matrix_product_k_fixed`] for a kernel block whose columns are
+/// paired by the automorphism `D(v0, v1, v2, v3) = (v1, -v0, v3, -v2)`:
+/// the third and fourth generators are `-D` of the first and second, so
+/// only two columns are multiplied out (lab). The pairing holds exactly for
+/// both starting matrices, whatever the completion.
+pub fn point_matrix_product_k_fixed_paired<L: FpBackend>(
+    m: &[[W; 8]; 8],
+    tables: &[FixedBase<L>; 4],
+    lambda: W,
+    mask: W,
+    e1: &EcCurve<L>,
+    e2: &EcCurve<L>,
+) -> [TuplePoint4<L>; 4] {
+    let on_s = |w: W| w.wrapping_mul(lambda) & mask;
+    let sum = |ta: &FixedBase<L>, a: W, tb: &FixedBase<L>, b: W, e: &EcCurve<L>| {
+        if a.is_zero() {
+            tb.mul(b, e)
+        } else if b.is_zero() {
+            ta.mul(a, e)
+        } else {
+            jac_add(&ta.mul(a, e), &tb.mul(b, e), e)
+        }
+    };
+    let col = |j: usize| -> [JacPoint<L>; 4] {
+        [
+            sum(&tables[0], m[0][j] & mask, &tables[1], m[4][j] & mask, e1),
+            sum(&tables[0], m[1][j] & mask, &tables[1], m[5][j] & mask, e1),
+            sum(
+                &tables[2],
+                m[2][j] & mask,
+                &tables[3],
+                on_s(m[6][j] & mask),
+                e2,
+            ),
+            sum(
+                &tables[2],
+                m[3][j] & mask,
+                &tables[3],
+                on_s(m[7][j] & mask),
+                e2,
+            ),
+        ]
+    };
+    // -D(c0, c1, c2, c3) = (-c1, c0, -c3, c2)
+    let minus_d =
+        |c: &[JacPoint<L>; 4]| TuplePoint4::new(c[1].neg(), c[0].clone(), c[3].neg(), c[2].clone());
+    let (g0, g1) = (col(4), col(5));
+    let (g2, g3) = (minus_d(&g0), minus_d(&g1));
+    let [a0, a1, a2, a3] = g0;
+    let [b0, b1, b2, b3] = g1;
+    [
+        TuplePoint4::new(a0, a1, a2, a3),
+        TuplePoint4::new(b0, b1, b2, b3),
+        g2,
+        g3,
+    ]
+}
+
 /// A point on the product fourfold `E1² × E2²` (components `[E1, E1, E2, E2]`).
 #[derive(Clone, Debug)]
 pub struct TuplePoint4<L: FpBackend> {

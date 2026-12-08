@@ -39,7 +39,7 @@ pub const SLOT_NAMES: [&str; SLOTS] = [
 /// the challenge recovery, the response recovery and the kernel setup,
 /// in the order of the computation. Working evidence; the record's slots
 /// above are unchanged by them.
-pub const SUB_SLOTS: usize = 18;
+pub const SUB_SLOTS: usize = 22;
 
 /// The names of the sub-slots, in order: what each one encloses.
 pub const SUB_NAMES: [&str; SUB_SLOTS] = [
@@ -61,6 +61,10 @@ pub const SUB_NAMES: [&str; SUB_SLOTS] = [
     "ThetaStructureDim4::new of the start, both halves",
     "checks: the canonical hints of both curves and the order of e(P, Q)",
     "checks: the goodness test on q (forty Miller-Rabin rounds)",
+    "image: T through the dimension-2 steps and the gluing",
+    "image: T through the plain steps",
+    "image: the dual plain steps and the splitting",
+    "image: [a1] P_com and [a2] P_com",
 ];
 
 /// A sink for phase timings.

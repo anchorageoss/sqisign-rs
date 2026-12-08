@@ -43,6 +43,7 @@ use alloc::vec::Vec;
 
 use super::*;
 use crate::ec::isogeny::iso_isogeny_2chain_eval;
+use crate::ec::pairing::weil;
 use crate::ec::point::{ec_dbl_iter_basis, ec_ladder3pt};
 use crate::ec::EcBasis;
 use crate::hd::basis::{hd_torsion_basis, jac_to_affine};
@@ -75,6 +76,10 @@ pub const UNCOMPRESSED_SUB_NAMES: [&str; SUB_SLOTS] = [
     "ThetaStructureDim4::new of the start",
     "checks: the canonical hints of the key's curve, and the search of those of E_com",
     "checks: the goodness test on q (forty Miller-Rabin rounds)",
+    "image: T through the dimension-2 steps and the gluing",
+    "image: T through the plain steps",
+    "image: the dual plain steps and the splitting",
+    "image: [a1] P_com and [a2] P_com",
 ];
 
 /// One of the two image points as it arrives.
@@ -322,6 +327,7 @@ fn setup<L: HdLevel, P: Profiler>(
     sig: &UncompressedSignature<L>,
     pk: &ParsedPublicKey<L>,
     chal: &[u64],
+    light: bool,
     prof: &mut P,
 ) -> Result<Setup<L>, HdReject> {
     let t0 = prof.now();
@@ -395,12 +401,21 @@ fn setup<L: HdLevel, P: Profiler>(
     // From here on: build_setup_prof after its response recovery, with
     // R1 and R2 in the place of the rebuilt images.
     let ts = prof.now();
-    if !is_good_degree(L::E_EMBED, &sig.q) {
+    let good = if light {
+        crate::hd::goodness::is_admissible_degree(L::E_EMBED, &sig.q)
+    } else {
+        is_good_degree(L::E_EMBED, &sig.q)
+    };
+    if !good {
         return Err(HdReject::DegreeNotGood);
     }
     let tg = prof.now();
     prof.sub_add(17, tg - ts);
-    let (a1u, a2u) = norm_equation_2f_minus_q(L::E_EMBED, &sig.q).ok_or(HdReject::NormEquation)?;
+    let (a1u, a2u) = norm_equation_2f_minus_q(L::E_EMBED, &sig.q).ok_or(if light {
+        HdReject::DegreeNotGood
+    } else {
+        HdReject::NormEquation
+    })?;
     prof.sub_add(11, prof.now() - tg);
     let a1 = a1u.low_w();
     let a2 = a2u.low_w();
@@ -430,7 +445,13 @@ fn setup<L: HdLevel, P: Profiler>(
         s2_4 = jac_add(&jac_dbl(&s2_4, &e_chal), &s2_4, &e_chal);
     }
     let (u1, _u2, mu) = make_canonical(&r2_4, &s2_4, &mut e_chal).ok_or(HdReject::CanonicalChal)?;
-    let e4 = inv_checked(&weil4(&t1, &t2, &mut e_com)).ok_or(HdReject::CanonicalCom)?;
+    let (w_num, w_den) = crate::hd::canonical::weil4(&t1, &t2, &mut e_com);
+    if bool::from(w_den.ct_is_zero()) {
+        return Err(HdReject::CanonicalCom);
+    }
+    let e4 = inv_checked(&w_num)
+        .ok_or(HdReject::CanonicalCom)?
+        .mul(&w_den);
     let zero12 = product_theta_dim2(
         &dim1_null(&t1).ok_or(HdReject::CanonicalCom)?,
         &dim1_null(&u1).ok_or(HdReject::CanonicalChal)?,
@@ -458,6 +479,7 @@ fn setup<L: HdLevel, P: Profiler>(
         r: L::R,
         e1: L::E1,
         bound: None,
+        light,
     })
 }
 
@@ -468,7 +490,7 @@ fn verify_prof<L: HdLevel, P: Profiler>(
     opts: &HdVerifyOptions,
     prof: &mut P,
 ) -> (Result<(), HdReject>, HdVerifyReport) {
-    let s = match setup(sig, pk, chal, prof) {
+    let s = match setup(sig, pk, chal, opts.light, prof) {
         Ok(s) => s,
         Err(e) => return (Err(e), HdVerifyReport::default()),
     };

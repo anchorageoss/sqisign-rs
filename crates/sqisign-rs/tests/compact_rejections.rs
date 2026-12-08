@@ -35,6 +35,7 @@ fn half_chain_options() -> [[HdVerifyOptions; 2]; 3] {
         [HalfChains::Two, HalfChains::One].map(|half_chains| HdVerifyOptions {
             kernel_points,
             half_chains,
+            light: false,
         })
     })
 }

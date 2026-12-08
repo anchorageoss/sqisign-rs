@@ -58,6 +58,7 @@
 //! caller's.
 
 use super::*;
+use crate::ec::pairing::weil;
 use crate::hd::challenge::jac_dbl_iter;
 
 /// The largest `e` of [`hd_verify_explicit`]: `r = e/2 + 2` leaves one bit

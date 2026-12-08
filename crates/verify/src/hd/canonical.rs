@@ -17,7 +17,7 @@
 //! canonical basis and change matrix exactly.
 
 use crate::ec::jacobian::{jac_add, jac_dbl};
-use crate::ec::pairing::weil;
+use crate::ec::pairing::weil_ratio;
 use crate::ec::{EcCurve, JacPoint};
 use crate::{Fp2, FpBackend};
 
@@ -29,13 +29,30 @@ fn last_four_torsion<L: FpBackend>(a: &Fp2<L>) -> JacPoint<L> {
     JacPoint::new(Fp2::<L>::one().neg(), y, Fp2::<L>::one())
 }
 
-/// Discrete log to base `i` modulo 4: the `e ∈ {0,1,2,3}` with `iᵉ = w`.
-fn dlog_base_i<L: FpBackend>(w: &Fp2<L>) -> Option<u8> {
+/// Discrete log to base `i` modulo 4 of the fraction `num / den`: the
+/// `e ∈ {0,1,2,3}` with `iᵉ den = num`, compared without an inversion.
+/// `None` for a vanishing denominator, where the pairing value is zero.
+fn dlog_base_i<L: FpBackend>(w: &(Fp2<L>, Fp2<L>)) -> Option<u8> {
+    let (num, den) = w;
+    if bool::from(den.ct_is_zero()) {
+        return None;
+    }
     let i = Fp2::<L>::i_element();
     let pows = [Fp2::<L>::one(), i.clone(), Fp2::<L>::one().neg(), i.neg()];
     pows.iter()
-        .position(|p| bool::from(w.ct_equal(p)))
+        .position(|p| bool::from(num.ct_equal(&den.mul(p))))
         .map(|e| e as u8)
+}
+
+/// Whether two pairing values given as fractions are equal; a fraction with
+/// a vanishing numerator or denominator stands for zero, as in `weil`.
+fn ratio_eq<L: FpBackend>(a: &(Fp2<L>, Fp2<L>), b: &(Fp2<L>, Fp2<L>)) -> bool {
+    let zero = |f: &(Fp2<L>, Fp2<L>)| bool::from(f.0.ct_is_zero()) || bool::from(f.1.ct_is_zero());
+    match (zero(a), zero(b)) {
+        (true, true) => true,
+        (false, false) => bool::from(a.0.mul(&b.1).ct_equal(&b.0.mul(&a.1))),
+        _ => false,
+    }
 }
 
 /// `[d]·P` for a small `d ∈ {0,1,2,3}` (square-and-add by hand).
@@ -53,10 +70,15 @@ fn jac_sub<L: FpBackend>(a: &JacPoint<L>, b: &JacPoint<L>, curve: &EcCurve<L>) -
     jac_add(a, &b.neg(), curve)
 }
 
-/// `e_4(U, V)` (biextension `weil`, = PARI's inverse) for full points `U, V`.
-fn weil4<L: FpBackend>(u: &JacPoint<L>, v: &JacPoint<L>, curve: &mut EcCurve<L>) -> Fp2<L> {
+/// `e_4(U, V)` (biextension `weil`, = PARI's inverse) for full points `U, V`,
+/// as the fraction `(num, den)` of [`weil_ratio`].
+pub(crate) fn weil4<L: FpBackend>(
+    u: &JacPoint<L>,
+    v: &JacPoint<L>,
+    curve: &mut EcCurve<L>,
+) -> (Fp2<L>, Fp2<L>) {
     let uv = jac_add(u, &v.neg(), curve);
-    weil(2, &u.to_xz(), &v.to_xz(), &uv.to_xz(), curve)
+    weil_ratio(2, &u.to_xz(), &v.to_xz(), &uv.to_xz(), curve)
 }
 
 /// Canonical 4-torsion basis from an `E[4]` basis `(p, q)`
@@ -99,7 +121,7 @@ pub fn make_canonical<L: FpBackend>(
 
     // preserve_pairing: fix the sign so e(U1, U2) = e(V1, V2) = e(P, Q).
     let e4 = weil4(p, q, curve);
-    if !bool::from(weil4(&u1, &u2, curve).ct_equal(&e4)) {
+    if !ratio_eq(&weil4(&u1, &u2, curve), &e4) {
         u2 = u2.neg();
         m[0][1] = (4 - m[0][1]) & 3;
         m[1][1] = (4 - m[1][1]) & 3;

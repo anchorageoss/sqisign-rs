@@ -148,9 +148,33 @@ impl<L: FpBackend> Fp<L> {
     /// zero input).
     #[inline]
     pub fn inv(&self) -> Self {
+        if cfg!(feature = "divstep-inv") {
+            return self.inv_divsteps();
+        }
+        self.inv_exp()
+    }
+
+    /// The inversion by exponentiation, whatever the features.
+    #[inline]
+    pub fn inv_exp(&self) -> Self {
         let mut out = Array::<u64, L::FpLimbs>::default();
         L::inv(&mut out, &self.limbs);
         Self { limbs: out }
+    }
+
+    /// [`Self::inv`] by constant-time division steps on the canonical
+    /// integer (Bernstein-Yang), see [`crate::fp::inv_by`]; zero for zero.
+    pub fn inv_divsteps(&self) -> Self {
+        let x = self.encode();
+        let mut p = Array::<u8, L::FpEncodedBytes>::default();
+        let pb = L::prime_le_bytes();
+        let k = p.len().min(pb.len());
+        p[..k].copy_from_slice(&pb[..k]);
+        let mut out = Array::<u8, L::FpEncodedBytes>::default();
+        crate::fp::inv_by::inv_mod(&x, &p, &mut out);
+        let mut limbs = Array::<u64, L::FpLimbs>::default();
+        let _ = L::decode(&mut limbs, &out);
+        Self { limbs }
     }
 
     /// Square root in Fp. The result is well-defined up to sign;

@@ -53,3 +53,28 @@ pub fn products_of_others<L: FpBackend, const N: usize>(x: &[Fp2<L>; N]) -> [Fp2
     out[0] = suf;
     out
 }
+
+/// [`products_of_others`] for a vector of sixteen coordinates that is fixed
+/// by the permutation `PI` of the two-point chain (its coordinates are equal
+/// in pairs): the products run over one index of each of the ten orbits, so
+/// the result is again `1 / x` up to one common factor, in `24` products
+/// instead of `42`. `None` when the vector is not fixed, coordinate by
+/// coordinate.
+#[inline]
+pub fn products_of_others_pi<L: FpBackend>(x: &[Fp2<L>; 16]) -> Option<[Fp2<L>; 16]> {
+    const PAIRS: [(usize, usize); 6] = [(1, 4), (2, 8), (3, 12), (6, 9), (7, 13), (11, 14)];
+    const REPS: [usize; 10] = [0, 5, 10, 15, 1, 2, 3, 6, 7, 11];
+    if !PAIRS.iter().all(|&(a, b)| bool::from(x[a].ct_equal(&x[b]))) {
+        return None;
+    }
+    let reps: [Fp2<L>; 10] = core::array::from_fn(|i| x[REPS[i]].clone());
+    let inv = products_of_others(&reps);
+    let mut out: [Fp2<L>; 16] = core::array::from_fn(|_| Fp2::one());
+    for (i, &r) in REPS.iter().enumerate() {
+        out[r] = inv[i].clone();
+    }
+    for &(a, b) in PAIRS.iter() {
+        out[b] = out[a].clone();
+    }
+    Some(out)
+}

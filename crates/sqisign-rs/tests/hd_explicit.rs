@@ -47,6 +47,7 @@ fn all_options() -> Vec<HdVerifyOptions> {
             out.push(HdVerifyOptions {
                 kernel_points,
                 half_chains,
+                light: false,
             });
         }
     }
@@ -57,6 +58,7 @@ fn all_options() -> Vec<HdVerifyOptions> {
 const TWO_ONE: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithImageCheck,
     half_chains: HalfChains::One,
+    light: false,
 };
 
 fn explicit<L: HdLevel>(x: &HdExplicit<L>, chain: HdVerifyOptions) -> Result<(), HdReject> {

@@ -1,0 +1,173 @@
+//! Constant-time modular inversion by division steps (Bernstein and Yang,
+//! "Fast constant-time gcd computation and modular inversion", TCHES
+//! 2019(3)), in batches of 62 steps on signed limbs of 62 bits, as in
+//! libsecp256k1's `modinv64`. The number of steps depends on the bit length
+//! of the modulus only, every step is branch-free, and the limb count is
+//! that of the modulus, so the running time does not depend on the value
+//! inverted.
+
+/// Signed limbs of 62 bits; twelve hold 744 bits, enough for the level-V
+/// prime with the two spare bits the algorithm needs.
+const N: usize = 12;
+const M62: u64 = u64::MAX >> 2;
+
+fn to_limbs(bytes: &[u8]) -> [i64; N] {
+    let mut out = [0i64; N];
+    for (i, b) in bytes.iter().enumerate() {
+        let bit = 8 * i;
+        let (l, s) = (bit / 62, bit % 62);
+        out[l] |= (((*b as u64) << s) & M62) as i64;
+        if s > 54 {
+            out[l + 1] |= ((*b as u64) >> (62 - s)) as i64;
+        }
+    }
+    out
+}
+
+fn to_bytes(v: &[i64; N], out: &mut [u8]) {
+    for (i, o) in out.iter_mut().enumerate() {
+        let bit = 8 * i;
+        let (l, s) = (bit / 62, bit % 62);
+        let mut b = (v[l] as u64) >> s;
+        if s > 54 && l + 1 < N {
+            b |= (v[l + 1] as u64) << (62 - s);
+        }
+        *o = b as u8;
+    }
+}
+
+/// 62 division steps on the low limbs, branch-free: the new `eta = -delta`
+/// and the transition matrix `(u, v; q, r)`, scaled by `2^62`. A step maps
+/// `(delta, f, g)` to `(1 - delta, g, (g - f) / 2)` when `delta > 0` and
+/// `g` is odd, and to `(1 + delta, f, (g + (g mod 2) f) / 2)` otherwise.
+#[inline]
+fn divsteps_62(mut eta: i64, f0: u64, g0: u64) -> (i64, [i64; 4]) {
+    let (mut u, mut v, mut q, mut r) = (1u64, 0u64, 0u64, 1u64);
+    let (mut f, mut g) = (f0, g0);
+    for _ in 0..62 {
+        // c1: delta > 0; c2: g odd
+        let mut c1 = (eta >> 63) as u64;
+        let c2 = (g & 1).wrapping_neg();
+        // -f, -u, -v when delta > 0
+        let x = (f ^ c1).wrapping_sub(c1);
+        let y = (u ^ c1).wrapping_sub(c1);
+        let z = (v ^ c1).wrapping_sub(c1);
+        g = g.wrapping_add(x & c2);
+        q = q.wrapping_add(y & c2);
+        r = r.wrapping_add(z & c2);
+        // the swap, when both hold
+        c1 &= c2;
+        eta = (eta ^ c1 as i64).wrapping_sub((c1 as i64).wrapping_add(1));
+        f = f.wrapping_add(g & c1);
+        u = u.wrapping_add(q & c1);
+        v = v.wrapping_add(r & c1);
+        g >>= 1;
+        u <<= 1;
+        v <<= 1;
+    }
+    (eta, [u as i64, v as i64, q as i64, r as i64])
+}
+
+/// `(d, e) <- (u d + v e, q d + r e) / 2^62` modulo `m`, with `d` and `e`
+/// kept in `(-2m, m)`.
+#[inline]
+fn update_de(d: &mut [i64; N], e: &mut [i64; N], t: &[i64; 4], m: &[i64; N], m_inv: u64, n: usize) {
+    let (u, v, q, r) = (t[0], t[1], t[2], t[3]);
+    let (sd, se) = (d[n - 1] >> 63, e[n - 1] >> 63);
+    let mut md = (u & sd) + (v & se);
+    let mut me = (q & sd) + (r & se);
+    let mut cd = (u as i128) * (d[0] as i128) + (v as i128) * (e[0] as i128);
+    let mut ce = (q as i128) * (d[0] as i128) + (r as i128) * (e[0] as i128);
+    md -= ((m_inv.wrapping_mul(cd as u64).wrapping_add(md as u64)) & M62) as i64;
+    me -= ((m_inv.wrapping_mul(ce as u64).wrapping_add(me as u64)) & M62) as i64;
+    cd += (m[0] as i128) * (md as i128);
+    ce += (m[0] as i128) * (me as i128);
+    cd >>= 62;
+    ce >>= 62;
+    for i in 1..n {
+        cd += (u as i128) * (d[i] as i128)
+            + (v as i128) * (e[i] as i128)
+            + (m[i] as i128) * (md as i128);
+        ce += (q as i128) * (d[i] as i128)
+            + (r as i128) * (e[i] as i128)
+            + (m[i] as i128) * (me as i128);
+        d[i - 1] = ((cd as u64) & M62) as i64;
+        e[i - 1] = ((ce as u64) & M62) as i64;
+        cd >>= 62;
+        ce >>= 62;
+    }
+    d[n - 1] = cd as i64;
+    e[n - 1] = ce as i64;
+}
+
+/// `(f, g) <- (u f + v g, q f + r g) / 2^62`, exactly.
+#[inline]
+fn update_fg(f: &mut [i64; N], g: &mut [i64; N], t: &[i64; 4], n: usize) {
+    let (u, v, q, r) = (t[0], t[1], t[2], t[3]);
+    let mut cf = (u as i128) * (f[0] as i128) + (v as i128) * (g[0] as i128);
+    let mut cg = (q as i128) * (f[0] as i128) + (r as i128) * (g[0] as i128);
+    cf >>= 62;
+    cg >>= 62;
+    for i in 1..n {
+        cf += (u as i128) * (f[i] as i128) + (v as i128) * (g[i] as i128);
+        cg += (q as i128) * (f[i] as i128) + (r as i128) * (g[i] as i128);
+        f[i - 1] = ((cf as u64) & M62) as i64;
+        g[i - 1] = ((cg as u64) & M62) as i64;
+        cf >>= 62;
+        cg >>= 62;
+    }
+    f[n - 1] = cf as i64;
+    g[n - 1] = cg as i64;
+}
+
+/// The inverse of `x` modulo the odd prime `p`, both little-endian bytes of
+/// the same length, `x < p`; written to `out`. Zero for `x = 0`.
+///
+/// For `g < f < 2^d` with `f` odd, `(49 d + 57) / 17` division steps from
+/// `delta = 1` end with `g = 0` and `f = 1` or `-1` (Theorem 11.2 of the
+/// paper, `d >= 46`); further steps change nothing, so the count is rounded
+/// up to whole batches.
+pub fn inv_mod(x: &[u8], p: &[u8], out: &mut [u8]) {
+    let bits = 8 * p.len() - p.iter().rev().take_while(|b| **b == 0).count() * 8;
+    debug_assert!(bits >= 46 && bits + 2 <= 62 * N);
+    let n = (bits / 62 + 1).min(N);
+    let batches = ((49 * bits + 57) / 17).div_ceil(62);
+    let m = to_limbs(p);
+    // 1 / m modulo 2^62, by Newton's iteration on the low limb (public)
+    let m0 = m[0] as u64;
+    let mut m_inv = m0;
+    for _ in 0..6 {
+        m_inv = m_inv.wrapping_mul(2u64.wrapping_sub(m0.wrapping_mul(m_inv)));
+    }
+    let m_inv = m_inv & M62;
+    let (mut f, mut g) = (m, to_limbs(x));
+    let (mut d, mut e) = ([0i64; N], [0i64; N]);
+    e[0] = 1;
+    let mut eta = -1i64;
+    for _ in 0..batches {
+        let (neta, t) = divsteps_62(eta, f[0] as u64, g[0] as u64);
+        eta = neta;
+        update_de(&mut d, &mut e, &t, &m, m_inv, n);
+        update_fg(&mut f, &mut g, &t, n);
+    }
+    // d x = f (mod m) with f = 1 or -1, d in (-2m, m): into [0, m), by masks
+    let sign = f[n - 1] >> 63;
+    let add = d[n - 1] >> 63;
+    for i in 0..n {
+        d[i] += m[i] & add;
+        d[i] = (d[i] ^ sign) - sign;
+    }
+    for i in 0..n - 1 {
+        d[i + 1] += d[i] >> 62;
+        d[i] &= M62 as i64;
+    }
+    let add = d[n - 1] >> 63;
+    for i in 0..n {
+        d[i] += m[i] & add;
+    }
+    for i in 0..n - 1 {
+        d[i + 1] += d[i] >> 62;
+        d[i] &= M62 as i64;
+    }
+    to_bytes(&d, out);
+}

@@ -68,6 +68,18 @@ pub fn is_good_degree(e: u32, q: &U6) -> bool {
     is_probable_prime(&n)
 }
 
+/// The part of the goodness test that the verifier's later steps rely on:
+/// `q < 2^e` and `2^e - q` congruent to 1 modulo 4. Primality is left to the
+/// signer: Cornacchia's algorithm returns `a1`, `a2` only after checking
+/// `a1^2 + a2^2 = 2^e - q`, which is all the verifier uses.
+pub fn is_admissible_degree(e: u32, q: &U6) -> bool {
+    let two_e = U6::pow2(e);
+    if !q.lt(&two_e) {
+        return false;
+    }
+    two_e.wrapping_sub(q).0[0] & 3 == 1
+}
+
 #[cfg(test)]
 mod tests {
     use super::{is_good_degree, is_probable_prime, U6};
