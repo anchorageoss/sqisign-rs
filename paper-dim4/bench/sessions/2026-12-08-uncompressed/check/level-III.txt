@@ -1,0 +1,15 @@
+level III: 200 compact signatures under 8 keys
+accepted by the compact verifier (two points with the check and one half-chain, and four points with two half-chains): 200
+the uncompressed layout encodes, decodes and encodes to the same bytes: 200
+accepted by the uncompressed verifier, two points with the check, one half-chain: 200 from affine points, 200 from the layout
+accepted by the uncompressed verifier, four points, two half-chains: 200 from affine points, 200 from the layout
+tampered inputs (two points with the check, one half-chain), verdicts:
+  R1 -> [3] R1: ResponseRecovery 200
+  R1 -> [2] R1: ResponseRecovery 200
+  R1 -> -R1: ResponseRecovery 200
+  R1 -> R1 + R2 (same pairing): MiddleCodomainMismatch 200
+  R1 and R2 exchanged: ResponseRecovery 200
+  low bit of x(R1) flipped in the layout: MalformedInput 107, ResponseRecovery 93
+  q -> q + 4: ResponseRecovery 200
+recorded, not required to reject: (-R1, -R2): accept 200
+failures: 0

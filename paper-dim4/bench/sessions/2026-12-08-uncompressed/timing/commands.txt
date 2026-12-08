@@ -1,0 +1,7 @@
+2026-12-08T03:07:49Z SIGSTOP to the language server and its proc-macro servers (4011158 4011572 4011579); SIGCONT after the session
+2026-12-08T03:07:50Z sudo service cron stop (exit 0)
+2026-12-08T03:07:50Z affinity: every process off CPUs 13 and 29 (taskset -a -p -c 0-12,14-28,30,31): moved 281, 49 could not be moved
+2026-12-08T03:07:50Z QUIET=1 QUIET_RULE=avg QUIET_LOAD=0.10 PAPER_NOISE=0.015 PASSES=3 PAPER_FEATURES=uncompressed OTHER_CPUS=0-7,16-23 SQISIGN_REF=<the-sqisign at nist-v3, 6d01770, the build of 2026-12-07> taskset -c 0-7,16-23 ./paper_session.sh sessions/2026-12-08-uncompressed/timing 13, at head 00abf9c
+2026-12-08T03:07:59Z the processes still allowed on CPU 13 or 29, again with sudo: moved 49, 0 could not be moved (0 of them kernel threads)
+2026-12-08T04:48:13Z restore: SIGCONT to the language server pids, sudo service cron start (exit 0), taskset -a -p -c 0-31 on every process (332)
+2026-12-08T04:48:18Z the three passes and the heap run each ran after the averaged quiet rule (session.log); one vmstat logger left by the script was stopped by PID

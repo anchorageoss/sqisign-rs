@@ -1,0 +1,6 @@
+2026-12-08T03:51:44Z + taskset -c 13 /tmp/claude-1000/-home-user-sqisign-rs/ccb0a3dd-ec49-4976-bef3-962b22d1174d/scratchpad/ref/the-sqisign/build/apps/benchmark_p324_3 --iterations=300
+Random seed: "--seed={ 0xf3d89604, 0x56d3903a, 0x61a98bb5, 0x9c4cc4eb, 0x8bb1ffd5, 0xcab74033, 0x93421b45, 0xfae28250, 0x43ca68bc, 0xd77fb9bf, 0x8029a86a, 0x4cbcb1d6 }"
+SQIsign_p324_3 (300 iterations)
+  keypair    | average    31.624 | stddev     3.676 | median    30.479 | min    27.009 | max    52.273  (megacycles)
+  sign       | average    93.982 | stddev    10.624 | median    90.946 | min    79.386 | max   136.428  (megacycles)
+  verify     | average    11.064 | stddev     0.225 | median    10.937 | min    10.856 | max    12.251  (megacycles)
