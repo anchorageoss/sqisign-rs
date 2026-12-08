@@ -239,13 +239,21 @@ macro_rules! id2iso_props {
             fn isogeny() {
                 let alg = sqisign_rs::quat::params::$level();
                 let act = sqisign_rs::id2iso::params::$level();
-                isogeny_properties::<P, _>(&alg, &act, stringify!($modname));
+                isogeny_properties::<P, { sqisign_rs::precomp::$modname::IBZ_NLIMBS }>(
+                    &alg,
+                    &act,
+                    stringify!($modname),
+                );
             }
             #[test]
             fn kernel_to_ideal() {
                 let alg = sqisign_rs::quat::params::$level();
                 let act = sqisign_rs::id2iso::params::$level();
-                kernel_to_ideal_properties::<P, _>(&alg, &act, stringify!($modname));
+                kernel_to_ideal_properties::<P, { sqisign_rs::precomp::$modname::IBZ_NLIMBS }>(
+                    &alg,
+                    &act,
+                    stringify!($modname),
+                );
             }
             #[test]
             fn change_of_basis() {
@@ -258,7 +266,11 @@ macro_rules! id2iso_props {
             fn failure_rate() {
                 let alg = sqisign_rs::quat::params::$level();
                 let act = sqisign_rs::id2iso::params::$level();
-                super::failure_rate::<P, _>(&alg, &act, stringify!($modname));
+                super::failure_rate::<P, { sqisign_rs::precomp::$modname::IBZ_NLIMBS }>(
+                    &alg,
+                    &act,
+                    stringify!($modname),
+                );
             }
         }
     };
