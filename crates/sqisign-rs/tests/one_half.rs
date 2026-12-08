@@ -38,16 +38,19 @@ const FOUR: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::Four,
     half_chains: HalfChains::Two,
     light: false,
+    skip_primality: false,
 };
 const TWO_CHECK: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithImageCheck,
     half_chains: HalfChains::Two,
     light: false,
+    skip_primality: false,
 };
 const TWO_NO_CHECK: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithoutImageCheck,
     half_chains: HalfChains::Two,
     light: false,
+    skip_primality: false,
 };
 
 /// A vector: the public key, the signature and the message.
@@ -209,16 +212,19 @@ const ONE_FOUR: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::Four,
     half_chains: HalfChains::One,
     light: false,
+    skip_primality: false,
 };
 const ONE_TWO_CHECK: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithImageCheck,
     half_chains: HalfChains::One,
     light: false,
+    skip_primality: false,
 };
 const ONE_TWO_NO_CHECK: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithoutImageCheck,
     half_chains: HalfChains::One,
     light: false,
+    skip_primality: false,
 };
 
 type Jac<L> = sqisign_verify::ec::JacPoint<L>;

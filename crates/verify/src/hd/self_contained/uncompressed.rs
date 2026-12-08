@@ -328,6 +328,7 @@ fn setup<L: HdLevel, P: Profiler>(
     pk: &ParsedPublicKey<L>,
     chal: &[u64],
     light: bool,
+    skip_primality: bool,
     prof: &mut P,
 ) -> Result<Setup<L>, HdReject> {
     let t0 = prof.now();
@@ -401,7 +402,7 @@ fn setup<L: HdLevel, P: Profiler>(
     // From here on: build_setup_prof after its response recovery, with
     // R1 and R2 in the place of the rebuilt images.
     let ts = prof.now();
-    let good = if light {
+    let good = if skip_primality {
         crate::hd::goodness::is_admissible_degree(L::E_EMBED, &sig.q)
     } else {
         is_good_degree(L::E_EMBED, &sig.q)
@@ -411,7 +412,7 @@ fn setup<L: HdLevel, P: Profiler>(
     }
     let tg = prof.now();
     prof.sub_add(17, tg - ts);
-    let (a1u, a2u) = norm_equation_2f_minus_q(L::E_EMBED, &sig.q).ok_or(if light {
+    let (a1u, a2u) = norm_equation_2f_minus_q(L::E_EMBED, &sig.q).ok_or(if skip_primality {
         HdReject::DegreeNotGood
     } else {
         HdReject::NormEquation
@@ -490,7 +491,7 @@ fn verify_prof<L: HdLevel, P: Profiler>(
     opts: &HdVerifyOptions,
     prof: &mut P,
 ) -> (Result<(), HdReject>, HdVerifyReport) {
-    let s = match setup(sig, pk, chal, opts.light, prof) {
+    let s = match setup(sig, pk, chal, opts.light, opts.skip_primality, prof) {
         Ok(s) => s,
         Err(e) => return (Err(e), HdVerifyReport::default()),
     };

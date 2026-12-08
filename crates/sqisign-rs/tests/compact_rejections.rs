@@ -36,6 +36,7 @@ fn half_chain_options() -> [[HdVerifyOptions; 2]; 3] {
             kernel_points,
             half_chains,
             light: false,
+            skip_primality: false,
         })
     })
 }

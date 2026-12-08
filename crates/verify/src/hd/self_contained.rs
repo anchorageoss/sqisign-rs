@@ -96,11 +96,19 @@ pub struct HdVerifyOptions {
     pub kernel_points: KernelPoints,
     /// The half-chains computed.
     pub half_chains: HalfChains,
-    /// Experimental (lab): the lighter fixed part. The verifier does not
-    /// repeat the primality test on `2^e - q` (Cornacchia's algorithm checks
-    /// `a1^2 + a2^2 = 2^e - q` itself), and uses the cheaper forms of the
-    /// setup computations. `false` is the verifier as measured in the paper.
+    /// The lighter forms of the computations outside the chain: the
+    /// challenge recovery from the ladder's final state, the kernel
+    /// generators from two of them, x-only ladders and orbit constants in
+    /// the image check. The accepted set does not change: `(P, Q)` on the
+    /// challenge curve is determined up to a common sign, under which the
+    /// verdict is the same. `false` is the verifier as first measured.
     pub light: bool,
+    /// Leave the primality of `2^e - q` to the signer: the verifier keeps
+    /// `q < 2^e` and `2^e - q = 1 mod 4`, and Cornacchia's algorithm checks
+    /// `a1^2 + a2^2 = 2^e - q` on its output. Beyond what the verifier with
+    /// the test accepts, this accepts only signatures with a composite
+    /// `2^e - q` on which Cornacchia's algorithm still succeeds.
+    pub skip_primality: bool,
 }
 
 /// How many half-chains the verifier computes.
@@ -459,7 +467,7 @@ fn image_matches<L: HdLevel>(ft: &TuplePoint4<L>, a1p: &JacPoint<L>, a2p: &JacPo
 /// Returns `None` if challenge/response recovery fails or the norm equation has
 /// no solution (a malformed/forged `q`).
 fn build_setup<L: HdLevel>(sig: &HdSignature<L>) -> Result<Setup<L>, HdReject> {
-    build_setup_prof(sig, true, false, &mut NoProfiler)
+    build_setup_prof(sig, true, false, false, &mut NoProfiler)
 }
 
 /// [`build_setup`] with a [`Profiler`]: the challenge and response recovery
@@ -470,6 +478,7 @@ fn build_setup_prof<L: HdLevel, P: Profiler>(
     sig: &HdSignature<L>,
     check_hints: bool,
     light: bool,
+    skip_primality: bool,
     prof: &mut P,
 ) -> Result<Setup<L>, HdReject> {
     let t0 = prof.now();
@@ -539,7 +548,7 @@ fn build_setup_prof<L: HdLevel, P: Profiler>(
     // The goodness test, before Cornacchia: q < 2^e and 2^e - q a probable
     // prime congruent to 1 modulo 4.
     let ts = prof.now();
-    let good = if light {
+    let good = if skip_primality {
         crate::hd::goodness::is_admissible_degree(L::E_EMBED, &sig.q)
     } else {
         is_good_degree(L::E_EMBED, &sig.q)
@@ -549,9 +558,9 @@ fn build_setup_prof<L: HdLevel, P: Profiler>(
     }
     let tg = prof.now();
     prof.sub_add(17, tg - ts);
-    // In the light mode the norm equation is the goodness test: a degree
-    // for which Cornacchia's algorithm finds no a1, a2 is not good.
-    let (a1u, a2u) = norm_equation_2f_minus_q(L::E_EMBED, &sig.q).ok_or(if light {
+    // Without the primality test the norm equation is the goodness test:
+    // a degree for which Cornacchia's algorithm finds no a1, a2 is not good.
+    let (a1u, a2u) = norm_equation_2f_minus_q(L::E_EMBED, &sig.q).ok_or(if skip_primality {
         HdReject::DegreeNotGood
     } else {
         HdReject::NormEquation
@@ -790,7 +799,7 @@ fn hd_verify_prof<L: HdLevel, P: Profiler>(
     opts: &HdVerifyOptions,
     prof: &mut P,
 ) -> (Result<(), HdReject>, HdVerifyReport) {
-    let setup = match build_setup_prof(sig, true, opts.light, prof) {
+    let setup = match build_setup_prof(sig, true, opts.light, opts.skip_primality, prof) {
         Ok(s) => s,
         Err(e) => return (Err(e), HdVerifyReport::default()),
     };
@@ -806,7 +815,7 @@ pub fn hd_verify_without_hint_check<L: HdLevel>(
     sig: &HdSignature<L>,
     opts: &HdVerifyOptions,
 ) -> Result<(), HdReject> {
-    let setup = build_setup_prof(sig, false, opts.light, &mut NoProfiler)?;
+    let setup = build_setup_prof(sig, false, opts.light, opts.skip_primality, &mut NoProfiler)?;
     self_derived_check(&setup, opts, &mut NoProfiler).0
 }
 

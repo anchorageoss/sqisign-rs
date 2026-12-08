@@ -180,6 +180,7 @@ fn dual_images<L: HdLevel, const N: usize>(params: &Params<N>, label: &[u8]) {
         kernel_points: KernelPoints::Four,
         half_chains: HalfChains::One,
         light: false,
+        skip_primality: false,
     };
     assert_eq!(hd_verify_with::<L>(&honest, &one).0, Ok(()));
     assert_eq!(

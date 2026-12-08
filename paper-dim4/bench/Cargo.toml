@@ -92,6 +92,10 @@ reference-loop = ["sqisign-rs/reference-loop"]
 # uncompressed_rows.rs) and the binary uncompressed_check:
 # PAPER_FEATURES=uncompressed for paper_session.sh.
 uncompressed = ["sqisign-verify/uncompressed"]
+# Every field inversion by constant-time division steps (Bernstein-Yang):
+# it changes every row, dimension 2 and signing included, so a session uses
+# it for all rows or for none.
+divstep-inv = ["sqisign-verify/divstep-inv"]
 
 [profile.release]
 lto = "fat"

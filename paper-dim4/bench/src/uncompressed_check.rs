@@ -51,6 +51,7 @@ const FAST: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithImageCheck,
     half_chains: HalfChains::One,
     light: false,
+    skip_primality: false,
 };
 
 const TAMPERS: [&str; 7] = [

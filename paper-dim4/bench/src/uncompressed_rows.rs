@@ -40,6 +40,7 @@ const OPTS: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithImageCheck,
     half_chains: HalfChains::One,
     light: false,
+    skip_primality: false,
 };
 
 fn sizes<L: HdLevel>(level: &str, raw: &Path) {

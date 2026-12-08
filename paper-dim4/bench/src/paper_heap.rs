@@ -100,6 +100,7 @@ fn compact<L: HdLevel, const N: usize>(level: &str, params: &Params<N>, out: &mu
                 kernel_points: mode,
                 half_chains,
                 light: false,
+                skip_primality: false,
             };
             let ((verdict, _), bytes, n) =
                 peak(|| hd_verify_bytes_with::<L>(&sig, &pkb, &msg, &opts));
