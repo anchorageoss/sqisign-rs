@@ -151,13 +151,22 @@ fn rejections<L: HdLevel>(x: &HdExplicit<L>, label: &str) {
         "{label}: q + 4"
     );
 
-    // an odd e, and an e past the level's torsion
+    // an odd e
     let mut y = x.clone();
     y.e = x.e + 1;
     assert_eq!(
         explicit(&y, TWO_ONE),
         Err(HdReject::MalformedInput),
         "{label}: e odd"
+    );
+
+    // an e too long for the level's torsion: e + 3 > f
+    let mut y = x.clone();
+    y.e = (L::TWO_ADIC_EXPONENT - 2) & !1;
+    assert_eq!(
+        explicit(&y, TWO_ONE),
+        Err(HdReject::MalformedInput),
+        "{label}: e + 3 > f"
     );
 
     // a point off its curve
@@ -169,11 +178,33 @@ fn rejections<L: HdLevel>(x: &HdExplicit<L>, label: &str) {
         "{label}: T off the curve"
     );
 
-    // another point T on the curve still passes: the image condition holds
-    // for every point of E1
+    // T must have exact order 2^f, with or without the tests on the other
+    // points: a point of order 2^r, its double, and the point of order 2
+    // are refused; another point of order 2^f passes
+    for t in [&x.basis[0], &x.basis[1]] {
+        let mut y = x.clone();
+        y.t = t.clone();
+        assert_eq!(
+            explicit(&y, TWO_ONE),
+            Err(HdReject::MalformedInput),
+            "{label}: T of order 2^r"
+        );
+        assert_eq!(
+            chain_only(&y, TWO_ONE),
+            Err(HdReject::MalformedInput),
+            "{label}: T of order 2^r, chain"
+        );
+    }
     let mut y = x.clone();
-    y.t = x.basis[1].clone();
-    assert_eq!(explicit(&y, TWO_ONE), Ok(()), "{label}: T = S");
+    y.t = [Fp2::zero(), Fp2::zero()];
+    assert_eq!(
+        chain_only(&y, TWO_ONE),
+        Err(HdReject::MalformedInput),
+        "{label}: T = (0, 0)"
+    );
+    let mut y = x.clone();
+    y.t = negate(&x.t);
+    assert_eq!(explicit(&y, TWO_ONE), Ok(()), "{label}: -T");
 }
 
 /// (1) at one level: `count` compact signatures through both verifiers.

@@ -9,10 +9,11 @@
 //! - two Montgomery curves `E1` and `E2` by their coefficients;
 //! - a basis `(R, S)` of `E1[2^r]` and two points `(R', S')` of `E2`, as
 //!   affine points, with `r = e/2 + 2`;
-//! - a point `T` of `E1` for the image check (the compact verifier takes
-//!   the point of order `2^f` whose multiple is `R`);
-//! - `e` even, `q` and `(a_1, a_2)` with `q + a_1^2 + a_2^2 = 2^e`, `a_1`
-//!   odd and `a_2` even.
+//! - a point `T` of `E1` of exact order `2^f`, `f` the level's power of
+//!   two, for the image check (the compact verifier takes the point of
+//!   that order whose multiple is `R`);
+//! - `e` even with `e + 3 <= f`, `q` and `(a_1, a_2)` with `q + a_1^2 +
+//!   a_2^2 = 2^e`, `a_1` odd and `a_2` even.
 //!
 //! It accepts when the chain of `e` steps defined by this data closes and
 //! sends `(T, 0, 0, 0)` to `(±a_1 T, ±a_2 T, *, 0)`: the test the compact
@@ -28,8 +29,15 @@
 //! `e(R', S') = e(R, S)^q` ([`HdExplicitOptions::check_points`]; a caller
 //! whose points satisfy them by construction may turn them off).
 //!
+//! The order of `T` is tested whatever the options. The image condition
+//! compares two entries of the chain's endomorphism with `±a_1` and `±a_2`
+//! on `T` alone: an entry has degree at most `2^e`, so its difference with
+//! `±a_i` has degree below `2^(e+2)`, and vanishes on a point of order
+//! `2^f` with `f >= e + 3` only if it is zero. On a point of small order
+//! the condition would say little.
+//!
 //! `(R', S')` and `(-R', -S')` are both accepted, as the data of `phi` and
-//! of `-phi`; so is every point `T` of `E1`. This is a check on an isogeny,
+//! of `-phi`; so is every `T` of that order. This is a check on an isogeny,
 //! not a signature verifier: what binds the data to a message or a key,
 //! and what makes its encoding unique, is the caller's.
 
@@ -119,7 +127,8 @@ fn setup<L: HdLevel>(x: &HdExplicit<L>, check_points: bool) -> Result<Setup<L>, 
         return Err(HdReject::MalformedInput);
     }
     let (e1, r) = (e / 2, e / 2 + 2);
-    if r > L::TWO_ADIC_EXPONENT {
+    let f = L::TWO_ADIC_EXPONENT;
+    if e + 3 > f {
         return Err(HdReject::MalformedInput);
     }
     let [a1, a2] = x.squares;
@@ -140,6 +149,12 @@ fn setup<L: HdLevel>(x: &HdExplicit<L>, check_points: bool) -> Result<Setup<L>, 
     let (rd, sd, t) = (on_dom(&x.basis[0])?, on_dom(&x.basis[1])?, on_dom(&x.t)?);
     let (rc, sc) = (on_cod(&x.images[0])?, on_cod(&x.images[1])?);
     let q4 = x.q.low_w();
+
+    // T of exact order 2^f, whatever the options: see the module
+    let top = jac_dbl_iter(&t, f as usize - 1, &e_dom);
+    if bool::from(top.z.ct_is_zero()) || !bool::from(jac_dbl(&top, &e_dom).z.ct_is_zero()) {
+        return Err(HdReject::MalformedInput);
+    }
 
     if check_points {
         for (p, curve) in [(&rd, &e_dom), (&sd, &e_dom), (&rc, &e_cod), (&sc, &e_cod)] {
