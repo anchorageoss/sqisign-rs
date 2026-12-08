@@ -1,0 +1,24 @@
+diff --git crates/verify/src/fp/inv_by.rs crates/verify/src/fp/inv_by.rs
+index 78bc592..6d92633 100644
+--- crates/verify/src/fp/inv_by.rs
++++ crates/verify/src/fp/inv_by.rs
+@@ -171,8 +171,8 @@ pub fn inv_mod(x: &[u8], p: &[u8], out: &mut [u8]) {
+         update_fg(&mut f, &mut g, &t, n);
+     }
+     // d x = f (mod m) with f = 1 or -1, d in (-2m, m): into [0, m), by masks
+-    let sign = f[n - 1] >> 63;
+-    let add = d[n - 1] >> 63;
++    let sign = core::hint::black_box(f[n - 1] >> 63);
++    let add = core::hint::black_box(d[n - 1] >> 63);
+     for i in 0..n {
+         d[i] += m[i] & add;
+         d[i] = (d[i] ^ sign) - sign;
+@@ -181,7 +181,7 @@ pub fn inv_mod(x: &[u8], p: &[u8], out: &mut [u8]) {
+         d[i + 1] += d[i] >> 62;
+         d[i] &= M62 as i64;
+     }
+-    let add = d[n - 1] >> 63;
++    let add = core::hint::black_box(d[n - 1] >> 63);
+     for i in 0..n {
+         d[i] += m[i] & add;
+     }

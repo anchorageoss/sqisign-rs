@@ -1,0 +1,20 @@
+2026-12-08T20:32:56Z SIGSTOP to the language servers and their proc-macro servers (639227 4011158 639754 639760 4011572 4011579 ); SIGCONT after the sessions
+2026-12-08T20:32:56Z sudo service cron stop (exit 0)
+2026-12-08T20:32:56Z affinity: every process off CPUs 13 and 29 (taskset -a -p -c 0-12,14-28,30,31): moved 303, 49 could not be moved
+2026-12-08T20:32:57Z the processes still allowed on CPU 13 or 29, again with sudo: moved 49, 0 could not be moved (kernel threads bound to a CPU)
+2026-12-08T20:32:57Z QUIET=1 QUIET_RULE=avg QUIET_LOAD=0.10 PAPER_NOISE=0.015 PASSES=3 PAPER_FEATURES='uncompressed' OTHER_CPUS=0-7,16-23 SQISIGN_REF=<the-sqisign at nist-v3, 6d01770, the build of 2026-12-07> BASELINE_PAPER=<paper built at origin/main 3ec7ce3 with the feature uncompressed> RESUME_FROM=0 taskset -c 0-7,16-23 ./paper_session.sh sessions/2026-12-08-light/timing 13, at head d27a964
+2026-12-08T21:03:52Z paper_session.sh sessions/2026-12-08-light/timing: exit 3
+2026-12-08T21:03:52Z not quiet within thirty minutes; the session goes on at pass 1 (4 = the heap run) with the same binaries
+2026-12-08T21:03:52Z QUIET=1 QUIET_RULE=avg QUIET_LOAD=0.10 PAPER_NOISE=0.015 PASSES=3 PAPER_FEATURES='uncompressed' OTHER_CPUS=0-7,16-23 SQISIGN_REF=<the-sqisign at nist-v3, 6d01770, the build of 2026-12-07> BASELINE_PAPER=<paper built at origin/main 3ec7ce3 with the feature uncompressed> RESUME_FROM=1 taskset -c 0-7,16-23 ./paper_session.sh sessions/2026-12-08-light/timing 13, at head d27a964
+2026-12-08T21:11:10Z stopped by hand during the second wait: with nothing of the session running the 1-minute load average stays between 0.5 and 0.7 (vmstat: 99 to 100 percent idle; about 0.25 tasks runnable on average, short wake-ups of idle processes on the other cores), so the bound 0.10 of the earlier sessions cannot be met today. The sessions below use QUIET_LOAD=0.90 with the same averaged rule: a job that keeps one core busy would hold the load above it. Binaries as built at 20:32 (binaries.sha256).
+2026-12-08T21:11:15Z QUIET=1 QUIET_RULE=avg QUIET_LOAD=0.90 PAPER_NOISE=0.015 PASSES=3 PAPER_FEATURES='uncompressed' OTHER_CPUS=0-7,16-23 SQISIGN_REF=<the-sqisign at nist-v3, 6d01770, the build of 2026-12-07> BASELINE_PAPER=<paper built at origin/main 3ec7ce3 with the feature uncompressed> RESUME_FROM=1 taskset -c 0-7,16-23 ./paper_session.sh sessions/2026-12-08-light/timing 13, at head d27a964
+2026-12-08T21:48:50Z paper_session.sh sessions/2026-12-08-light/timing: exit 0
+2026-12-08T21:48:50Z dudect: load 0.55 0.89 1.03 1/3024 757393 after 0 s; three runs of taskset -c 13 inv_ct (paper-dim4/ct, release, at head d27a964)
+2026-12-08T21:49:04Z dudect run 1: exit 0
+2026-12-08T21:49:18Z dudect run 2: exit 0
+2026-12-08T21:49:33Z dudect run 3: exit 0
+2026-12-08T21:49:33Z QUIET=1 QUIET_RULE=avg QUIET_LOAD=0.90 PAPER_NOISE=0.015 PASSES=3 PAPER_FEATURES='uncompressed divstep-inv' OTHER_CPUS=0-7,16-23 SQISIGN_REF=<the-sqisign at nist-v3, 6d01770, the build of 2026-12-07> RESUME_FROM=0 taskset -c 0-7,16-23 ./paper_session.sh sessions/2026-12-08-light/timing-divstep 13, at head d27a964
+2026-12-08T22:12:21Z paper_session.sh sessions/2026-12-08-light/timing-divstep: exit 0
+2026-12-08T22:12:25Z restore: SIGCONT to the language server pids, sudo service cron start, taskset -a -p -c 0-31 on every process (343)
+2026-12-08T22:16:05Z dudect with the benches of the pieces added (inv_mod on bytes, encode and decode), the code unchanged: three runs of taskset -c 13 inv_ct, the machine no longer cleared (load 1.00 0.76 0.88)
+2026-12-08T22:17:09Z the same three runs with review/inversion/normalisation-masks.patch applied to a working copy only (not committed)

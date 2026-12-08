@@ -1,0 +1,19 @@
+I: prime of 326 bits; Theorem 11.2 asks for 943 division steps, the code runs 992 (16 batches of 62): enough
+I: 1 / (0): exponentiation gives 0, division steps give 0, equal: true
+I: 1 / (1): exponentiation gives 1, division steps give 1, equal: true
+I: 1 / (p - 1): exponentiation gives p - 1, division steps give p - 1, equal: true
+I: 1000000 random elements: the two inversions differ on 0; x * inv_divsteps(x) != 1 on 0
+III: prime of 505 bits; Theorem 11.2 asks for 1458 division steps, the code runs 1488 (24 batches of 62): enough
+III: 1 / (0): exponentiation gives 0, division steps give 0, equal: true
+III: 1 / (1): exponentiation gives 1, division steps give 1, equal: true
+III: 1 / (p - 1): exponentiation gives p - 1, division steps give p - 1, equal: true
+III: 1000000 random elements: the two inversions differ on 0; x * inv_divsteps(x) != 1 on 0
+V: prime of 669 bits; Theorem 11.2 asks for 1931 division steps, the code runs 1984 (32 batches of 62): enough
+V: 1 / (0): exponentiation gives 0, division steps give 0, equal: true
+V: 1 / (1): exponentiation gives 1, division steps give 1, equal: true
+V: 1 / (p - 1): exponentiation gives p - 1, division steps give p - 1, equal: true
+V: 1000000 random elements: the two inversions differ on 0; x * inv_divsteps(x) != 1 on 0
+
+real	0m18.058s
+user	2m33.689s
+sys	0m0.052s
