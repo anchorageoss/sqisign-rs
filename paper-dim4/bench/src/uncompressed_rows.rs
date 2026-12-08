@@ -14,6 +14,11 @@
 //!   every slot and every sub-slot of the verifier's phase profile, ten
 //!   runs per signature.
 //! * `dim4-<level>-sizes.csv`: the bits of every field of both layouts.
+//!
+//! Every row and stage file is written three times: as above for the
+//! verifier as first measured, with the suffix `-light` for
+//! `HdVerifyOptions::light`, and with `-light-noprime` for `light` and
+//! `skip_primality`.
 
 use std::fs::File;
 use std::hint::black_box;
@@ -35,13 +40,28 @@ use sqisign_verify::hd::{
 use super::timer::Timer;
 use super::Raw;
 
-/// Two kernel points with the check at the gluing, one half-chain.
-const OPTS: HdVerifyOptions = HdVerifyOptions {
-    kernel_points: KernelPoints::TwoWithImageCheck,
-    half_chains: HalfChains::One,
-    light: false,
-    skip_primality: false,
-};
+/// Two kernel points with the check at the gluing, one half-chain: the
+/// verifier as first measured, with the lighter computations outside the
+/// chain, and with those and no primality test. The suffix of the row and
+/// file names, what the header says, the options.
+const VARIANTS: [(&str, &str, HdVerifyOptions); 3] = [
+    ("", "", variant(false, false)),
+    ("-light", ", lighter fixed part", variant(true, false)),
+    (
+        "-light-noprime",
+        ", lighter fixed part, no primality test",
+        variant(true, true),
+    ),
+];
+
+const fn variant(light: bool, skip_primality: bool) -> HdVerifyOptions {
+    HdVerifyOptions {
+        kernel_points: KernelPoints::TwoWithImageCheck,
+        half_chains: HalfChains::One,
+        light,
+        skip_primality,
+    }
+}
 
 fn sizes<L: HdLevel>(level: &str, raw: &Path) {
     let mut f = File::create(raw.join(format!("dim4-{level}-sizes.csv"))).unwrap();
@@ -146,114 +166,134 @@ pub fn run<T: Timer, L: HdLevel>(
         .collect();
     sizes::<L>(level, raw);
 
-    let mut f = Raw::open(
-        raw,
-        &format!("dim4-{level}-verify-uncompressed"),
-        &format!("uncompressed (E_com, q, R1, R2) | {level} | the points given as affine points; timed: decode the key ({} bytes), the challenge hash, verify with the input checks of 2026/2983 A.1; two points with the check, one half-chain; {sigs} signatures x {runs_per_sig} runs in turn, the signatures and messages of the compact rows; extra = signature;fell back F1", pkb.len()),
-    );
-    for it in 0..sigs * runs_per_sig {
-        let j = it % sigs;
-        let msg = &set[j].1;
-        f.time::<T, _>(|| {
-            let pk = parse_public_key::<L>(black_box(pkb)).unwrap();
-            let (verdict, report) =
-                hd_verify_uncompressed::<L>(black_box(&points[j]), &pk, msg, &OPTS);
-            assert_eq!(verdict, Ok(()));
-            format!("{j};{}", report.fell_back[0] as u8)
-        });
-    }
-
-    let mut f = Raw::open(
-        raw,
-        &format!("dim4-{level}-verify-uncompressed-bytes"),
-        &format!("uncompressed (E_com, q, R1, R2) | {level} | from bytes ({} + {} bytes, bit-packed, each point as x and a sign bit); timed: decode, the challenge hash, verify with the input checks of 2026/2983 A.1; two points with the check, one half-chain; {sigs} signatures x {runs_per_sig} runs in turn, the signatures and messages of the compact rows; extra = signature;fell back F1", pkb.len(), bytes[0].len()),
-    );
-    for it in 0..sigs * runs_per_sig {
-        let j = it % sigs;
-        let msg = &set[j].1;
-        f.time::<T, _>(|| {
-            let (verdict, report) =
-                hd_verify_uncompressed_bytes::<L>(black_box(&bytes[j]), black_box(pkb), msg, &OPTS);
-            assert_eq!(verdict, Ok(()));
-            format!("{j};{}", report.fell_back[0] as u8)
-        });
-    }
-
     let clock: &dyn Fn() -> u64 = &T::counter;
+    for (suffix, what, opts) in VARIANTS {
+        let mut f = Raw::open(
+            raw,
+            &format!("dim4-{level}-verify-uncompressed{suffix}"),
+            &format!("uncompressed (E_com, q, R1, R2) | {level} | the points given as affine points; timed: decode the key ({} bytes), the challenge hash, verify with the input checks of 2026/2983 A.1; two points with the check, one half-chain{what}; {sigs} signatures x {runs_per_sig} runs in turn, the signatures and messages of the compact rows; extra = signature;fell back F1", pkb.len()),
+        );
+        for it in 0..sigs * runs_per_sig {
+            let j = it % sigs;
+            let msg = &set[j].1;
+            f.time::<T, _>(|| {
+                let pk = parse_public_key::<L>(black_box(pkb)).unwrap();
+                let (verdict, report) =
+                    hd_verify_uncompressed::<L>(black_box(&points[j]), &pk, msg, &opts);
+                assert_eq!(verdict, Ok(()));
+                format!("{j};{}", report.fell_back[0] as u8)
+            });
+        }
 
-    let mut file = File::create(raw.join(format!("dim4-{level}-stages-compact.csv"))).unwrap();
-    stages_header::<T>(&mut file, level, "compact, from bytes", &SUB_NAMES);
-    for it in 0..sigs * 10 {
-        let j = it % sigs;
-        let (s, msg) = &set[j];
-        let c0 = T::counter();
-        let ps = parse_signature::<L>(black_box(s)).unwrap();
-        let pp = parse_public_key::<L>(black_box(pkb)).unwrap();
-        let c1 = T::counter();
-        let chal = challenge_limbs::<L>(&ps, &pp, msg).unwrap();
-        let c2 = T::counter();
-        let hdsig = HdSignature {
-            a_pk: pp.a_pk.clone(),
-            a_com: ps.a_com.clone(),
-            hint_pk_p: pp.hint_pk_p,
-            hint_pk_q: pp.hint_pk_q,
-            hint_com_p: ps.hint_com_p,
-            hint_com_q: ps.hint_com_q,
-            chal_limbs: &chal,
-            resp_a: ps.a,
-            resp_b: ps.b,
-            resp_c_or_d: ps.c_or_d,
-            q: ps.q,
-        };
-        let (verdict, _, sl, subs) = hd_verify_profiled_full::<L>(&hdsig, &OPTS, clock);
-        let c3 = T::counter();
-        assert_eq!(verdict, Ok(()));
-        stages_line(&mut file, it, j, [c0, c1, c2, c3], &sl, &subs);
-    }
+        let mut f = Raw::open(
+            raw,
+            &format!("dim4-{level}-verify-uncompressed-bytes{suffix}"),
+            &format!("uncompressed (E_com, q, R1, R2) | {level} | from bytes ({} + {} bytes, bit-packed, each point as x and a sign bit); timed: decode, the challenge hash, verify with the input checks of 2026/2983 A.1; two points with the check, one half-chain{what}; {sigs} signatures x {runs_per_sig} runs in turn, the signatures and messages of the compact rows; extra = signature;fell back F1", pkb.len(), bytes[0].len()),
+        );
+        for it in 0..sigs * runs_per_sig {
+            let j = it % sigs;
+            let msg = &set[j].1;
+            f.time::<T, _>(|| {
+                let (verdict, report) = hd_verify_uncompressed_bytes::<L>(
+                    black_box(&bytes[j]),
+                    black_box(pkb),
+                    msg,
+                    &opts,
+                );
+                assert_eq!(verdict, Ok(()));
+                format!("{j};{}", report.fell_back[0] as u8)
+            });
+        }
 
-    let mut file = File::create(raw.join(format!("dim4-{level}-stages-uncompressed.csv"))).unwrap();
-    stages_header::<T>(
-        &mut file,
-        level,
-        "uncompressed, the points given as affine points",
-        &UNCOMPRESSED_SUB_NAMES,
-    );
-    for it in 0..sigs * 10 {
-        let j = it % sigs;
-        let msg = &set[j].1;
-        let c0 = T::counter();
-        let pp = parse_public_key::<L>(black_box(pkb)).unwrap();
-        let c1 = T::counter();
-        let chal = uncompressed_challenge::<L>(&points[j].a_com, &pp, msg).unwrap();
-        let c2 = T::counter();
-        let (verdict, sl, subs) =
-            hd_verify_uncompressed_profiled::<L>(black_box(&points[j]), &pp, &chal, &OPTS, clock);
-        let c3 = T::counter();
-        assert_eq!(verdict, Ok(()));
-        stages_line(&mut file, it, j, [c0, c1, c2, c3], &sl, &subs);
-    }
+        let mut file =
+            File::create(raw.join(format!("dim4-{level}-stages-compact{suffix}.csv"))).unwrap();
+        stages_header::<T>(
+            &mut file,
+            level,
+            &format!("compact, from bytes{what}"),
+            &SUB_NAMES,
+        );
+        for it in 0..sigs * 10 {
+            let j = it % sigs;
+            let (s, msg) = &set[j];
+            let c0 = T::counter();
+            let ps = parse_signature::<L>(black_box(s)).unwrap();
+            let pp = parse_public_key::<L>(black_box(pkb)).unwrap();
+            let c1 = T::counter();
+            let chal = challenge_limbs::<L>(&ps, &pp, msg).unwrap();
+            let c2 = T::counter();
+            let hdsig = HdSignature {
+                a_pk: pp.a_pk.clone(),
+                a_com: ps.a_com.clone(),
+                hint_pk_p: pp.hint_pk_p,
+                hint_pk_q: pp.hint_pk_q,
+                hint_com_p: ps.hint_com_p,
+                hint_com_q: ps.hint_com_q,
+                chal_limbs: &chal,
+                resp_a: ps.a,
+                resp_b: ps.b,
+                resp_c_or_d: ps.c_or_d,
+                q: ps.q,
+            };
+            let (verdict, _, sl, subs) = hd_verify_profiled_full::<L>(&hdsig, &opts, clock);
+            let c3 = T::counter();
+            assert_eq!(verdict, Ok(()));
+            stages_line(&mut file, it, j, [c0, c1, c2, c3], &sl, &subs);
+        }
 
-    let mut file =
-        File::create(raw.join(format!("dim4-{level}-stages-uncompressed-bytes.csv"))).unwrap();
-    stages_header::<T>(
-        &mut file,
-        level,
-        "uncompressed, from bytes (each point as x and a sign bit)",
-        &UNCOMPRESSED_SUB_NAMES,
-    );
-    for it in 0..sigs * 10 {
-        let j = it % sigs;
-        let msg = &set[j].1;
-        let c0 = T::counter();
-        let u = parse_uncompressed::<L>(black_box(&bytes[j])).unwrap();
-        let pp = parse_public_key::<L>(black_box(pkb)).unwrap();
-        let c1 = T::counter();
-        let chal = uncompressed_challenge::<L>(&u.a_com, &pp, msg).unwrap();
-        let c2 = T::counter();
-        let (verdict, sl, subs) =
-            hd_verify_uncompressed_profiled::<L>(&u, &pp, &chal, &OPTS, clock);
-        let c3 = T::counter();
-        assert_eq!(verdict, Ok(()));
-        stages_line(&mut file, it, j, [c0, c1, c2, c3], &sl, &subs);
+        let mut file =
+            File::create(raw.join(format!("dim4-{level}-stages-uncompressed{suffix}.csv")))
+                .unwrap();
+        stages_header::<T>(
+            &mut file,
+            level,
+            &format!("uncompressed, the points given as affine points{what}"),
+            &UNCOMPRESSED_SUB_NAMES,
+        );
+        for it in 0..sigs * 10 {
+            let j = it % sigs;
+            let msg = &set[j].1;
+            let c0 = T::counter();
+            let pp = parse_public_key::<L>(black_box(pkb)).unwrap();
+            let c1 = T::counter();
+            let chal = uncompressed_challenge::<L>(&points[j].a_com, &pp, msg).unwrap();
+            let c2 = T::counter();
+            let (verdict, sl, subs) = hd_verify_uncompressed_profiled::<L>(
+                black_box(&points[j]),
+                &pp,
+                &chal,
+                &opts,
+                clock,
+            );
+            let c3 = T::counter();
+            assert_eq!(verdict, Ok(()));
+            stages_line(&mut file, it, j, [c0, c1, c2, c3], &sl, &subs);
+        }
+
+        let mut file = File::create(raw.join(format!(
+            "dim4-{level}-stages-uncompressed-bytes{suffix}.csv"
+        )))
+        .unwrap();
+        stages_header::<T>(
+            &mut file,
+            level,
+            &format!("uncompressed, from bytes (each point as x and a sign bit){what}"),
+            &UNCOMPRESSED_SUB_NAMES,
+        );
+        for it in 0..sigs * 10 {
+            let j = it % sigs;
+            let msg = &set[j].1;
+            let c0 = T::counter();
+            let u = parse_uncompressed::<L>(black_box(&bytes[j])).unwrap();
+            let pp = parse_public_key::<L>(black_box(pkb)).unwrap();
+            let c1 = T::counter();
+            let chal = uncompressed_challenge::<L>(&u.a_com, &pp, msg).unwrap();
+            let c2 = T::counter();
+            let (verdict, sl, subs) =
+                hd_verify_uncompressed_profiled::<L>(&u, &pp, &chal, &opts, clock);
+            let c3 = T::counter();
+            assert_eq!(verdict, Ok(()));
+            stages_line(&mut file, it, j, [c0, c1, c2, c3], &sl, &subs);
+        }
     }
 }

@@ -49,6 +49,21 @@ name = "half_chains"
 path = "src/half_chains.rs"
 required-features = ["instrument"]
 
+# The verifier as first measured against the verifier with `light`, and
+# with `light` and `skip_primality`, on the tampered inputs of tamper.rs and
+# on honest signatures (light_equal.rs): feature `instrument`, never in a
+# session build.
+[[bin]]
+name = "light_equal"
+path = "src/light_equal.rs"
+required-features = ["instrument"]
+
+# Counts for the review of `skip_primality` and of the inversion by
+# division steps (light_checks.rs); never in a timing session.
+[[bin]]
+name = "light_checks"
+path = "src/light_checks.rs"
+
 # Where signing time goes, stage by stage, for both signers
 # (sign_profile.rs, SECENG-2852): feature `instrument`, never in a session
 # build.
