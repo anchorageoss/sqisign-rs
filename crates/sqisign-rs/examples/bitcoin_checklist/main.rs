@@ -1,7 +1,6 @@
 //! The Bitcoin key-management checklist of
 //! conduition.io/cryptography/isogenies-intro, row by row, on one
-//! SQIsign/MIKE key at the shared level-I prime (the README's
-//! "Checklist").
+//! SQIsign/MIKE key at the shared level-I prime.
 //!
 //!     cargo run --release -p sqisign-rs --example bitcoin_checklist --features mike-compat
 //!

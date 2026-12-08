@@ -1,5 +1,6 @@
-//! "One key, both roles" against MIKE as released (`vendor/mike_rs`, the
-//! shared level-I set `3 * 2^324 - 1`, `e = 228`). Two MIKE key pairs from
+//! One key for signing and key agreement, against MIKE as released
+//! (`vendor/mike_rs`, the shared level-I set `3 * 2^324 - 1`, `e = 228`).
+//! Two MIKE key pairs from
 //! the vendored crate, checked against mike_py's record of the same keys
 //! (`vectors/mike_p324_3.txt`): the walk recomputed here lands on the
 //! published curve under MIKE's canonical rule; the re-encoding gives the

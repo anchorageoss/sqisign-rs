@@ -121,122 +121,70 @@ verdict?;
 
 ## Randomisable keys, experimental
 
-A public key can be re-randomised with a public value `rho`. `RandPK`
-derives a child public key from the parent's alone, `RandSK` derives the
-matching signing key, and `VerKey` checks a pair. The child is an ordinary
-public key: the verifier does not change. Enable the feature `rk`. Levels
-I, III and V, standard keys and compact keys.
+`RandPK` derives a child public key from a public key and a public value
+`rho`, `RandSK` derives the matching signing key, and `VerKey` checks the
+pair. The verifier does not change. Child keys, a Taproot-style commitment
+and silent payments are built on it, following
+[conduition's checklist](https://conduition.io/cryptography/isogenies-intro).
+At level I a [MIKE](https://mike.isogeni.es/mike.pdf) key pair is also a
+SQIsign key pair, on the shared prime `3 * 2^324 - 1`. Feature `rk`, at
+levels I, III and V, for standard and compact keys.
 
 ```rust
-let child_pk = pk.randomise(rho)?;                  // RandPK, from public data alone
-let child_sk = sk.randomise(rho)?;                  // RandSK, on the signer's side
-assert!(child_sk.ver_key(&child_pk, &mut rng));     // VerKey
+use mike_rs::mike::MIKE_P324_3;
+use sqisign_rs::{Level1, PublicKey, SigningKey};
+use sqisign_verify::rk::hd;
 
-let sig = child_sk.sign(b"paid to a derived key", &mut rng)?;
-child_pk.verify(b"paid to a derived key", &sig)?;
-assert!(pk.verify(b"paid to a derived key", &sig).is_err());
-```
-
-A signature under the child verifies under the child. The parent and the
-siblings reject it. The full program is
-[`examples/randomisable_keys.rs`](crates/sqisign-rs/examples/randomisable_keys.rs).
-
-The technique is that of PRISM-RK (ePrint 2026/1169), here on SQIsign
-keys: a walk of two isogenies of degree `2^(f-2)` from the key's curve,
-chosen by a hash of the key and `rho`. `sqisign_verify::rk::hd` and
-`sqisign_rs::rk::hd` build child keys, a Taproot-style commitment and a
-silent-payment output on it.
-
-> SQIsign signatures are not strongly unforgeable. This shows key
-> management on SQIsign keys. It is not a proposal to use SQIsign
-> signatures on a chain. The code is experimental and not audited, and
-> `RandSK` is not constant time. The domain separation strings are
-> provisional.
-
-## One key, both roles
-
-At level I, SQIsign and the key exchange
-[MIKE](https://mike.isogeni.es/mike.pdf) can share the prime
-`3 * 2^324 - 1`. A MIKE public key then names a SQIsign public key, and
-the MIKE secret gives the signing key of the same curve.
-
-```rust
-// MIKE key pair at the shared prime (e = 228), from the vendored mike_rs.
-let (mike_pk, mike_sk) = mike_rs::mike::MIKE_P324_3.keygen(&mut os_rng)?;
-
-// The MIKE public key names a SQIsign public key. Re-encode once.
-let vk = PublicKey::<Level1>::from_mike_bytes(&mike_pk.encode())?;
-
-// The MIKE secret gives the SQIsign signing key of the same curve.
+// One key: a MIKE key pair is a SQIsign key pair.
+let (mike_pk, mike_sk) = MIKE_P324_3.keygen_seeded(&seed)?;
+let pk = PublicKey::<Level1>::from_mike_bytes(&mike_pk.encode())?;
 let sk = SigningKey::<Level1>::from_mike_secret(&mike_sk.encode())?;
-assert_eq!(sk.public_key().to_bytes(), vk.to_bytes());
 
-// Sign and verify as usual.
-let sig = sk.sign(b"one key, two roles", &mut rng)?;
-vk.verify(b"one key, two roles", &sig)?;
+// RandPK from public data, RandSK by the signer, VerKey on the pair.
+let child_pk = pk.randomise(rho)?;
+let child_sk = sk.randomise(rho)?;
+assert!(child_sk.ver_key(&child_pk, &mut rng));
 
-// The same curve still does key agreement on the MIKE side, untouched.
-let shared = mike_sk.shared_secret(&other_mike_pk)?;
+// The child is an ordinary key: it signs, and only it verifies.
+let sig = child_sk.sign(b"hello world", &mut rng)?;
+child_pk.verify(b"hello world", &sig)?;
+assert!(pk.verify(b"hello world", &sig).is_err());
+
+// Child keys: unhardened from the public key, hardened from the secret key.
+let unhardened_pk = hd::derive_child_unhardened(&pk, 7)?;
+let unhardened_sk = sk.derive_child_unhardened(7)?;
+let (hardened_sk, hardened_pk) = sk.derive_child_hardened(7)?;
+
+// Taproot-style commitment to a script root: key path and script path.
+let output_pk = hd::tweak_public_key(&pk, &root)?;
+let output_sk = sk.tweak(&root)?;
+assert!(hd::verify_commitment(&output_pk, &pk, &root));
+
+// Silent payment: a MIKE shared secret picks the output key.
+let paid_pk = hd::silent_payment_output(&pk, &sender_sk.shared_secret(&mike_pk)?, 0)?;
+let spend_sk = sk.silent_payment_spend(&mike_sk.shared_secret(&sender_pk)?, 0)?;
 ```
 
-MIKE's reference implementation is vendored at
-[`vendor/mike_rs`](vendor/mike_rs) from
-[tensor-MIKE/mike_rs](https://github.com/tensor-MIKE/mike_rs), with one
-parameter set added ([VENDOR.md](vendor/mike_rs/VENDOR.md)). It is a
-dev-dependency for the examples and tests only. The published crates carry
-no MIKE code beyond the starting curve and its basis. The full program is
-[`examples/one_key.rs`](crates/sqisign-rs/examples/one_key.rs).
-
-Keys start on the MIKE side. A key from SQIsign's key generation is not a
-MIKE key. `RandPK` children sign but do not do key agreement. A hardened
-child drawn from the seed is a new MIKE key pair and does both. The joint
-security of one curve used for signing and for key agreement is not
-analysed.
-
-## Checklist
-
-The Bitcoin key-management checklist of
-[conduition's isogeny introduction](https://conduition.io/cryptography/isogenies-intro)
-("Rerandomizable Public Keys"), row by row on one SQIsign/MIKE key at the
-shared prime. This command prints it, and a test asserts it:
+This runs as [`examples/one_key.rs`](crates/sqisign-rs/examples/one_key.rs).
+The whole checklist, row by row:
 
 ```sh
 cargo run --release -p sqisign-rs --example bitcoin_checklist --features mike-compat
 ```
 
-| item | state |
-|---|---|
-| one key: MIKE key pair re-encoded and derived | done |
-| sign and verify | done |
-| unhardened child derivation (BIP32 CKDpub shape) | done |
-| hardened child derivation (BIP32 CKDpriv shape) | done |
-| Taproot-style commitment (BIP341 shape) | done |
-| silent payments (BIP352 shape; nothing but the output key on the wire) | done |
-| key agreement (MIKE) | done |
-| multisig | pending |
+At level I `RandPK` costs 8.4 million cycles, `RandSK` 107.8 and `VerKey`
+26.7. A derived key signs and verifies at the cost of any other key.
 
-Each derivation row is `RandPK` / `RandSK` with a domain-separated `rho`.
-The hardened row also draws a child MIKE key pair from the seed, which
-signs and agrees. There is no NUMS curve, so a commitment cannot disable
-its key path.
-Multisig is not built: there is no multi-party signing protocol for
-SQIsign here.
-
-Millions of cycles at level I, median, on one pinned core of the machine
-of the table below, 2026-12-08 (`crates/sqisign-rs/benches/rk.rs`):
-
-| operation | Mcycles |
-|---|---|
-| `RandPK` | 8.4 |
-| `RandSK` | 107.8 |
-| `VerKey` | 26.7 |
-| signing key of a MIKE secret | 41.4 |
-| silent-payment scan step (MIKE shared secret, then `RandPK`) | 42.5 |
-| sign, master key / derived key | 97.2 / 96.9 |
-| verify, master key / derived key | 11.1 / 11.1 |
-
-Key generation is 34.5 in the same run. A derived key signs and verifies
-at the cost of any other key.
+> SQIsign signatures are not strongly unforgeable. This shows key
+> management on SQIsign keys. It is not a proposal to use SQIsign
+> signatures on a chain. Experimental and not audited. `RandSK` is not
+> constant time. The joint security of one curve used for signing and for
+> key agreement is not analysed. `RandPK` children sign but do not do key
+> agreement; a child MIKE key pair drawn from the seed does both. There is
+> no NUMS curve, so a commitment cannot disable its key path. Multisig is
+> not built. The technique is PRISM-RK's (ePrint 2026/1169).
+> [mike_rs](https://github.com/tensor-MIKE/mike_rs) is vendored for the
+> examples and tests only.
 
 ## Performance
 
@@ -259,7 +207,6 @@ files are under `paper-dim4/bench/sessions`.
 
 ```sh
 cargo test -p sqisign-kat --release --test kat
-cargo test -p sqisign-verify -p sqisign-rs --release --features compact
 cargo test -p sqisign-verify -p sqisign-rs --release --features compact,rk
 cargo test -p sqisign-rs --release --features mike-compat
 

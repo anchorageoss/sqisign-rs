@@ -1,4 +1,4 @@
-//! The README's randomisable keys, kept compiling: `RandPK` from public
+//! The randomisable keys without MIKE: `RandPK` from public
 //! data, `RandSK` on the signer's side, `VerKey` on the pair, and a
 //! signature under the derived key that verifies under that key and not
 //! under the parent or a sibling. The technique is PRISM-RK's (ePrint
