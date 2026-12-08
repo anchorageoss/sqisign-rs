@@ -57,6 +57,14 @@ name = "sign_profile"
 path = "src/sign_profile.rs"
 required-features = ["instrument"]
 
+# The bench-only verifier on an uncompressed signature against the compact
+# verifier (uncompressed_check.rs): feature `uncompressed`, never in a
+# timing session.
+[[bin]]
+name = "uncompressed_check"
+path = "src/uncompressed_check.rs"
+required-features = ["uncompressed"]
+
 [dependencies]
 sqisign-rs = { path = "../../crates/sqisign-rs", features = ["compact"] }
 sqisign-verify = { path = "../../crates/verify", features = ["compact"] }
@@ -78,6 +86,12 @@ instrument = [
 # extra rows of `paper` (dim4-<level>-sign-reference) and a switch of
 # sign_profile: PAPER_FEATURES=reference-loop for paper_session.sh.
 reference-loop = ["sqisign-rs/reference-loop"]
+# The dimension-4 verifier on an uncompressed signature (E_com, q, R1, R2),
+# the format of ePrint 2026/2983, as extra rows of `paper`
+# (dim4-<level>-verify-uncompressed and the stage profiles, see
+# uncompressed_rows.rs) and the binary uncompressed_check:
+# PAPER_FEATURES=uncompressed for paper_session.sh.
+uncompressed = ["sqisign-verify/uncompressed"]
 
 [profile.release]
 lto = "fat"

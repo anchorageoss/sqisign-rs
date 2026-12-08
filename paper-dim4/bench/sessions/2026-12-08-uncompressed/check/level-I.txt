@@ -1,0 +1,15 @@
+level I: 1000 compact signatures under 10 keys
+accepted by the compact verifier (two points with the check and one half-chain, and four points with two half-chains): 1000
+the uncompressed layout encodes, decodes and encodes to the same bytes: 1000
+accepted by the uncompressed verifier, two points with the check, one half-chain: 1000 from affine points, 1000 from the layout
+accepted by the uncompressed verifier, four points, two half-chains: 1000 from affine points, 1000 from the layout
+tampered inputs (two points with the check, one half-chain), verdicts:
+  R1 -> [3] R1: ResponseRecovery 1000
+  R1 -> [2] R1: ResponseRecovery 1000
+  R1 -> -R1: ResponseRecovery 1000
+  R1 -> R1 + R2 (same pairing): MiddleCodomainMismatch 1000
+  R1 and R2 exchanged: ResponseRecovery 1000
+  low bit of x(R1) flipped in the layout: MalformedInput 508, ResponseRecovery 492
+  q -> q + 4: ResponseRecovery 1000
+recorded, not required to reject: (-R1, -R2): accept 1000
+failures: 0

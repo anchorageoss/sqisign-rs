@@ -1,11 +1,10 @@
 # The verifier with one half-chain, 2026-12-07
 
 `HalfChains::One` came from pbarreto-crypto/sqisign-rs main at 4324b60 as
-commits 98c9c73 and 3f68971 on `agent/dim4-two-point`, on top of
-`paper-dim4-2026-11-r1`. This directory holds the review counts, the test
-logs and the timing session. Harness: `paper-dim4/bench/src/half_chains.rs`
-on the inputs of `tamper.rs`, which are the inputs of the session of
-2026-11-16.
+commits 98c9c73 and 3f68971 on `agent/dim4-two-point`. This directory holds
+the review counts, the test logs and the timing session. Harness:
+`paper-dim4/bench/src/half_chains.rs` on the inputs of `tamper.rs`, which
+are the inputs of the session of 2026-11-16.
 
 ## Review
 

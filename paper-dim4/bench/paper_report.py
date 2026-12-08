@@ -73,7 +73,10 @@ def load_pass(pdir):
     vals = {}
     for path in sorted(glob.glob(os.path.join(pdir, "raw", "*.csv"))):
         name = os.path.basename(path)[:-4]
-        if "profile" in name:
+        # not timing rows: the phase profiles, and with the feature
+        # `uncompressed` the stage profiles and the field sizes
+        # (uncompressed_report.py reads those)
+        if "profile" in name or "-stages-" in name or name.endswith("-sizes"):
             continue
         vals[name] = row_stats(name, read(path))
     for lvl in ("I", "III", "V"):

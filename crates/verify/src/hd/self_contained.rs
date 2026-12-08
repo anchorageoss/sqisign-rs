@@ -959,6 +959,13 @@ pub fn hd_kernel_setup<L: HdLevel>(sig: &HdSignature<L>) -> Option<HdKernelSetup
     })
 }
 
+/// The verifier on an uncompressed signature, for the paper's bench only
+/// (cargo feature `uncompressed`): a child module so that it reads the
+/// private setup of this file without any change to it.
+#[cfg(feature = "uncompressed")]
+#[doc(hidden)]
+pub mod uncompressed;
+
 #[cfg(test)]
 mod zero_divisor_tests {
     use super::*;

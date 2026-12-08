@@ -36,6 +36,10 @@ op-counters = []
 # Measurement builds only (the paper's bench): a verifier entry that skips
 # the canonical-hint check, to count the encodings that check removes.
 instrument = ["compact"]
+# Measurement builds only (the paper's bench): the dimension-4 verifier on
+# an uncompressed signature (E_com, q, R1, R2), to price the decompression
+# the compact verifier does. Not a format of this crate.
+uncompressed = ["compact"]
 
 [lints.rust]
 # `--cfg sqisign_portable`: the non-x86-64 field backend on x86-64, for tests.

@@ -50,6 +50,9 @@ use sqisign_verify::{P324_3, P500_27, P664_17};
 
 #[path = "timer.rs"]
 mod timer;
+#[cfg(feature = "uncompressed")]
+#[path = "uncompressed_rows.rs"]
+mod uncompressed_rows;
 use timer::{Timer, WallTimer};
 
 struct Raw {
@@ -358,6 +361,10 @@ fn compact<T: Timer, L: HdLevel, const N: usize>(
             .unwrap();
         }
     }
+
+    // the same signatures in the uncompressed format (E_com, q, R1, R2)
+    #[cfg(feature = "uncompressed")]
+    uncompressed_rows::run::<T, L>(level, &set, &pkb, runs_per_sig, raw);
 }
 
 /// The six blocks with the timer `T`.
