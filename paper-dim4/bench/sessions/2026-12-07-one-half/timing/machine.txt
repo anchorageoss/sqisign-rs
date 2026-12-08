@@ -1,0 +1,114 @@
+date: 2026-12-07T08:19:41Z
+host kernel: Linux 6.12.110+ x86_64
+rustc: rustc 1.100.0 (0ef1bc386 2026-11-09)
+cargo: cargo 1.100.0 (3acc79c0c 2026-11-05)
+RUSTFLAGS: '' CARGO_BUILD_RUSTFLAGS: ''
+machine type: n2-standard-32
+pinned core: 13 (siblings: 13,29)
+governor: none exposed
+load before: 1.63 5.06 7.30 2/2860 4050804
+--- lscpu
+Architecture:                            x86_64
+CPU op-mode(s):                          32-bit, 64-bit
+Address sizes:                           46 bits physical, 48 bits virtual
+Byte Order:                              Little Endian
+CPU(s):                                  32
+On-line CPU(s) list:                     0-31
+Vendor ID:                               GenuineIntel
+Model name:                              Intel(R) Xeon(R) CPU @ 2.80GHz
+CPU family:                              6
+Model:                                   85
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+Socket(s):                               2
+Stepping:                                7
+BogoMIPS:                                5600.49
+Flags:                                   fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology nonstop_tsc cpuid tsc_known_freq pni pclmulqdq ssse3 fma cx16 pcid sse4_1 sse4_2 x2apic movbe popcnt aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch ssbd ibrs ibpb stibp ibrs_enhanced fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap clflushopt clwb avx512cd avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves arat avx512_vnni md_clear arch_capabilities
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+L1d cache:                               512 KiB (16 instances)
+L1i cache:                               512 KiB (16 instances)
+L2 cache:                                16 MiB (16 instances)
+L3 cache:                                66 MiB (2 instances)
+NUMA node(s):                            2
+NUMA node0 CPU(s):                       0-7,16-23
+NUMA node1 CPU(s):                       8-15,24-31
+Vulnerability Gather data sampling:      Not affected
+Vulnerability Indirect target selection: Mitigation; Aligned branch/return thunks
+Vulnerability Itlb multihit:             Not affected
+Vulnerability L1tf:                      Not affected
+Vulnerability Mds:                       Not affected
+Vulnerability Meltdown:                  Not affected
+Vulnerability Mmio stale data:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+Vulnerability Reg file data sampling:    Not affected
+Vulnerability Retbleed:                  Mitigation; Enhanced IBRS
+Vulnerability Spec rstack overflow:      Not affected
+Vulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl
+Vulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization
+Vulnerability Spectre v2:                Mitigation; Enhanced / Automatic IBRS; IBPB conditional; PBRSB-eIBRS SW sequence; BHI SW loop, KVM SW loop
+Vulnerability Srbds:                     Not affected
+Vulnerability Tsa:                       Not affected
+Vulnerability Tsx async abort:           Vulnerable: Clear CPU buffers attempted, no microcode; SMT Host state unknown
+Vulnerability Vmscape:                   Not affected
+--- /proc/meminfo (head)
+MemTotal:       132002464 kB
+MemFree:        54162976 kB
+MemAvailable:   115280848 kB
+Buffers:         4490988 kB
+Cached:         53469420 kB
+--- repository
+f563aa4a810be28f1c941f9eb07eedaace069c5e
+?? ../../20261114T231221Z-m4.tar.gz
+?? ../../PROMPT-weil-rebuttal.md
+?? ../../investigation/
+?? sessions/2026-12-07-one-half/
+?? ../../paper_norm1.rs
+?? ../../paper_timing.rs
+--- C reference
+nist-v3
+6d017708db403bf83977fa70770fc4f7f9e9ff21
+CMAKE_BUILD_TYPE:STRING=Release
+CMAKE_C_COMPILER:FILEPATH=/usr/bin/cc
+SQISIGN_BUILD_TYPE:UNINITIALIZED=broadwell
+--- busiest processes
+%CPU PSR COMMAND
+ 2.3  11 claude
+ 1.1  30 claude
+ 0.8  10 claude
+ 0.8  15 claude
+ 0.5   7 MainThread
+ 0.5  31 claude
+ 0.5  23 claude
+--- not quiet at 2026-12-07T08:50:31Z: load 0.10 0.16 1.11 1/2854 4060081
+(command names only: the arguments of the processes are left out of this record)
+%CPU PSR     PID     ELAPSED COMMAND
+ 1.6  14 4013277    01:31:04 claude
+ 1.1   9 2126227  5-23:16:37 claude
+ 0.8  30 2906579  3-06:58:28 claude
+ 0.8  28 1310922 10-02:31:19 claude
+ 0.5  23 3240993 27-01:15:46 claude
+ 0.5   8 2462557 36-09:04:39 claude
+ 0.4  23 1904188 40-13:20:25 claude
+ 0.4   7 1751807  7-11:31:25 claude
+ 0.4   7 4010969    01:33:21 node
+ 0.3   2 4010946    01:33:24 node
+ 0.2  19 1875526  7-00:40:19 claude
+ 0.2   7 2283011  5-11:07:26 claude
+ 0.1  22 2605429  4-06:52:52 claude
+ 0.1  31 2968957  3-02:35:39 claude
+ 0.1   2 4011158    01:33:19 rust-analyzer
+ 0.1  17 4010998    01:33:20 node
+ 0.1   3 3555683 23-11:37:25 node
+ 0.1  31 1524991 42-12:21:30 node
+ 0.1  28 1737694  7-11:58:12 node
+ 0.1   5 2330764 37-01:13:57 node
+ 0.1  27    2559 54-15:10:18 python3
+ 0.1  19 3211923 27-09:56:39 node
+ 0.1   7 1307981 10-02:39:27 node
+ 0.1  12 2889190 32-08:46:04 node
+load before pass 1: 0.01 0.09 0.95 1/2870 4060975
+load after pass 1: 1.05 0.75 1.00 1/2847 4062460
+load before pass 2: 0.02 0.09 0.43 1/2861 4066759
+load after pass 2: 1.15 0.80 0.65 1/2854 4068314
+load before pass 3: 0.04 0.09 0.25 1/2855 4073232
+load after pass 3: 1.06 0.74 0.50 2/2857 4074897

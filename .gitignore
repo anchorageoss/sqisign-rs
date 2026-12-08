@@ -69,3 +69,12 @@ scripts/precomp/deps/
 
 # Sage precomp logs
 scripts/precomp/logs/
+
+# bench-mac.sh output
+/results/
+
+# the forced-portable test build (RUSTFLAGS="--cfg sqisign_portable")
+target-portable/
+
+# The SQIsignHD library, cloned by sqisignhd-harness/round3/ci_check.sh
+sqisignhd-harness/round3/SQISignHD-lib/

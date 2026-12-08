@@ -31,7 +31,79 @@ PRIMES = [
     ("p664_17", 17, 664, 11, 84, "SQIsign round 3, NIST level V"),
 ]
 
+# The primes whose Rust-side helpers take the forms measured for the
+# dimension-4 verifier (SECENG-2435): the repeated squaring between two
+# buffers, the zero test by three compares, the in-place Fp2 squaring through
+# locals. Measured at level I only, so the other primes keep the plain forms.
+TUNED = {"p324_3"}
+
 GP = ["r8", "r9", "r10", "r11", "r12", "r13", "r14", "r15"]
+
+TWO_P_PLAIN = ""
+TWO_P_TUNED = """/// `2p`, for the zero test on the lazily reduced range.
+const TWO_P: [u64; NLIMBS] = {
+    let mut out = [0u64; NLIMBS];
+    let mut carry = 0u64;
+    let mut i = 0;
+    while i < NLIMBS {
+        let (s1, c1) = P[i].overflowing_add(P[i]);
+        let (s2, c2) = s1.overflowing_add(carry);
+        out[i] = s2;
+        carry = (c1 | c2) as u64;
+        i += 1;
+    }
+    out
+};
+
+"""
+
+SQR_N_PLAIN = """    for _ in 0..n {
+        let t = *x;
+        mont_mul(x, &t, &t);
+    }"""
+SQR_N_TUNED = """    // Two buffers in turn: no copy of the value before each squaring.
+    let mut t = [0u64; NLIMBS];
+    let mut i = 0;
+    while i + 1 < n {
+        mont_mul(&mut t, x, x);
+        mont_mul(x, &t, &t);
+        i += 2;
+    }
+    if i < n {
+        mont_mul(&mut t, x, x);
+        *x = t;
+    }"""
+
+IS_ZERO_PLAIN = """        is_zero_limbs(&canonical(as_arr(a)))"""
+IS_ZERO_TUNED = """        // Below 3p a value is zero exactly when its limbs are 0, p or 2p:
+        // three compares in place of the two conditional subtractions.
+        let a = as_arr(a);
+        is_zero_limbs(a) | eq_limbs(a, &P) | eq_limbs(a, &TWO_P)"""
+
+FP2_SQR_ASSIGN_PLAIN = """        let (a_re, a_im) = (*as_arr(&a.re.limbs), *as_arr(&a.im.limbs));
+        let mut sum = [0u64; NLIMBS];
+        let mut diff = [0u64; NLIMBS];
+        add_lazy(&mut sum, &a_re, &a_im);
+        sub_lazy_2p(&mut diff, &a_re, &a_im);
+        mont_mul(as_arr_mut(&mut a.re.limbs), &sum, &diff);
+        let mut twice = [0u64; NLIMBS];
+        add_lazy(&mut twice, &a_re, &a_re);
+        mont_mul(as_arr_mut(&mut a.im.limbs), &twice, &a_im);"""
+FP2_SQR_ASSIGN_TUNED = """        // Both halves into locals first, then stored: the in-place stores of
+        // the earlier form sat on the dependent chain (SECENG-2435).
+        let (a_re, a_im) = (as_arr(&a.re.limbs), as_arr(&a.im.limbs));
+        let mut sum = [0u64; NLIMBS];
+        let mut diff = [0u64; NLIMBS];
+        let mut twice = [0u64; NLIMBS];
+        add_lazy(&mut sum, a_re, a_im);
+        sub_lazy_2p(&mut diff, a_re, a_im);
+        add_lazy(&mut twice, a_re, a_re);
+        let mut re = [0u64; NLIMBS];
+        let mut im = [0u64; NLIMBS];
+        mont_mul(&mut re, &sum, &diff);
+        mont_mul(&mut im, &twice, a_im);
+        *as_arr_mut(&mut a.re.limbs) = re;
+        *as_arr_mut(&mut a.im.limbs) = im;"""
 
 # The path of the field module's parent crate root in `use` lines of the
 # generated code: `crate` in eclipse-rs, `crate::v3` in sqisign-rs.
@@ -402,6 +474,11 @@ unsafe fn {kind}_asm(a: *const u64, b: *const u64) -> [u64; NLIMBS] {{
         else "parks both operands and the output pointer on the stack and accumulates in `rsi`, `rcx`, `rdi` as well" if n > 8
         else "keeps everything in `r8`-`r15`, `rax` and the three pointer registers"
     )
+    tuned = name in TUNED
+    two_p = TWO_P_TUNED if tuned else TWO_P_PLAIN
+    sqr_n_body = SQR_N_TUNED if tuned else SQR_N_PLAIN
+    is_zero_body = IS_ZERO_TUNED if tuned else IS_ZERO_PLAIN
+    fp2_sqr_assign_body = FP2_SQR_ASSIGN_TUNED if tuned else FP2_SQR_ASSIGN_PLAIN
     return f'''//! `{name}` (`p = {c} * 2^{e} - 1`, {origin}): the x86-64 backend, saturated
 //! 64-bit limbs with the Montgomery multiplication in inline assembly
 //! (`mulx`, `adcx`, `adox`) when the CPU has BMI2 and ADX and in portable
@@ -711,7 +788,7 @@ fn canonical(a: &[u64; NLIMBS]) -> [u64; NLIMBS] {{
     c
 }}
 
-#[inline]
+{two_p}#[inline]
 fn is_zero_limbs(a: &[u64; NLIMBS]) -> Choice {{
     let mut acc = 0u64;
     for &w in a {{
@@ -731,10 +808,7 @@ fn eq_limbs(a: &[u64; NLIMBS], b: &[u64; NLIMBS]) -> Choice {{
 
 #[inline]
 fn sqr_n(x: &mut [u64; NLIMBS], n: u32) {{
-    for _ in 0..n {{
-        let t = *x;
-        mont_mul(x, &t, &t);
-    }}
+{sqr_n_body}
 }}
 
 /// `w^(2^k - 1)` by the binary all-ones chain: about `k` squarings and
@@ -822,7 +896,7 @@ impl FpBackend for {upper} {{
 
     #[inline]
     fn is_zero(a: &Limbs) -> Choice {{
-        is_zero_limbs(&canonical(as_arr(a)))
+{is_zero_body}
     }}
 
     #[inline]
@@ -958,15 +1032,7 @@ impl FpBackend for {upper} {{
 
     #[inline]
     fn fp2_sqr_assign(a: &mut Fp2<Self>) {{
-        let (a_re, a_im) = (*as_arr(&a.re.limbs), *as_arr(&a.im.limbs));
-        let mut sum = [0u64; NLIMBS];
-        let mut diff = [0u64; NLIMBS];
-        add_lazy(&mut sum, &a_re, &a_im);
-        sub_lazy_2p(&mut diff, &a_re, &a_im);
-        mont_mul(as_arr_mut(&mut a.re.limbs), &sum, &diff);
-        let mut twice = [0u64; NLIMBS];
-        add_lazy(&mut twice, &a_re, &a_re);
-        mont_mul(as_arr_mut(&mut a.im.limbs), &twice, &a_im);
+{fp2_sqr_assign_body}
     }}
 
     #[inline]
