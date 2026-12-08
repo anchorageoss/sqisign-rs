@@ -46,6 +46,7 @@ pub mod compact;
 pub mod id2iso;
 pub mod mp;
 pub mod precomp;
+pub mod profile;
 pub mod quat;
 pub mod sqisign;
 

@@ -87,9 +87,9 @@ impl<'a> Toks<'a> {
 
     pub fn mat4<const N: usize>(&mut self) -> Mat4x4<N> {
         let mut m = Mat4x4::zero();
-        for i in 0..4 {
-            for j in 0..4 {
-                m.0[i][j] = self.ibz();
+        for row in m.0.iter_mut() {
+            for x in row.iter_mut() {
+                *x = self.ibz();
             }
         }
         m
@@ -115,12 +115,12 @@ pub fn fmt_ideal<const N: usize>(i: &QuatIdeal<N>) -> String {
 
 pub fn fmt_mat4<const N: usize>(m: &Mat4x4<N>) -> String {
     let mut s = String::new();
-    for i in 0..4 {
-        for j in 0..4 {
+    for row in m.0.iter() {
+        for x in row.iter() {
             if !s.is_empty() {
                 s.push(' ');
             }
-            s.push_str(&fmt_ibz(&m.0[i][j]));
+            s.push_str(&fmt_ibz(x));
         }
     }
     s

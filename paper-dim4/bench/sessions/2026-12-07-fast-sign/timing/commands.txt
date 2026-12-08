@@ -1,0 +1,7 @@
+2026-12-07T10:37:18Z SIGSTOP to the language server and its proc-macro servers (4011158 4011572 4011579); SIGCONT after the session
+2026-12-07T10:37:18Z sudo service cron stop (exit 0)
+2026-12-07T10:37:21Z affinity: every process off CPUs 13 and 29 (taskset -a -p -c 0-12,14-28,30,31): moved 330, 0 could not be moved
+2026-12-07T10:37:30Z QUIET=1 QUIET_RULE=avg QUIET_LOAD=0.10 PAPER_NOISE=0.015 PASSES=3 PAPER_FEATURES=reference-loop OTHER_CPUS=0-7,16-23 SQISIGN_REF=<the-sqisign at nist-v3, 6d01770, rebuilt 2026-12-07> taskset -c 0-7,16-23 ./paper_session.sh sessions/2026-12-07-fast-sign/timing 13, at head 512b520
+2026-12-07T10:37:50Z the launch above was stopped during the build (it had been started with a ten-minute limit on the command); nothing was measured; machine.txt and session.log of that start removed; launched again with the same line
+2026-12-07T12:11:26Z the three passes and the heap run each ran after the averaged quiet rule (session.log); one vmstat logger left by the script was stopped by PID; sign_profile (feature instrument) then ran on CPU 13 into ../profile-after and ../profile-reference
+2026-12-07T12:11:26Z restore: SIGCONT to the language server pids, sudo service cron start (exit 0), taskset -a -p -c 0-31 on every process (334)
