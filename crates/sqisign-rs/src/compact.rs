@@ -151,7 +151,6 @@ pub fn compact_keygen<L: HdLevel, const N: usize>(
 ) -> Option<(CompactPublicKey<L>, CompactSecretKey<L, N>)> {
     let alg = &params.alg;
     let act = &params.act;
-    let f = L::TWO_ADIC_EXPONENT;
     let mut rng = seeded(entropy, b"ckg")?;
     loop {
         let Some(ideal) = QuatIdeal::random_given_prime_norm(&params.sec_degree, alg, &mut rng)
@@ -165,35 +164,61 @@ pub fn compact_keygen<L: HdLevel, const N: usize>(
         };
         drop(Zeroizing::new(beta));
         let ideal = Zeroizing::new(ideal);
-        let Some((mut curve, b_0_two)) =
+        let Some((curve, b_0_two)) =
             arbitrary_isogeny_evaluation::<L, N>(&ideal, alg, act, &mut rng)
         else {
             continue;
         };
         let b_0_two = Zeroizing::new(b_0_two);
-        curve.normalize();
-        let Some((basis, hp, hq)) = hinted_basis::<L>(&curve) else {
+        let Some(pair) = compact_key_from_images(curve, &b_0_two, ideal) else {
             continue;
         };
-        let Some(mat) = change_of_basis_matrix_tate::<L, N>(&basis, &b_0_two, &mut curve, f)
-            .map(Zeroizing::new)
-        else {
-            continue;
-        };
-        let mut pk_curve = curve.clone();
-        pk_curve.is_a24_computed_and_normalized = false;
-        return Some((
-            CompactPublicKey {
-                a_pk: pk_curve.a.clone(),
-                hint_p: hp,
-                hint_q: hq,
-            },
-            CompactSecretKey {
-                curve,
-                secret_ideal: *ideal,
-                mat_bpkcan_to_bpk0: *mat,
-            },
-        ));
+        return Some(pair);
+    }
+}
+
+/// The end of compact key generation: from `E_pk` and the images of
+/// `E_0`'s basis at `2^f` under the secret isogeny, the public key (the
+/// curve and its two hints) and the secret key (the ideal and the change
+/// of basis from the hinted basis to the images, modulo `2^f`). `None` if
+/// the hint search or a discrete logarithm fails. Key generation ends
+/// here, and so do the derivations of `rk`.
+pub(crate) fn compact_key_from_images<L: HdLevel, const N: usize>(
+    mut curve: EcCurve<L>,
+    b_0_two: &EcBasis<L>,
+    ideal: Zeroizing<QuatIdeal<N>>,
+) -> Option<(CompactPublicKey<L>, CompactSecretKey<L, N>)> {
+    let f = L::TWO_ADIC_EXPONENT;
+    curve.normalize();
+    let (basis, hp, hq) = hinted_basis::<L>(&curve)?;
+    let mat =
+        change_of_basis_matrix_tate::<L, N>(&basis, b_0_two, &mut curve, f).map(Zeroizing::new)?;
+    let mut pk_curve = curve.clone();
+    pk_curve.is_a24_computed_and_normalized = false;
+    Some((
+        CompactPublicKey {
+            a_pk: pk_curve.a.clone(),
+            hint_p: hp,
+            hint_q: hq,
+        },
+        CompactSecretKey {
+            curve,
+            secret_ideal: *ideal,
+            mat_bpkcan_to_bpk0: *mat,
+        },
+    ))
+}
+
+#[cfg(feature = "rk")]
+impl<L: HdLevel, const N: usize> CompactSecretKey<L, N> {
+    /// The secret ideal, for the key derivations of `rk`.
+    pub(crate) fn secret_ideal(&self) -> &QuatIdeal<N> {
+        &self.secret_ideal
+    }
+
+    /// `M_sk`, for `VerKey`.
+    pub(crate) fn matrix(&self) -> &Mat2x2<N> {
+        &self.mat_bpkcan_to_bpk0
     }
 }
 
@@ -770,6 +795,35 @@ impl<L: CompactLevel, const N: usize> CompactSigningKey<L, N> {
         let mut pkb = [0u8; MAX_PK_WIRE_BYTES];
         let n = compact_public_key_to_bytes(&self.pk, &mut pkb).ok_or(CompactSignError::Encode)?;
         TypedCompactPublicKey::from_bytes(&pkb[..n]).map_err(|_| CompactSignError::Encode)
+    }
+}
+
+#[cfg(feature = "rk")]
+impl<L: CompactLevel, const N: usize> CompactSigningKey<L, N> {
+    /// `RandSK(sk, rho)` on a compact key ([`crate::rk::rand_sk_compact`]):
+    /// the signing key of `CompactPublicKey::randomise(rho)`. Experimental.
+    pub fn randomise(&self, rho: &[u8]) -> Option<Self> {
+        let (pk, sk) = crate::rk::rand_sk_compact::<L, N>(&self.params, &self.pk, &self.sk, rho)?;
+        Some(Self {
+            sk,
+            pk,
+            params: self.params.clone(),
+        })
+    }
+
+    /// `VerKey(pk, sk)` on a compact key ([`crate::rk::ver_key_compact`]):
+    /// whether this is a signing key for `pk`. `rng` feeds the translation.
+    /// Experimental.
+    pub fn ver_key(&self, pk: &TypedCompactPublicKey<L>, rng: &mut impl Rng) -> bool {
+        let Ok(parsed) = sqisign_verify::hd::parse_public_key::<L>(pk.as_bytes()) else {
+            return false;
+        };
+        let pk = CompactPublicKey {
+            a_pk: parsed.a_pk,
+            hint_p: parsed.hint_pk_p,
+            hint_q: parsed.hint_pk_q,
+        };
+        crate::rk::ver_key_compact::<L, N>(&self.params, &pk, &self.sk, rng)
     }
 }
 

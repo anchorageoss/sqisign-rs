@@ -35,6 +35,39 @@
 //! Levels III and V are the type parameter (`generate::<Level3>`). The
 //! library is `no_std` with `alloc` (the secret-key encoding returns a
 //! `Vec`); unit tests link `std`.
+//!
+//! # Randomisable keys (feature `rk`, experimental)
+//!
+//! `SigningKey::randomise` (`RandSK`), `SigningKey::ver_key` (`VerKey`) and
+//! `PublicKey::randomise` (`RandPK`, in the verify crate) derive child keys
+//! from a public value `rho`, at levels I, III and V, on standard keys and
+//! on compact keys (module `rk`). `rk::hd` holds the derivation profiles:
+//! unhardened and hardened children, a Taproot-style commitment, a
+//! silent-payment output and its spend. At level I, `SigningKey::from_mike_secret` gives
+//! the signing key of a MIKE key pair on the shared prime `3 * 2^324 - 1`
+//! (`mike`). The technique is that of PRISM-RK (ePrint 2026/1169); the
+//! profiles follow the checklist of
+//! conduition.io/cryptography/isogenies-intro ("Rerandomizable Public
+//! Keys"); MIKE is the key exchange of mike.isogeni.es/mike.pdf
+//! (github.com/tensor-MIKE/mike_rs).
+//!
+//! What this is and is not:
+//!
+//! - SQIsign signatures are not strongly unforgeable. This shows key
+//!   management on SQIsign keys. It is not a proposal to use SQIsign
+//!   signatures on a chain.
+//! - Experimental and not audited. `RandSK` and the MIKE derivation are not
+//!   constant time. The domain separation strings are provisional.
+//! - The joint security of one curve used for signing and for key
+//!   agreement is not analysed.
+//! - `RandPK` children sign but do not do key agreement. A hardened child
+//!   drawn from the seed is a new MIKE key pair and does both.
+//! - There is no NUMS curve, so a commitment cannot disable its key path.
+//! - Multisig is not built.
+//!
+//! The feature `mike-compat` adds no library code. It gates the tests and
+//! the example `bitcoin_checklist` that run against MIKE's reference
+//! implementation, a dev-dependency.
 
 #![cfg_attr(not(test), no_std)]
 #![warn(missing_docs)]
@@ -44,10 +77,14 @@ extern crate alloc;
 #[cfg(feature = "compact")]
 pub mod compact;
 pub mod id2iso;
+#[cfg(feature = "rk")]
+pub mod mike;
 pub mod mp;
 pub mod precomp;
 pub mod profile;
 pub mod quat;
+#[cfg(feature = "rk")]
+pub mod rk;
 pub mod sqisign;
 
 #[cfg(feature = "compact")]
@@ -67,7 +104,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 /// the endomorphism data, and the secret key of the matching width.
 pub trait SigningLevel: Level {
     /// The signing parameters ([`sqisign::Params`] at the level's width).
-    type Params: 'static;
+    type Params: Clone + 'static;
     /// The protocol-level secret key (zeroized on drop).
     type SecretKey: Clone + Zeroize + ZeroizeOnDrop;
     /// The parameters, built from the constants.
@@ -96,6 +133,30 @@ pub trait SigningLevel: Level {
         params: &Self::Params,
         bytes: &[u8],
     ) -> Option<(Self::SecretKey, sqisign_verify::sqisign::PublicKey<Self>)>;
+    /// `RandSK` ([`rk::rand_sk`]). Experimental.
+    #[cfg(feature = "rk")]
+    fn rand_sk(
+        params: &Self::Params,
+        pk: &sqisign_verify::sqisign::PublicKey<Self>,
+        sk: &Self::SecretKey,
+        rho: &[u8],
+    ) -> Option<(sqisign_verify::sqisign::PublicKey<Self>, Self::SecretKey)>;
+    /// `VerKey` ([`rk::ver_key`]). Experimental.
+    #[cfg(feature = "rk")]
+    fn ver_key<R: Rng>(
+        params: &Self::Params,
+        pk: &sqisign_verify::sqisign::PublicKey<Self>,
+        sk: &Self::SecretKey,
+        rng: &mut R,
+    ) -> bool;
+    /// The key pair of a MIKE secret ([`mike::secret_key_from_mike`]), on
+    /// the MIKE set that shares the level's prime; `None` if there is none.
+    /// Experimental.
+    #[cfg(feature = "rk")]
+    fn secret_key_from_mike(
+        params: &Self::Params,
+        s: &[u8],
+    ) -> Option<(sqisign_verify::sqisign::PublicKey<Self>, Self::SecretKey)>;
 }
 
 macro_rules! signing_level {
@@ -137,6 +198,35 @@ macro_rules! signing_level {
                 sqisign::secret_key_from_bytes::<$prime, { crate::precomp::$modname::IBZ_NLIMBS }>(
                     params, bytes,
                 )
+            }
+            #[cfg(feature = "rk")]
+            fn rand_sk(
+                params: &Self::Params,
+                pk: &sqisign_verify::sqisign::PublicKey<Self>,
+                sk: &Self::SecretKey,
+                rho: &[u8],
+            ) -> Option<(sqisign_verify::sqisign::PublicKey<Self>, Self::SecretKey)> {
+                rk::rand_sk::<$prime, { crate::precomp::$modname::IBZ_NLIMBS }>(params, pk, sk, rho)
+            }
+            #[cfg(feature = "rk")]
+            fn ver_key<R: Rng>(
+                params: &Self::Params,
+                pk: &sqisign_verify::sqisign::PublicKey<Self>,
+                sk: &Self::SecretKey,
+                rng: &mut R,
+            ) -> bool {
+                rk::ver_key::<$prime, { crate::precomp::$modname::IBZ_NLIMBS }>(params, pk, sk, rng)
+            }
+            #[cfg(feature = "rk")]
+            fn secret_key_from_mike(
+                params: &Self::Params,
+                s: &[u8],
+            ) -> Option<(sqisign_verify::sqisign::PublicKey<Self>, Self::SecretKey)> {
+                let set = mike::MikeSet::for_prime::<$prime>()?;
+                mike::secret_key_from_mike::<$prime, { crate::precomp::$modname::IBZ_NLIMBS }>(
+                    params, set, s,
+                )
+                .map(|(pair, _)| pair)
             }
         }
     };
@@ -217,6 +307,50 @@ impl<L: SigningLevel> SigningKey<L> {
         let params = L::params();
         let (sk, pk) = L::secret_key_from_bytes(&params, bytes).ok_or(Error::MalformedInput)?;
         Ok(Self {
+            sk,
+            pk: PublicKey::from_inner(pk),
+            params,
+        })
+    }
+}
+
+#[cfg(feature = "rk")]
+impl<L: SigningLevel> SigningKey<L> {
+    /// `RandSK(sk, rho)` ([`rk::rand_sk`]): the signing key of
+    /// [`PublicKey::randomise`] of this key's public key under the same
+    /// `rho`. Deterministic in `(sk, rho)`. `None` on the negligible
+    /// failures of the ideal translation. Experimental, not audited, not
+    /// constant time.
+    pub fn randomise(&self, rho: &[u8]) -> Option<Self> {
+        let (pk, sk) = L::rand_sk(&self.params, self.pk.inner(), &self.sk, rho)?;
+        Some(Self {
+            sk,
+            pk: PublicKey::from_inner(pk),
+            params: self.params.clone(),
+        })
+    }
+
+    /// `VerKey(pk, sk)` ([`rk::ver_key`]): whether this is a signing key
+    /// for `pk`, recomputed from the secret ideal. `rng` feeds the ideal
+    /// translation. Experimental.
+    pub fn ver_key(
+        &self,
+        pk: &PublicKey<L>,
+        rng: &mut (impl rand_core::RngCore + rand_core::CryptoRng),
+    ) -> bool {
+        L::ver_key(&self.params, pk.inner(), &self.sk, &mut Entropy(rng))
+    }
+
+    /// The signing key of a MIKE key pair, from the MIKE secret alone
+    /// ([`mike::secret_key_from_mike`]); `s` is the secret as MIKE encodes
+    /// it. Its public key is [`PublicKey::from_mike_bytes`] of the MIKE
+    /// public key. Deterministic in `s`. `None` if no MIKE set shares the
+    /// level's prime (levels III and V), `s` is out of range, or a
+    /// translation fails. Experimental, not audited, not constant time.
+    pub fn from_mike_secret(s: &[u8]) -> Option<Self> {
+        let params = L::params();
+        let (pk, sk) = L::secret_key_from_mike(&params, s)?;
+        Some(Self {
             sk,
             pk: PublicKey::from_inner(pk),
             params,
