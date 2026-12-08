@@ -60,7 +60,11 @@ chain. The code is not audited, and `RandSK` is not constant time.
   time. The compact verifier is unchanged; its setup now ends in a shared
   function that takes the chain length as a value. The sum of the two
   squares may be composite and the squares may share a factor
-  (`crates/sqisign-rs/tests/hd_explicit.rs`).
+  (`crates/sqisign-rs/tests/hd_explicit.rs`). The chain and the image
+  condition fix the image points only up to the scalars `c` with
+  `c^2 = 1` modulo `2^r`; the option `bind_images` also compares the third
+  component of the image with them, at one more evaluation, and leaves
+  the common sign alone.
 
 ### Changed
 

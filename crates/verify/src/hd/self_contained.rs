@@ -34,7 +34,7 @@ use crate::hd::arith::{hadamard, pointwise_square};
 use crate::hd::basis::canonical_hints;
 use crate::hd::canonical::make_canonical;
 use crate::hd::chain::middle_codomain_matches;
-use crate::hd::challenge::recover_challenge_prof;
+use crate::hd::challenge::{jac_dbl_iter, recover_challenge_prof};
 use crate::hd::field::inv_checked;
 use crate::hd::gluing_chain::{
     jac_mul_w, point_matrix_product_k_fixed, FixedBase, KaniGluingChainHalf, TuplePoint4,
@@ -221,6 +221,20 @@ struct Setup<L: FpBackend> {
     r: u32,
     /// The length of the first half-chain: `L::E1`, or `e/2`.
     e1: u32,
+    /// The image points the third component of `F` is compared with: the
+    /// explicit path's option, `None` elsewhere.
+    bound: Option<BoundImages<L>>,
+}
+
+/// The data of the comparison of `F`'s third component with the image
+/// points `(R', S')`: see [`bound_images_match`].
+struct BoundImages<L: FpBackend> {
+    /// A point of `E1` of order `2^f` above `±S`.
+    t_s: JacPoint<L>,
+    /// `(R', S')` on `E2`.
+    images: [JacPoint<L>; 2],
+    /// `f - r`: the doublings from order `2^f` to order `2^r`.
+    shift: usize,
 }
 
 /// `B_Kpp = kernel_basis(M, e1, R_com, S_com, φR, lamb·φS)` (modulus `2^(e1+2)=2^70`).
@@ -339,17 +353,17 @@ fn eval_f2_dual<L: HdLevel>(
     chain2.splitting_eval(&ThetaPointDim4::new(coords))
 }
 
-/// Stage 6 - the HD-image check. Evaluate `T = (P_com, 0, 0, 0)` through
-/// `F = F2 ∘ F1` and verify `F(T) = (±a₁·P_com, ±a₂·P_com, *, 0_{E_chal})`.
-fn hd_image_check<L: HdLevel>(
-    s: &Setup<L>,
+/// `F(t, 0, 0, 0)` for a point `t` of `E_com` through `F = F2 ∘ F1`, up
+/// to the sign of each component.
+fn two_half_image_of<L: HdLevel>(
+    t: &JacPoint<L>,
     chain1: &KaniGluingChainHalf<L>,
     sc1: &StrategyChain<L>,
     chain2: &KaniGluingChainHalf<L>,
     sc2: &StrategyChain<L>,
-) -> Option<bool> {
+) -> Option<TuplePoint4<L>> {
     let id = JacPoint::<L>::identity();
-    let t4 = TuplePoint4::new(s.p_com.clone(), id.clone(), id.clone(), id);
+    let t4 = TuplePoint4::new(t.clone(), id.clone(), id.clone(), id);
 
     // F1: gluing chain, then the plain (2,2,2,2) steps. The strategy loop
     // already built each isogeny; reuse its stored image precomputation `1/O`
@@ -359,11 +373,50 @@ fn hd_image_check<L: HdLevel>(
         pt = apply_plain_image_checked(inv, &pt)?;
     }
     // F2 = F2_dual.dual(): pt is on C1 = Hadamard(C2).
-    let ft = eval_f2_dual(chain2, &sc2.codomains, &pt)?;
+    eval_f2_dual(chain2, &sc2.codomains, &pt)
+}
 
+/// Stage 6 - the HD-image check. Evaluate `T = (P_com, 0, 0, 0)` through
+/// `F = F2 ∘ F1` and verify `F(T) = (±a₁·P_com, ±a₂·P_com, *, 0_{E_chal})`,
+/// then the bound image points if the setup carries them.
+fn hd_image_check<L: HdLevel>(
+    s: &Setup<L>,
+    chain1: &KaniGluingChainHalf<L>,
+    sc1: &StrategyChain<L>,
+    chain2: &KaniGluingChainHalf<L>,
+    sc2: &StrategyChain<L>,
+) -> Option<bool> {
+    let image_of = |t: &JacPoint<L>| two_half_image_of(t, chain1, sc1, chain2, sc2);
+    let ft = image_of(&s.p_com)?;
     let a1p = jac_mul_w(&s.p_com, &s.a1, &s.e_com);
     let a2p = jac_mul_w(&s.p_com, &s.a2, &s.e_com);
-    Some(image_matches(&ft, &a1p, &a2p))
+    Some(image_matches(&ft, &a1p, &a2p) && bound_images_match(s, &ft, image_of))
+}
+
+/// The comparison of `F`'s third component with the image points, where
+/// the setup carries them ([`BoundImages`]); `true` where it does not.
+///
+/// `F(P, 0, 0, 0)` has third component `±phi(P)`. With `T` and `T_S` of
+/// order `2^f` above `±R` and `±S`, the test is `[2^(f-r)]` of the third
+/// component of `F(T)` against `±R'`, and the same for `T_S` against
+/// `±S'`, with the fourth component of `F(T_S)` the identity as for `T`.
+/// `ft` is `F(T)`, already computed for the image condition.
+fn bound_images_match<L: HdLevel>(
+    s: &Setup<L>,
+    ft: &TuplePoint4<L>,
+    image_of: impl Fn(&JacPoint<L>) -> Option<TuplePoint4<L>>,
+) -> bool {
+    let Some(b) = &s.bound else {
+        return true;
+    };
+    let down = |p: &JacPoint<L>| jac_dbl_iter(p, b.shift, &s.e_chal);
+    if !x_eq(&down(&ft.c[2]), &b.images[0]) {
+        return false;
+    }
+    match image_of(&b.t_s) {
+        Some(fs) => is_identity(&fs.c[3]) && x_eq(&down(&fs.c[2]), &b.images[1]),
+        None => false,
+    }
 }
 
 /// Whether a Jacobian triple is the identity in a well-formed
@@ -584,6 +637,7 @@ fn assemble_setup<L: HdLevel>(
         m,
         r,
         e1,
+        bound: None,
     })
 }
 
@@ -858,7 +912,10 @@ fn one_half_check<L: HdLevel, P: Profiler>(
         return (Err(HdReject::MiddleCodomainMismatch), report);
     }
     let image_ok = one_half_image(s, &chain1, &sc1)
-        .map(|(ft, a1p, a2p)| image_matches(&ft, &a1p, &a2p))
+        .map(|(ft, a1p, a2p)| {
+            image_matches(&ft, &a1p, &a2p)
+                && bound_images_match(s, &ft, |t| one_half_image_of(t, &chain1, &sc1))
+        })
         .unwrap_or(false);
     prof.add(SLOT_IMAGE, prof.now() - t2);
     if !image_ok {
@@ -867,23 +924,33 @@ fn one_half_check<L: HdLevel, P: Profiler>(
     (Ok(()), report)
 }
 
-/// `F(T)` for `T = (P_com, 0, 0, 0)` from the first half-chain alone: `T`
-/// through `F1`, [`VARPI`], then the dual of `F1` (its plain steps in
-/// reverse, then its splitting). The result is `F(T)` up to the sign of
-/// each component.
+/// `F(t, 0, 0, 0)` for a point `t` of `E_com` from the first half-chain
+/// alone: the point through `F1`, [`VARPI`], then the dual of `F1` (its
+/// plain steps in reverse, then its splitting). The result is `F` of the
+/// point up to the sign of each component.
+fn one_half_image_of<L: HdLevel>(
+    t: &JacPoint<L>,
+    chain1: &KaniGluingChainHalf<L>,
+    sc1: &StrategyChain<L>,
+) -> Option<TuplePoint4<L>> {
+    let id = JacPoint::<L>::identity();
+    let t4 = TuplePoint4::new(t.clone(), id.clone(), id.clone(), id);
+    let mut pt = chain1.evaluate(&t4)?;
+    for inv in &sc1.image_precomp {
+        pt = apply_plain_image_checked(inv, &pt)?;
+    }
+    eval_f2_dual(chain1, &sc1.codomains, &permute_varpi(&pt))
+}
+
+/// [`one_half_image_of`] on `T = (P_com, 0, 0, 0)`, with `[a_1] P_com` and
+/// `[a_2] P_com`.
 #[allow(clippy::type_complexity)]
 fn one_half_image<L: HdLevel>(
     s: &Setup<L>,
     chain1: &KaniGluingChainHalf<L>,
     sc1: &StrategyChain<L>,
 ) -> Option<(TuplePoint4<L>, JacPoint<L>, JacPoint<L>)> {
-    let id = JacPoint::<L>::identity();
-    let t4 = TuplePoint4::new(s.p_com.clone(), id.clone(), id.clone(), id);
-    let mut pt = chain1.evaluate(&t4)?;
-    for inv in &sc1.image_precomp {
-        pt = apply_plain_image_checked(inv, &pt)?;
-    }
-    let ft = eval_f2_dual(chain1, &sc1.codomains, &permute_varpi(&pt))?;
+    let ft = one_half_image_of(&s.p_com, chain1, sc1)?;
     let a1p = jac_mul_w(&s.p_com, &s.a1, &s.e_com);
     let a2p = jac_mul_w(&s.p_com, &s.a2, &s.e_com);
     Some((ft, a1p, a2p))

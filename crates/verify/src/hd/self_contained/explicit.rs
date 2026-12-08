@@ -37,9 +37,25 @@
 //! the condition would say little.
 //!
 //! `(R', S')` and `(-R', -S')` are both accepted, as the data of `phi` and
-//! of `-phi`; so is every `T` of that order. This is a check on an isogeny,
-//! not a signature verifier: what binds the data to a message or a key,
-//! and what makes its encoding unique, is the caller's.
+//! of `-phi`; so is every `T` of that order. So are `([c] R', [c] S')` for
+//! `c = 1 + 2^(r-1)`, the other square root of 1 modulo `2^r` up to sign:
+//! the chain's kernel is `[4]` of its generators, and the generators for
+//! `c` are those of `phi` with `(c a_1, c a_2)`, which satisfy every
+//! relation the chain tests modulo `2^r`. The conditions above therefore
+//! say that an isogeny of degree `q` exists and agrees with the image
+//! points on `E1[2^(r-1)]`; they do not fix the points themselves.
+//!
+//! [`HdExplicitOptions::bind_images`] fixes them. `F(P, 0, 0, 0)` has third
+//! component `±phi(P)`, so with `T` above `±R` and a second point
+//! [`HdExplicit::t_s`] of order `2^f` above `±S` the check also requires
+//! `[2^(f-r)]` of the third component of `F(T)` and of `F(T_S)` to be
+//! `±R'` and `±S'`: one more evaluation of `F`. With the pairing condition
+//! of [`HdExplicitOptions::check_points`], which excludes opposite signs,
+//! the accepted pairs are then `(phi R, phi S)` and `(-phi R, -phi S)` only.
+//!
+//! This is a check on an isogeny, not a signature verifier: what binds the
+//! data to a message or a key, and what makes its encoding unique, is the
+//! caller's.
 
 use super::*;
 use crate::hd::challenge::jac_dbl_iter;
@@ -71,6 +87,10 @@ pub struct HdExplicit<L: FpBackend> {
     pub images: [[Fp2<L>; 2]; 2],
     /// `T` on `E1`, the point of the image check.
     pub t: [Fp2<L>; 2],
+    /// `T_S` on `E1`, for [`HdExplicitOptions::bind_images`]: a point of
+    /// order `2^f` with `[2^(f-r)] T_S = ±S`, where `T` then has
+    /// `[2^(f-r)] T = ±R`. `None` without that option.
+    pub t_s: Option<[Fp2<L>; 2]>,
 }
 
 /// The options of [`hd_verify_explicit`].
@@ -81,6 +101,10 @@ pub struct HdExplicitOptions {
     /// Test the orders of the four points and the two pairings. `true` by
     /// default.
     pub check_points: bool,
+    /// Compare the third component of the image with `(R', S')`: see the
+    /// module. Needs [`HdExplicit::t_s`]. `false` by default, which is the
+    /// compact verifier's image condition.
+    pub bind_images: bool,
 }
 
 impl Default for HdExplicitOptions {
@@ -88,6 +112,7 @@ impl Default for HdExplicitOptions {
         Self {
             chain: HdVerifyOptions::default(),
             check_points: true,
+            bind_images: false,
         }
     }
 }
@@ -121,7 +146,8 @@ fn norm_equation_holds(e: u32, q: &U6, a1: &W, a2: &W) -> bool {
 
 /// The setup of the chain from explicit data: the checks of the module,
 /// then the assembly the compact verifier ends its own setup with.
-fn setup<L: HdLevel>(x: &HdExplicit<L>, check_points: bool) -> Result<Setup<L>, HdReject> {
+fn setup<L: HdLevel>(x: &HdExplicit<L>, opts: &HdExplicitOptions) -> Result<Setup<L>, HdReject> {
+    let check_points = opts.check_points;
     let e = x.e;
     if e % 2 != 0 || !(MIN_EXPLICIT_E..=MAX_EXPLICIT_E).contains(&e) {
         return Err(HdReject::MalformedInput);
@@ -184,7 +210,43 @@ fn setup<L: HdLevel>(x: &HdExplicit<L>, check_points: bool) -> Result<Setup<L>, 
         }
     }
 
-    assemble_setup(e_dom, e_cod, t, [&rd, &sd, &rc, &sc], q4, a1, a2, r, e1)
+    // T and T_S of order 2^f above ±R and ±S, for the comparison of the
+    // third component
+    let bound = if opts.bind_images {
+        let t_s = on_dom(x.t_s.as_ref().ok_or(HdReject::MalformedInput)?)?;
+        let shift = (f - r) as usize;
+        let above = |t: &JacPoint<L>, p: &JacPoint<L>| {
+            let low = jac_dbl_iter(t, shift, &e_dom);
+            // order 2^r exactly, which with the x-coordinate of a point of
+            // that order is ±p of that order
+            let top = jac_dbl_iter(&low, r as usize - 1, &e_dom);
+            !bool::from(top.z.ct_is_zero())
+                && bool::from(jac_dbl(&top, &e_dom).z.ct_is_zero())
+                && same_x(&low, p)
+        };
+        if !above(&t, &rd) || !above(&t_s, &sd) {
+            return Err(HdReject::MalformedInput);
+        }
+        Some(BoundImages {
+            t_s,
+            images: [rc.clone(), sc.clone()],
+            shift,
+        })
+    } else {
+        None
+    };
+
+    let mut s = assemble_setup(e_dom, e_cod, t, [&rd, &sd, &rc, &sc], q4, a1, a2, r, e1)?;
+    s.bound = bound;
+    Ok(s)
+}
+
+/// Whether two points with `z != 0` have the same affine `x`.
+fn same_x<L: HdLevel>(a: &JacPoint<L>, b: &JacPoint<L>) -> bool {
+    if bool::from(a.z.ct_is_zero()) || bool::from(b.z.ct_is_zero()) {
+        return false;
+    }
+    bool::from(a.x.mul(&b.z.sqr()).ct_equal(&b.x.mul(&a.z.sqr())))
 }
 
 /// The dimension-4 check on explicit data: see the module. The report is
@@ -193,7 +255,7 @@ pub fn hd_verify_explicit<L: HdLevel>(
     x: &HdExplicit<L>,
     opts: &HdExplicitOptions,
 ) -> (Result<(), HdReject>, HdVerifyReport) {
-    let s = match setup(x, opts.check_points) {
+    let s = match setup(x, opts) {
         Ok(s) => s,
         Err(e) => return (Err(e), HdVerifyReport::default()),
     };
@@ -237,5 +299,6 @@ pub fn explicit_from_compact<L: HdLevel>(sig: &HdSignature<L>) -> Option<HdExpli
         basis: [affine(&rsp.r_com), affine(&rsp.s_com)],
         images: [affine(&rsp.phi_rsp_r_com), affine(&rsp.phi_rsp_s_com)],
         t: affine(&rsp.p_com),
+        t_s: None,
     })
 }

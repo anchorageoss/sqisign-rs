@@ -21,7 +21,7 @@ use sqisign_rs::mp::{Ibz, ShakeRng};
 use sqisign_rs::quat::QuatIdeal;
 use sqisign_rs::sqisign::{level1, level3, level5, Params};
 use sqisign_verify::ec::basis::lift_basis;
-use sqisign_verify::ec::jacobian::jac_dbl;
+use sqisign_verify::ec::jacobian::{jac_add, jac_dbl};
 use sqisign_verify::ec::{EcBasis, EcCurve, JacPoint};
 use sqisign_verify::fp::{Fp2, FpBackend};
 use sqisign_verify::hd::{
@@ -63,6 +63,7 @@ fn explicit<L: HdLevel>(x: &HdExplicit<L>, chain: HdVerifyOptions) -> Result<(),
     let opts = HdExplicitOptions {
         chain,
         check_points: true,
+        bind_images: false,
     };
     hd_verify_explicit::<L>(x, &opts).0
 }
@@ -72,8 +73,102 @@ fn chain_only<L: HdLevel>(x: &HdExplicit<L>, chain: HdVerifyOptions) -> Result<(
     let opts = HdExplicitOptions {
         chain,
         check_points: false,
+        bind_images: false,
     };
     hd_verify_explicit::<L>(x, &opts).0
+}
+
+/// With the third component of the image compared with the image points.
+fn bound<L: HdLevel>(x: &HdExplicit<L>, chain: HdVerifyOptions) -> Result<(), HdReject> {
+    let opts = HdExplicitOptions {
+        chain,
+        check_points: true,
+        bind_images: true,
+    };
+    hd_verify_explicit::<L>(x, &opts).0
+}
+
+/// `[k] P + [2^n] Q` on `y^2 = x^3 + a x^2 + x`, affine, for `k` in
+/// `{0, 1}`.
+fn add_multiple<L: HdLevel>(
+    a: &Fp2<L>,
+    k: u32,
+    p: &[Fp2<L>; 2],
+    n: u32,
+    q: &[Fp2<L>; 2],
+) -> [Fp2<L>; 2] {
+    let mut curve = EcCurve::<L>::from_a(a).expect("a curve");
+    curve.normalize_a24();
+    let jac = |p: &[Fp2<L>; 2]| JacPoint::<L>::new(p[0].clone(), p[1].clone(), Fp2::one());
+    let top = double_times(&jac(q), n, &curve);
+    if k == 0 {
+        affine::<L>(&top)
+    } else {
+        affine::<L>(&jac_add(&jac(p), &top, &curve))
+    }
+}
+
+/// What the comparison of the third component adds: the image points
+/// multiplied by `1 + 2^(r-1)` pass the chain and the tests on the points
+/// and are refused with it; so is a shift of one image by a point of
+/// order 2 that keeps the pairing. `x` carries `t_s`.
+fn bound_images<L: HdLevel>(x: &HdExplicit<L>, label: &str) {
+    let r = x.e / 2 + 2;
+    for opts in all_options() {
+        assert_eq!(bound(x, opts), Ok(()), "{label}: bound, {opts:?}");
+    }
+    let mut y = x.clone();
+    y.images = [negate(&x.images[0]), negate(&x.images[1])];
+    assert_eq!(bound(&y, TWO_ONE), Ok(()), "{label}: bound, both negated");
+    let mut y = x.clone();
+    y.t = negate(&x.t);
+    y.t_s = x.t_s.as_ref().map(negate);
+    assert_eq!(bound(&y, TWO_ONE), Ok(()), "{label}: bound, -T and -T_S");
+
+    // ([c] R', [c] S') for c = 1 + 2^(r-1)
+    let mut y = x.clone();
+    for k in 0..2 {
+        y.images[k] = add_multiple::<L>(&x.a_cod, 1, &x.images[k], r - 1, &x.images[k]);
+    }
+    for opts in all_options() {
+        assert_eq!(explicit(&y, opts), Ok(()), "{label}: scaled, {opts:?}");
+        assert_eq!(
+            bound(&y, opts),
+            Err(HdReject::HdImageMismatch),
+            "{label}: scaled, bound, {opts:?}"
+        );
+    }
+
+    // S' + [2^(r-1)] R': the pairing is the same, the chain refuses
+    let mut y = x.clone();
+    y.images[1] = add_multiple::<L>(&x.a_cod, 1, &x.images[1], r - 1, &x.images[0]);
+    assert!(explicit(&y, TWO_ONE).is_err(), "{label}: one image shifted");
+    assert!(
+        bound(&y, TWO_ONE).is_err(),
+        "{label}: one image shifted, bound"
+    );
+
+    // the second point is required, and must lie above ±S
+    let mut y = x.clone();
+    y.t_s = None;
+    assert_eq!(
+        bound(&y, TWO_ONE),
+        Err(HdReject::MalformedInput),
+        "{label}: no T_S"
+    );
+    y.t_s = Some(x.t.clone());
+    assert_eq!(
+        bound(&y, TWO_ONE),
+        Err(HdReject::MalformedInput),
+        "{label}: T_S above R"
+    );
+    let mut y = x.clone();
+    y.t = x.t_s.clone().unwrap();
+    assert_eq!(
+        bound(&y, TWO_ONE),
+        Err(HdReject::MalformedInput),
+        "{label}: T above S"
+    );
 }
 
 fn negate<L: FpBackend>(p: &[Fp2<L>; 2]) -> [Fp2<L>; 2] {
@@ -248,6 +343,7 @@ fn compact_through_explicit<L: HdLevel, const N: usize>(
                 &HdExplicitOptions {
                     chain: opts,
                     check_points: true,
+                    bind_images: false,
                 },
             );
             assert_eq!(compact, Ok(()), "{label}: compact, {opts:?}");
@@ -428,6 +524,7 @@ fn explicit_isogeny<L: HdLevel, const N: usize>(
                 affine::<L>(&double_times(&q2, f - r, &e2)),
             ],
             t: affine::<L>(&p1),
+            t_s: Some(affine::<L>(&q1)),
         };
     }
 }
@@ -453,8 +550,10 @@ fn built_isogenies<L: HdLevel, const N: usize>(
                 "{label}: chain only, {opts:?}"
             );
         }
+        assert_eq!(bound(&x, TWO_ONE), Ok(()), "{label}: bound");
         if n == 0 {
             rejections(&x, &label);
+            bound_images(&x, &label);
         }
     }
 }
@@ -522,6 +621,7 @@ fn sweep_level1() {
             &HdExplicitOptions {
                 chain: TWO_ONE,
                 check_points: true,
+                bind_images: false,
             },
         );
         assert_eq!(verdict, Ok(()), "{label}: e={e} m={m} {want:?}");
