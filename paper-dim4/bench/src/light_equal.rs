@@ -13,8 +13,9 @@
 //! (the counters of `sqisign_verify::hd::zero_trace` are global). Each
 //! input goes to the three verifiers; the record has, per class, the
 //! verdicts of the first, every input on which another verifier differs in
-//! verdict or in reason, every accepted input, and the runs in which a
-//! vector of `SITES` was all zero.
+//! verdict or in reason, every accepted input, the runs in which a vector
+//! of `SITES` was all zero, and the visits of the sites (so that a count of
+//! zero is seen to come from counters that ran).
 //!
 //! `--honest`: `n` fresh signatures of a key of the shard `k`, each
 //! verified by the three.
@@ -212,8 +213,11 @@ fn record(t: &Tally, level: u32, shard: &str) -> (String, bool) {
         for (k, (verifier, _)) in VERIFIERS.iter().enumerate() {
             writeln!(
                 s,
-                "verifier\t{level}\t{shard}\t{class}\t{verifier}\t{}\t{}\t{}",
-                c.accepted[k], c.differs[k], c.zero_runs[k]
+                "verifier\t{level}\t{shard}\t{class}\t{verifier}\t{}\t{}\t{}\t{}",
+                c.accepted[k],
+                c.differs[k],
+                c.zero_runs[k],
+                c.site_visits[k].iter().sum::<u64>()
             )
             .unwrap();
             for (i, site) in SITES.iter().enumerate() {
