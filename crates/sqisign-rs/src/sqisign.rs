@@ -30,6 +30,7 @@ use zeroize::{Zeroize, ZeroizeOnDrop, Zeroizing};
 
 /// Everything a level's key generation and signing need: the verifier's
 /// constants plus the quaternion algebra and the endomorphism data.
+#[derive(Clone)]
 pub struct Params<const N: usize> {
     /// The quaternion algebra and its lattice-reduction configuration.
     pub alg: QuatAlg<N>,
@@ -37,6 +38,9 @@ pub struct Params<const N: usize> {
     pub act: E0Actions<N>,
     /// `SEC_DEGREE = COM_DEGREE = D_mix`, with the reference's bound.
     pub sec_degree: Ibz<N>,
+    /// `EQUIV_NORM_BITS`: the bit bound on the norm of a small equivalent
+    /// ideal (read by the key derivations of `rk`).
+    pub equiv_norm_bits: u32,
     /// The verifier's constants and the encoded sizes.
     pub verify: VerifyParams,
 }
@@ -53,6 +57,7 @@ macro_rules! level {
                 alg: crate::quat::params::$qlevel(),
                 act: crate::id2iso::params::$qlevel(),
                 sec_degree,
+                equiv_norm_bits: crate::precomp::$modname::EQUIV_NORM_BITS,
                 verify: sqisign_verify::sqisign::$vlevel(),
             }
         }
@@ -153,7 +158,7 @@ pub fn keygen<L: FpBackend + PrimePrecomp, const N: usize>(
     debug_assert_eq!(vp.torsion_even_power, L::TWO_ADIC_EXPONENT);
 
     // iterating until a solution has been found
-    let (mut secret_ideal, mut curve, b_0_two) = loop {
+    let (secret_ideal, curve, b_0_two) = loop {
         let Some(ideal) = QuatIdeal::random_given_prime_norm(&params.sec_degree, alg, &mut key)
             .map(Zeroizing::new)
         else {
@@ -173,13 +178,29 @@ pub fn keygen<L: FpBackend + PrimePrecomp, const N: usize>(
         break (ideal, curve, Zeroizing::new(basis));
     };
 
+    key_from_images(vp, curve, &b_0_two, secret_ideal)
+}
+
+/// The end of key generation: from `E_pk` and the images of `E0`'s basis
+/// at `2^f` under the secret isogeny, the public key (the curve and the
+/// hint of its deterministic basis at `2^(lambda + 2)`) and the secret key
+/// (the ideal and the change of basis to the images, reduced modulo
+/// `2^lambda` and normalised). `None` on an impossible discrete logarithm
+/// or a failed basis search. Key generation ends here, and so do the
+/// derivations of `rk` and `mike`.
+pub(crate) fn key_from_images<L: FpBackend + PrimePrecomp, const N: usize>(
+    vp: &VerifyParams,
+    mut curve: EcCurve<L>,
+    b_0_two: &EcBasis<L>,
+    mut secret_ideal: Zeroizing<QuatIdeal<N>>,
+) -> Option<(PublicKey<L>, SecretKey<L, N>)> {
     // a deterministic basis with a hint, and the change of basis to the
     // image of E0's basis
     let f_chall = vp.challenge_bits + EXTRA_TORSION;
     let (canonical_basis, hint_pk) = ec_curve_to_basis_2f_to_hint(&mut curve, f_chall, 0)?;
     let mut mat: Zeroizing<Mat2x2<N>> = Zeroizing::new(change_of_basis_matrix_tate(
         &canonical_basis,
-        &b_0_two,
+        b_0_two,
         &mut curve,
         f_chall,
     )?);

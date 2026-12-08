@@ -44,6 +44,26 @@
 //!
 //! Round 2 is not supported: round-2 keys and signatures are not accepted
 //! and there is no conversion (0.5.0 removed the round-2 implementation).
+//!
+//! # Randomisable keys (feature `rk`, experimental)
+//!
+//! `PublicKey::randomise` (`RandPK`, `rk`) derives a child public key from
+//! a public key and a public value `rho`, with no secret; the child is an
+//! ordinary public key and verification does not change. `rk::hd` holds the
+//! derivation profiles (unhardened child, Taproot-style commitment and its
+//! check, silent-payment output), and `mike` re-encodes a MIKE public key
+//! on the level-I prime as a SQIsign public key and back. The feature adds
+//! no allocation: the crate stays `no_std` and heap-free with it. The
+//! signer's side is `sqisign_rs::rk`.
+//!
+//! SQIsign signatures are not strongly unforgeable: this shows key
+//! management on SQIsign keys and is not a proposal to use SQIsign
+//! signatures on a chain. Experimental and not audited; the domain
+//! separation strings are provisional. The joint security of one curve
+//! used for signing and for key agreement is not analysed. `RandPK`
+//! children sign but do not do key agreement; a hardened child drawn from
+//! the seed is a new MIKE key pair and does both. There is no NUMS curve,
+//! so a commitment cannot disable its key path. Multisig is not built.
 #![no_std]
 // No unsafe code, except on x86-64: the field backends' `asm!` blocks and
 // the `cpuid` that decides whether to run them (`fp::dispatch`), the only
@@ -65,8 +85,12 @@ pub mod ec;
 pub mod fp;
 #[cfg(feature = "compact")]
 pub mod hd;
+#[cfg(feature = "rk")]
+pub mod mike;
 pub mod params;
 pub mod precomp;
+#[cfg(feature = "rk")]
+pub mod rk;
 pub mod rng;
 pub mod sqisign;
 pub mod theta;

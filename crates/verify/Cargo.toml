@@ -30,6 +30,10 @@ default = []
 std = ["sha3/std"]
 # The dimension-4 compact format (experimental, levels I, III, V): allocates.
 compact = []
+# Randomisable keys (experimental, not audited): `RandPK` from the public key
+# alone, the derivation profiles of `rk::hd` and the MIKE re-encoding of
+# `mike`. Heap-free; off by default.
+rk = []
 # Counters of the Fp2 operations, read by the phase profiler (SECENG-2434);
 # measurement builds only: one atomic increment per field operation.
 op-counters = []
@@ -40,6 +44,9 @@ instrument = ["compact"]
 # an uncompressed signature (E_com, q, R1, R2), to price the decompression
 # the compact verifier does. Not a format of this crate.
 uncompressed = ["compact"]
+
+[package.metadata.docs.rs]
+features = ["compact", "rk"]
 
 [lints.rust]
 # `--cfg sqisign_portable`: the non-x86-64 field backend on x86-64, for tests.

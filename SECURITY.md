@@ -62,6 +62,28 @@
   did; the layer allocates (`alloc`), and its integer arithmetic on the
   response degree is variable-time on public data.
 
+### Randomisable keys (features `rk`, `mike-compat`)
+
+- Experimental and not audited. SQIsign signatures are not strongly
+  unforgeable: the feature shows key management on SQIsign keys and is not
+  a proposal to use SQIsign signatures on a chain.
+- `RandPK` works on public data. `RandSK`, `VerKey` and the derivation of
+  a signing key from a MIKE secret are variable-time, like signing.
+- In `RandSK` and in the MIKE derivation, the running ideal, the images of
+  the basis, the change-of-basis matrices, the kernel coordinates, the
+  connecting quaternions and the secret scalar are held in `Zeroizing`
+  wrappers. The randomness is a SHAKE256 stream keyed by the secret key
+  (or the MIKE secret) and `rho`, zeroized on drop. The hardened `rho` is
+  returned in a `Zeroizing` buffer. The limits listed under Zeroization
+  apply.
+- The joint security of one curve used for signing and for key agreement
+  is not analysed. The domain separation strings are provisional.
+- There is no NUMS curve, so a commitment cannot disable its key path.
+  Multisig is not built.
+- MIKE's reference implementation under `vendor/mike_rs` is a
+  dev-dependency for tests and examples. The published crates do not
+  contain it or depend on it.
+
 ### Formats
 
 - The specification's format and this crate's compressed format

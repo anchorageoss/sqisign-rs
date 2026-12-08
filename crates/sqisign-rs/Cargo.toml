@@ -10,9 +10,19 @@ license.workspace = true
 repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
+# The examples, tests and bench that need MIKE's reference implementation
+# (vendor/mike_rs, a dev-dependency by path) stay in the repository: the
+# published crate cannot build them.
+exclude = [
+    "examples/bitcoin_checklist/",
+    "examples/one_key.rs",
+    "tests/mike_compat.rs",
+    "tests/bitcoin_checklist.rs",
+    "benches/rk.rs",
+]
 
 [dependencies]
-sqisign-verify = { version = "0.6.0", path = "../verify" }
+sqisign-verify = { version = "0.7.0", path = "../verify" }
 zeroize = { workspace = true }
 rand_core = { workspace = true }
 sha3 = { workspace = true }
@@ -33,7 +43,20 @@ instrument = ["compact", "sqisign-verify/instrument"]
 # for the test that the two sign alike and the bench's "before" rows.
 reference-loop = ["compact"]
 
+# Randomisable keys (experimental, not audited): `RandSK`, `VerKey`, the
+# derivation profiles of `rk::hd` and the signing key of a MIKE key pair
+# (`mike`). `RandSK` is not constant time.
+rk = ["sqisign-verify/rk"]
+# The tests and the example that run against MIKE's reference
+# implementation (vendor/mike_rs, a dev-dependency; not in the published
+# crate).
+mike-compat = ["rk"]
+
+[package.metadata.docs.rs]
+features = ["compact", "rk"]
+
 [dev-dependencies]
+mike_rs = { path = "../../vendor/mike_rs" }
 rand_core = { version = "0.6", features = ["getrandom"] }
 criterion = { version = "0.5", features = ["html_reports"] }
 hex = "0.4"
@@ -44,3 +67,40 @@ num-integer = { workspace = true }
 [[bench]]
 name = "bench"
 harness = false
+
+[[bench]]
+name = "rk"
+harness = false
+required-features = ["mike-compat"]
+
+[[example]]
+name = "randomisable_keys"
+required-features = ["rk"]
+
+[[example]]
+name = "one_key"
+required-features = ["mike-compat"]
+
+[[example]]
+name = "bitcoin_checklist"
+required-features = ["mike-compat"]
+
+[[test]]
+name = "rk"
+required-features = ["rk"]
+
+[[test]]
+name = "rk_compact"
+required-features = ["rk", "compact"]
+
+[[test]]
+name = "rk_kat"
+required-features = ["rk"]
+
+[[test]]
+name = "mike_compat"
+required-features = ["mike-compat"]
+
+[[test]]
+name = "bitcoin_checklist"
+required-features = ["mike-compat"]

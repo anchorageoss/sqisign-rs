@@ -11,10 +11,15 @@ members = [
 exclude = [
     "crates/verify/fuzz",
     "paper-dim4/bench",
+    # MIKE as released with one parameter set added (vendor/mike_rs/VENDOR.md):
+    # a dev-dependency of sqisign-rs for two examples and the tests behind
+    # `mike-compat`. Not a member, so the workspace's lints, MSRV and
+    # published crates never include it.
+    "vendor/mike_rs",
 ]
 
 [workspace.package]
-version = "0.6.0"
+version = "0.7.0"
 authors = ["Dustin Ray <dustin.ray@anchorlabs.com>"]
 edition = "2021"
 rust-version = "1.80"

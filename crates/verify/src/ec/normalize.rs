@@ -40,19 +40,16 @@ fn find_max_coefficient<L: FpBackend>(list: &[Fp2<L>]) -> (Fp2<L>, u8) {
     (max, max_index)
 }
 
-/// From a theta null point `(x : z)` of a curve (a point of order 4 not
-/// above `(0, 0)`), the canonical Montgomery model `(A_max : 1)` with `A24`
-/// normalised, and the change of coordinates onto it. `None` if a coefficient
+/// The six Montgomery coefficients of the curve with theta null point
+/// `(x : z)` (a point of order 4 not above `(0, 0)`): one for each of the
+/// three 2-torsion points sent to `(0, 0)`, then their negatives, in the
+/// order `NormalizeMontgomery` enumerates them. Every Montgomery model of
+/// the curve has one of these six coefficients. `None` if a coefficient
 /// denominator vanishes, i.e. the theta point was invalid.
 #[inline]
-pub fn ec_theta_to_montgomery<L: FpBackend>(
-    th: &EcPoint<L>,
-) -> Option<(EcCurve<L>, EcChangeCoordMatrix<L>)> {
-    let ma = th.x.neg();
-    let mb = th.z.neg();
+pub fn ec_montgomery_coefficients<L: FpBackend>(th: &EcPoint<L>) -> Option<[Fp2<L>; 6]> {
     let ia = th.x.mul_by_i(Choice::from(0));
     let ib = th.z.mul_by_i(Choice::from(0));
-
     let mont1 = compute_montgomery_coefficient(th);
     let th2 = EcPoint::new(th.x.add(&th.z), th.x.sub(&th.z));
     let mont2 = compute_montgomery_coefficient(&th2);
@@ -69,14 +66,30 @@ pub fn ec_theta_to_montgomery<L: FpBackend>(
     let a1 = mont1.x.mul(&dens[0]);
     let a2 = mont2.x.mul(&dens[1]);
     let a3 = mont3.x.mul(&dens[2]);
-    let coefs = [
+    Some([
         a1.clone(),
         a2.clone(),
         a3.clone(),
         a1.neg(),
         a2.neg(),
         a3.neg(),
-    ];
+    ])
+}
+
+/// From a theta null point `(x : z)` of a curve (a point of order 4 not
+/// above `(0, 0)`), the canonical Montgomery model `(A_max : 1)` with `A24`
+/// normalised, and the change of coordinates onto it. `None` if a coefficient
+/// denominator vanishes, i.e. the theta point was invalid.
+#[inline]
+pub fn ec_theta_to_montgomery<L: FpBackend>(
+    th: &EcPoint<L>,
+) -> Option<(EcCurve<L>, EcChangeCoordMatrix<L>)> {
+    let ma = th.x.neg();
+    let mb = th.z.neg();
+    let ia = th.x.mul_by_i(Choice::from(0));
+    let ib = th.z.mul_by_i(Choice::from(0));
+
+    let coefs = ec_montgomery_coefficients(th)?;
     let (a_max, max) = find_max_coefficient(&coefs);
 
     let mut curve = EcCurve::<L>::init();
