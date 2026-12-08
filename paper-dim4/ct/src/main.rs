@@ -13,11 +13,14 @@
 //! these classes and this number of samples, and not a proof. The fixed
 //! element is a generic one, then `1`, then `0`. The inversion by
 //! exponentiation is measured the same way, and an early-exit comparison is
-//! the positive control: the harness must flag it.
+//! the positive control: the harness must flag it. The pieces of the
+//! division-step inversion are timed apart as well: `inv_mod` on canonical
+//! bytes, and the field encoding and decoding around it.
 
 use dudect_bencher::{ctbench_main, BenchRng, Class, CtRunner};
+use sqisign_verify::fp::inv_by::inv_mod;
 use sqisign_verify::fp::{Fp, FpBackend};
-use sqisign_verify::{P324_3, P500_27, P664_17};
+use sqisign_verify::{Prime, P324_3, P500_27, P664_17};
 
 const SAMPLES: usize = 100_000;
 
@@ -33,7 +36,7 @@ impl SplitMix {
     }
     fn element<L: FpBackend>(&mut self) -> Fp<L> {
         let mut bytes = [0u8; 96];
-        for c in bytes.chunks_exact_mut(8) {
+        for c in bytes.as_chunks_mut::<8>().0 {
             c.copy_from_slice(&self.next().to_le_bytes());
         }
         Fp::<L>::decode_reduce(&bytes)
@@ -82,6 +85,54 @@ fn fixed_against_random<L: FpBackend>(
         runner.run_one(class, || f(&x));
     }
 }
+
+/// The pieces of `inv_divsteps` on their own, the fixed element generic:
+/// the division steps on canonical bytes prepared before the timed runs
+/// (`inv_mod`, no field encoding around it), and the encoding and decoding
+/// around them (`decode(encode(x))`).
+fn core_fixed_against_random<L: FpBackend + Prime>(runner: &mut CtRunner, seed: u64) {
+    let mut rng = SplitMix(seed);
+    let left = fixed::<L>(Fixed::Generic).encode();
+    let mut p = left.clone();
+    p.iter_mut().for_each(|b| *b = 0);
+    let pb = L::prime_le_bytes();
+    let k = p.len().min(pb.len());
+    p[..k].copy_from_slice(&pb[..k]);
+    let inputs: Vec<_> = (0..SAMPLES)
+        .map(|_| {
+            let random = rng.element::<L>().encode();
+            if rng.next() & 1 == 0 {
+                (Class::Left, left.clone())
+            } else {
+                (Class::Right, random)
+            }
+        })
+        .collect();
+    for (class, x) in inputs {
+        runner.run_one(class, || {
+            let mut out = x.clone();
+            inv_mod(&x, &p, &mut out);
+            out
+        });
+    }
+}
+
+macro_rules! pieces {
+    ($L:ty, $core:ident, $codec:ident, $seed:expr) => {
+        fn $core(runner: &mut CtRunner, _: &mut BenchRng) {
+            core_fixed_against_random::<$L>(runner, $seed);
+        }
+        fn $codec(runner: &mut CtRunner, _: &mut BenchRng) {
+            fixed_against_random::<$L>(runner, Fixed::Generic, $seed + 1, |x| {
+                Fp::<$L>::decode(&x.encode()).unwrap()
+            });
+        }
+    };
+}
+
+pieces!(P324_3, divsteps_core_level1, encode_decode_level1, 0x1100);
+pieces!(P500_27, divsteps_core_level3, encode_decode_level3, 0x3100);
+pieces!(P664_17, divsteps_core_level5, encode_decode_level5, 0x5100);
 
 macro_rules! benches {
     ($L:ty, $div:ident, $div_one:ident, $div_zero:ident, $exp:ident, $seed:expr) => {
@@ -155,5 +206,11 @@ ctbench_main!(
     exponentiation_level1,
     exponentiation_level3,
     exponentiation_level5,
+    divsteps_core_level1,
+    divsteps_core_level3,
+    divsteps_core_level5,
+    encode_decode_level1,
+    encode_decode_level3,
+    encode_decode_level5,
     control_early_exit
 );

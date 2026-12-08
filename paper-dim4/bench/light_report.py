@@ -33,13 +33,14 @@ VERIFIERS = (
     ("light", "-light", "light"),
     ("noprime", "-light-noprime", "light, no primality test"),
 )
-# The changes of `light` and of `skip_primality`, each by the slots or
+# The four changes of `light`, then that of `skip_primality`, each by the
 # sub-slots of the verifier's profile it touches.
 CHANGES = (
-    ("the primality test on $2^e - q$ left out", "light", "noprime", ("sub", (17,))),
     ("challenge recovery from the ladder's final state", "published", "light", ("sub", (0, 1, 2, 3, 4, 5))),
     ("kernel generators from two columns", "published", "light", ("sub", (14,))),
-    ("image check: orbit products, x-only ladders", "published", "light", ("slot", (7,))),
+    ("orbit products in the dual steps of the image check", "published", "light", ("sub", (20,))),
+    ("$x$-only ladders for $[a_1]P$ and $[a_2]P$", "published", "light", ("sub", (21,))),
+    ("the primality test on $2^e - q$ left out", "light", "noprime", ("sub", (17,))),
 )
 
 
@@ -175,8 +176,9 @@ def profile_md(p):
         g = kind + "+".join(map(str, ks))
         cells = [f"{p[l][a]['groups'][g] - p[l][b]['groups'][g]:.3f}" for l in LEVELS]
         md.append(f"| {label.replace('$', '')} | {a} to {b} | " + " | ".join(cells) + " |")
-    cells = [f"{p[l]['published']['groups']['total'] - p[l]['noprime']['groups']['total']:.3f}" for l in LEVELS]
-    md.append("| total of the profiled call | published to noprime | " + " | ".join(cells) + " |")
+    for a, b in (("published", "light"), ("published", "noprime")):
+        cells = [f"{p[l][a]['groups']['total'] - p[l][b]['groups']['total']:.3f}" for l in LEVELS]
+        md.append(f"| the whole profiled call | {a} to {b} | " + " | ".join(cells) + " |")
     return md + [""]
 
 

@@ -203,7 +203,7 @@ fn inversion_level<L: HdLevel>(level: &str, count: u64) {
                 let one = Fp::<L>::one();
                 let mut bytes = [0u8; 96];
                 for _ in 0..per {
-                    for c in bytes.chunks_exact_mut(8) {
+                    for c in bytes.as_chunks_mut::<8>().0 {
                         c.copy_from_slice(&rng.next().to_le_bytes());
                     }
                     let x = Fp::<L>::decode_reduce(&bytes);
