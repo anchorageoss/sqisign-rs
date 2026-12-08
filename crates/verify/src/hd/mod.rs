@@ -118,6 +118,10 @@ pub use profile::{
 pub use response::{
     recover_response, recover_response_prof, ResponseError, ResponseRecovery, ResponseScalars,
 };
+pub use self_contained::explicit::{
+    explicit_from_compact, hd_verify_explicit, HdExplicit, HdExplicitOptions, MAX_EXPLICIT_E,
+    MIN_EXPLICIT_E,
+};
 pub use self_contained::{
     hd_codomains, hd_dual_images, hd_image, hd_image_one_half, hd_kernel_setup, hd_verify,
     hd_verify_bool, hd_verify_profiled, hd_verify_profiled_full, hd_verify_profiled_record,

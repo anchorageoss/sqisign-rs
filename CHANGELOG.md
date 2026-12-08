@@ -53,6 +53,14 @@ chain. The code is not audited, and `RandSK` is not constant time.
   public key, derived secret key, a signature. The level-I file also has
   the key of a MIKE secret.
 - `crates/sqisign-rs/benches/rk.rs`: cycle counts of the new operations.
+- `sqisign_verify::hd::hd_verify_explicit` (feature `compact`): the
+  dimension-4 check on data the caller supplies in full, two curves, a
+  basis of the `2^r`-torsion with its images, the degree `q` and the two
+  squares with `q + a_1^2 + a_2^2 = 2^e`, for an even `e` given at run
+  time. The compact verifier is unchanged; its setup now ends in a shared
+  function that takes the chain length as a value. The sum of the two
+  squares may be composite and the squares may share a factor
+  (`crates/sqisign-rs/tests/hd_explicit.rs`).
 
 ### Changed
 

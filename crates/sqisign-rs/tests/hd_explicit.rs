@@ -1,0 +1,512 @@
+//! The dimension-4 check on explicit data ([`hd_verify_explicit`]): the two
+//! curves, a basis and its images, `q` and the two squares all supplied by
+//! the caller. Feature `compact`.
+//!
+//! (1) Compact signatures read through the explicit entry: the same verdict
+//! as the compact verifier under every option, and the changes of the data
+//! that must be rejected.
+//! (2) Isogenies of prime degree `q = 2^e - a_1^2 - a_2^2` built here with
+//! the ideal-to-isogeny layer, for `a_1^2 + a_2^2` prime, composite, and
+//! with `gcd(a_1, a_2) > 1`, at two chain lengths and several `v_2(a_2)`.
+//! The compact verifier only ever meets a prime sum (it tests for one
+//! before Cornacchia's algorithm); the chain itself does not need it.
+#![cfg(feature = "compact")]
+
+use sqisign_rs::compact::{
+    compact_keygen, compact_public_key_bytes, compact_public_key_to_bytes, compact_sign,
+    compact_signature_bytes,
+};
+use sqisign_rs::id2iso::arbitrary_isogeny_evaluation;
+use sqisign_rs::mp::{Ibz, ShakeRng};
+use sqisign_rs::quat::QuatIdeal;
+use sqisign_rs::sqisign::{level1, level3, level5, Params};
+use sqisign_verify::ec::basis::lift_basis;
+use sqisign_verify::ec::jacobian::jac_dbl;
+use sqisign_verify::ec::{EcBasis, EcCurve, JacPoint};
+use sqisign_verify::fp::{Fp2, FpBackend};
+use sqisign_verify::hd::{
+    challenge_limbs, explicit_from_compact, hd_verify_explicit, hd_verify_with, jac_to_affine,
+    parse_public_key, parse_signature, HalfChains, HdExplicit, HdExplicitOptions, HdLevel,
+    HdReject, HdSignature, HdVerifyOptions, KernelPoints, U6, W,
+};
+use sqisign_verify::{P324_3, P500_27, P664_17};
+
+const N1: usize = sqisign_rs::precomp::p324_3::IBZ_NLIMBS;
+const N3: usize = sqisign_rs::precomp::p500_27::IBZ_NLIMBS;
+const N5: usize = sqisign_rs::precomp::p664_17::IBZ_NLIMBS;
+
+/// Every combination of kernel points and half-chains.
+fn all_options() -> Vec<HdVerifyOptions> {
+    let mut out = Vec::new();
+    for half_chains in [HalfChains::Two, HalfChains::One] {
+        for kernel_points in [
+            KernelPoints::Four,
+            KernelPoints::TwoWithImageCheck,
+            KernelPoints::TwoWithoutImageCheck,
+        ] {
+            out.push(HdVerifyOptions {
+                kernel_points,
+                half_chains,
+            });
+        }
+    }
+    out
+}
+
+/// Two points and one half-chain, the cheapest checked combination.
+const TWO_ONE: HdVerifyOptions = HdVerifyOptions {
+    kernel_points: KernelPoints::TwoWithImageCheck,
+    half_chains: HalfChains::One,
+};
+
+fn explicit<L: HdLevel>(x: &HdExplicit<L>, chain: HdVerifyOptions) -> Result<(), HdReject> {
+    let opts = HdExplicitOptions {
+        chain,
+        check_points: true,
+    };
+    hd_verify_explicit::<L>(x, &opts).0
+}
+
+/// The same without the tests on the points: what the chain alone decides.
+fn chain_only<L: HdLevel>(x: &HdExplicit<L>, chain: HdVerifyOptions) -> Result<(), HdReject> {
+    let opts = HdExplicitOptions {
+        chain,
+        check_points: false,
+    };
+    hd_verify_explicit::<L>(x, &opts).0
+}
+
+fn negate<L: FpBackend>(p: &[Fp2<L>; 2]) -> [Fp2<L>; 2] {
+    [p[0].clone(), p[1].neg()]
+}
+
+/// The changes of valid data that both the tests on the points and the
+/// chain alone must reject, and the one change that is the same data.
+fn rejections<L: HdLevel>(x: &HdExplicit<L>, label: &str) {
+    assert_eq!(explicit(x, TWO_ONE), Ok(()), "{label}: valid data");
+
+    // (-R', -S') is the data of -phi: accepted. One negated point is not
+    // the image of a basis under any isogeny of degree q.
+    let mut y = x.clone();
+    y.images = [negate(&x.images[0]), negate(&x.images[1])];
+    assert_eq!(
+        explicit(&y, TWO_ONE),
+        Ok(()),
+        "{label}: both images negated"
+    );
+    for k in 0..2 {
+        let mut y = x.clone();
+        y.images[k] = negate(&x.images[k]);
+        assert!(explicit(&y, TWO_ONE).is_err(), "{label}: image {k} negated");
+        assert!(
+            chain_only(&y, TWO_ONE).is_err(),
+            "{label}: image {k} negated, chain"
+        );
+    }
+
+    // the images exchanged, and one image doubled
+    let mut y = x.clone();
+    y.images.swap(0, 1);
+    assert!(explicit(&y, TWO_ONE).is_err(), "{label}: images exchanged");
+    assert!(
+        chain_only(&y, TWO_ONE).is_err(),
+        "{label}: images exchanged, chain"
+    );
+
+    // the two squares exchanged: a_1 must be the odd one
+    let mut y = x.clone();
+    y.squares.swap(0, 1);
+    assert_eq!(
+        explicit(&y, TWO_ONE),
+        Err(HdReject::NormEquation),
+        "{label}: squares exchanged"
+    );
+
+    // a square replaced by its negative modulo 2^r, or moved by 2: the
+    // equation is over the integers
+    let r = x.e / 2 + 2;
+    for k in 0..2 {
+        let mut y = x.clone();
+        y.squares[k] = x.squares[k].wrapping_neg() & W::mask(r);
+        assert_eq!(
+            explicit(&y, TWO_ONE),
+            Err(HdReject::NormEquation),
+            "{label}: -a_{k}"
+        );
+        let mut y = x.clone();
+        y.squares[k] = x.squares[k].wrapping_add(W::from_u64(2));
+        assert_eq!(
+            explicit(&y, TWO_ONE),
+            Err(HdReject::NormEquation),
+            "{label}: a_{k} + 2"
+        );
+    }
+
+    // another degree, with or without its own equation
+    let mut y = x.clone();
+    y.q = x.q.wrapping_add(&U6::from_u64(4));
+    assert_eq!(
+        explicit(&y, TWO_ONE),
+        Err(HdReject::NormEquation),
+        "{label}: q + 4"
+    );
+
+    // an odd e, and an e past the level's torsion
+    let mut y = x.clone();
+    y.e = x.e + 1;
+    assert_eq!(
+        explicit(&y, TWO_ONE),
+        Err(HdReject::MalformedInput),
+        "{label}: e odd"
+    );
+
+    // a point off its curve
+    let mut y = x.clone();
+    y.t[1] = y.t[1].add(&Fp2::one());
+    assert_eq!(
+        explicit(&y, TWO_ONE),
+        Err(HdReject::MalformedInput),
+        "{label}: T off the curve"
+    );
+
+    // another point T on the curve still passes: the image condition holds
+    // for every point of E1
+    let mut y = x.clone();
+    y.t = x.basis[1].clone();
+    assert_eq!(explicit(&y, TWO_ONE), Ok(()), "{label}: T = S");
+}
+
+/// (1) at one level: `count` compact signatures through both verifiers.
+fn compact_through_explicit<L: HdLevel, const N: usize>(
+    params: &Params<N>,
+    tag: &str,
+    count: usize,
+) {
+    for i in 0..count {
+        let label = format!("hd explicit {tag} {i}");
+        let mut rng = ShakeRng::new(label.as_bytes(), b"kat");
+        let (pk, sk) = compact_keygen::<L, N>(params, &mut rng).expect("keygen");
+        let mut pkb = vec![0u8; compact_public_key_bytes::<L>()];
+        compact_public_key_to_bytes(&pk, &mut pkb).unwrap();
+        let msg = format!("message {i}").into_bytes();
+        let mut sigb = vec![0u8; compact_signature_bytes::<L>()];
+        compact_sign::<L, N>(params, &pk, &sk, &msg, &mut rng, &mut sigb).expect("sign");
+
+        let sig = parse_signature::<L>(&sigb).unwrap();
+        let ppk = parse_public_key::<L>(&pkb).unwrap();
+        let chal = challenge_limbs::<L>(&sig, &ppk, &msg).unwrap();
+        let hdsig = HdSignature {
+            a_pk: ppk.a_pk.clone(),
+            a_com: sig.a_com.clone(),
+            hint_pk_p: ppk.hint_pk_p,
+            hint_pk_q: ppk.hint_pk_q,
+            hint_com_p: sig.hint_com_p,
+            hint_com_q: sig.hint_com_q,
+            chal_limbs: &chal,
+            resp_a: sig.a,
+            resp_b: sig.b,
+            resp_c_or_d: sig.c_or_d,
+            q: sig.q,
+        };
+        let x = explicit_from_compact::<L>(&hdsig).expect("the compact signature's data");
+        assert_eq!(x.e, L::E_EMBED);
+        for opts in all_options() {
+            let (compact, report) = hd_verify_with::<L>(&hdsig, &opts);
+            let (ours, ours_report) = hd_verify_explicit::<L>(
+                &x,
+                &HdExplicitOptions {
+                    chain: opts,
+                    check_points: true,
+                },
+            );
+            assert_eq!(compact, Ok(()), "{label}: compact, {opts:?}");
+            assert_eq!(ours, Ok(()), "{label}: explicit, {opts:?}");
+            assert_eq!(report, ours_report, "{label}: report, {opts:?}");
+            assert_eq!(
+                chain_only(&x, opts),
+                Ok(()),
+                "{label}: chain only, {opts:?}"
+            );
+        }
+        if i == 0 {
+            rejections(&x, &label);
+        }
+    }
+}
+
+#[test]
+fn compact_signatures_through_the_explicit_entry_level1() {
+    compact_through_explicit::<P324_3, N1>(&level1(), "I", 3);
+}
+
+#[test]
+fn compact_signatures_through_the_explicit_entry_level3() {
+    compact_through_explicit::<P500_27, N3>(&level3(), "III", 1);
+}
+
+#[test]
+fn compact_signatures_through_the_explicit_entry_level5() {
+    compact_through_explicit::<P664_17, N5>(&level5(), "V", 1);
+}
+
+// (2) isogenies built here
+
+/// What is asked of `a_1^2 + a_2^2`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum Sum {
+    /// A prime: the compact verifier's case.
+    Prime,
+    /// Composite, with `gcd(a_1, a_2) = 1`.
+    Composite,
+    /// `a_1` and `a_2` both divisible by this odd number.
+    CommonFactor(u64),
+}
+
+fn pow2<const N: usize>(k: u32) -> Ibz<N> {
+    Ibz::<N>::one().mul_2exp(k)
+}
+
+fn limbs<const N: usize, const K: usize>(x: &Ibz<N>) -> [u64; K] {
+    let mut d = [0u64; K];
+    x.to_digits(&mut d);
+    d
+}
+
+/// `(a_1, a_2, q)` with `a_1` odd, `v_2(a_2) = m`, both below `2^(e/2 - 1)`,
+/// `q = 2^e - a_1^2 - a_2^2` prime and the sum as asked.
+fn sample_squares<const N: usize>(
+    e: u32,
+    m: u32,
+    want: Sum,
+    rng: &mut ShakeRng,
+) -> (Ibz<N>, Ibz<N>, Ibz<N>) {
+    let g = match want {
+        Sum::CommonFactor(g) => Ibz::<N>::set(g as i64, 16),
+        _ => Ibz::<N>::one(),
+    };
+    let half = e / 2 - 1;
+    // u below 2^(half - 5 - m), so that g * 2^m * (2u + 1) stays below 2^half
+    let top = pow2::<N>(half - 6 - m);
+    loop {
+        let odd = |rng: &mut ShakeRng| {
+            let u = Ibz::<N>::rand_interval(&Ibz::zero(), &top, rng).unwrap();
+            u.add(&u).add(&Ibz::one())
+        };
+        let mut a1 = odd(rng).mul(&g);
+        let mut a2 = odd(rng).mul_2exp(m).mul(&g);
+        a1.set_bound(half as i32 + 1);
+        a2.set_bound(half as i32 + 1);
+        assert!(a1.is_odd() && (a1.bitsize() as u32) <= half && (a2.bitsize() as u32) <= half);
+        let mut sum = a1.mul(&a1).add(&a2.mul(&a2));
+        sum.set_bound(e as i32 + 1);
+        let mut q = pow2::<N>(e).sub(&sum);
+        q.set_bound(e as i32 + 1);
+        if !q.probab_prime(32, rng) {
+            continue;
+        }
+        let coprime = a1.gcd(&a2).is_one();
+        let sum_prime = sum.probab_prime(32, rng);
+        let ok = match want {
+            Sum::Prime => sum_prime,
+            Sum::Composite => !sum_prime && coprime,
+            Sum::CommonFactor(_) => !coprime,
+        };
+        if ok {
+            return (a1, a2, q);
+        }
+    }
+}
+
+/// `2^k P`.
+fn double_times<L: FpBackend>(p: &JacPoint<L>, k: u32, curve: &EcCurve<L>) -> JacPoint<L> {
+    let mut p = p.clone();
+    for _ in 0..k {
+        p = jac_dbl(&p, curve);
+    }
+    p
+}
+
+/// A basis of `E[2^f]` as two full points, with the curve's coefficient.
+fn lifted<L: FpBackend>(
+    curve: &EcCurve<L>,
+    basis: &EcBasis<L>,
+) -> (EcCurve<L>, JacPoint<L>, JacPoint<L>) {
+    let mut curve = curve.clone();
+    let mut basis = basis.clone();
+    let (p, q, ok) = lift_basis(&mut basis, &mut curve);
+    assert!(bool::from(ok), "the basis lifts");
+    curve.normalize_a24();
+    (curve, p, q)
+}
+
+fn affine<L: HdLevel>(p: &JacPoint<L>) -> [Fp2<L>; 2] {
+    let (x, y) = jac_to_affine(p);
+    [x, y]
+}
+
+/// An isogeny `phi: E1 -> E2` of degree `q` with its action on `E1[2^r]`,
+/// as explicit data: `E0 -> E1` is the isogeny of a small ideal `J`, as in
+/// key generation, and `E0 -> E2` that of `J ∩ I` for a random ideal `I`
+/// of norm `q`, so that the images of `E0`'s basis under the second are
+/// the images under `phi` of its images under the first.
+fn explicit_isogeny<L: HdLevel, const N: usize>(
+    params: &Params<N>,
+    e: u32,
+    a1: &Ibz<N>,
+    a2: &Ibz<N>,
+    q: &Ibz<N>,
+    rng: &mut ShakeRng,
+) -> HdExplicit<L> {
+    let (alg, act) = (&params.alg, &params.act);
+    let f = L::TWO_ADIC_EXPONENT;
+    let r = e / 2 + 2;
+    loop {
+        let Some(i) = QuatIdeal::random_given_prime_norm(&params.sec_degree, alg, rng) else {
+            continue;
+        };
+        let Some((_, j)) = i.small_equivalent_coprime(Some(&Ibz::zero()), alg, rng) else {
+            continue;
+        };
+        if !q.gcd(&j.norm).is_one() {
+            continue;
+        }
+        let Some((e1, b1)) = arbitrary_isogeny_evaluation::<L, N>(&j, alg, act, rng) else {
+            continue;
+        };
+        let Some(iq) = QuatIdeal::random_given_prime_norm(q, alg, rng) else {
+            continue;
+        };
+        let k = QuatIdeal::intersect_o0(&iq, &j, None);
+        let Some((e2, b2)) = arbitrary_isogeny_evaluation::<L, N>(&k, alg, act, rng) else {
+            continue;
+        };
+        let (e1, p1, q1) = lifted(&e1, &b1);
+        let (e2, p2, q2) = lifted(&e2, &b2);
+        return HdExplicit {
+            a_dom: e1.a.clone(),
+            a_cod: e2.a.clone(),
+            e,
+            q: U6(limbs(q)),
+            squares: [W(limbs(a1)), W(limbs(a2))],
+            basis: [
+                affine::<L>(&double_times(&p1, f - r, &e1)),
+                affine::<L>(&double_times(&q1, f - r, &e1)),
+            ],
+            images: [
+                affine::<L>(&double_times(&p2, f - r, &e2)),
+                affine::<L>(&double_times(&q2, f - r, &e2)),
+            ],
+            t: affine::<L>(&p1),
+        };
+    }
+}
+
+/// (2) at one level: every case accepted under every option, with and
+/// without the tests on the points; the rejections on the first case.
+fn built_isogenies<L: HdLevel, const N: usize>(
+    params: &Params<N>,
+    tag: &str,
+    cases: &[(u32, u32, Sum)],
+) {
+    for (n, &(e, m, want)) in cases.iter().enumerate() {
+        let label = format!("hd explicit built {tag} e={e} m={m} {want:?}");
+        let mut rng = ShakeRng::new(label.as_bytes(), b"kat");
+        let (a1, a2, q) = sample_squares::<N>(e, m, want, &mut rng);
+        let x = explicit_isogeny::<L, N>(params, e, &a1, &a2, &q, &mut rng);
+        assert_eq!(x.squares[1].trailing_zeros(), m, "{label}");
+        for opts in all_options() {
+            assert_eq!(explicit(&x, opts), Ok(()), "{label}: {opts:?}");
+            assert_eq!(
+                chain_only(&x, opts),
+                Ok(()),
+                "{label}: chain only, {opts:?}"
+            );
+        }
+        if n == 0 {
+            rejections(&x, &label);
+        }
+    }
+}
+
+#[test]
+fn prime_composite_and_common_factor_sums_level1() {
+    // e = 174 is the compact format's chain; the others are not
+    let cases = [
+        (174, 1, Sum::Composite),
+        (174, 1, Sum::Prime),
+        (174, 1, Sum::CommonFactor(3)),
+        (174, 2, Sum::Composite),
+        (174, 4, Sum::CommonFactor(15)),
+        (194, 1, Sum::Composite),
+        (194, 1, Sum::CommonFactor(3)),
+        (194, 1, Sum::Prime),
+        (194, 3, Sum::Composite),
+        (194, 2, Sum::CommonFactor(7)),
+        (128, 1, Sum::Composite),
+        (240, 1, Sum::Composite),
+    ];
+    built_isogenies::<P324_3, N1>(&level1(), "I", &cases);
+}
+
+#[test]
+fn composite_and_common_factor_sums_level3() {
+    let cases = [(264, 1, Sum::Composite), (258, 1, Sum::CommonFactor(3))];
+    built_isogenies::<P500_27, N3>(&level3(), "III", &cases);
+}
+
+#[test]
+fn composite_and_common_factor_sums_level5() {
+    let cases = [(346, 1, Sum::Composite), (322, 2, Sum::CommonFactor(5))];
+    built_isogenies::<P664_17, N5>(&level5(), "V", &cases);
+}
+
+/// A wider draw at level I (ignored; `HD_EXPLICIT_SWEEP` cases, default
+/// 60): composite sums and common factors over both chain lengths and
+/// `v_2(a_2)` from 1 to 4, under two points and one half-chain and under
+/// the default options. Prints the count and the fall-backs.
+#[test]
+#[ignore]
+fn sweep_level1() {
+    let count: usize = std::env::var("HD_EXPLICIT_SWEEP")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(60);
+    let params = level1();
+    let factors = [3u64, 5, 7, 9, 15, 21];
+    let (mut composite, mut common, mut fell_back) = (0usize, 0usize, 0usize);
+    for n in 0..count {
+        let e = [174u32, 194][n % 2];
+        let m = 1 + (n / 2 % 4) as u32;
+        let want = if n % 3 == 0 {
+            Sum::CommonFactor(factors[n / 3 % factors.len()])
+        } else {
+            Sum::Composite
+        };
+        let label = format!("hd explicit sweep {n}");
+        let mut rng = ShakeRng::new(label.as_bytes(), b"kat");
+        let (a1, a2, q) = sample_squares::<N1>(e, m, want, &mut rng);
+        let x = explicit_isogeny::<P324_3, N1>(&params, e, &a1, &a2, &q, &mut rng);
+        let (verdict, report) = hd_verify_explicit::<P324_3>(
+            &x,
+            &HdExplicitOptions {
+                chain: TWO_ONE,
+                check_points: true,
+            },
+        );
+        assert_eq!(verdict, Ok(()), "{label}: e={e} m={m} {want:?}");
+        fell_back += report.fell_back[0] as usize;
+        assert_eq!(
+            explicit(&x, HdVerifyOptions::default()),
+            Ok(()),
+            "{label}: default"
+        );
+        match want {
+            Sum::CommonFactor(_) => common += 1,
+            _ => composite += 1,
+        }
+    }
+    println!(
+        "sweep: {count} isogenies accepted, {composite} with a composite sum and coprime squares, \
+         {common} with a common factor, {fell_back} fall-backs to four points"
+    );
+}
