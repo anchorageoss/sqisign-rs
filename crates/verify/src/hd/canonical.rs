@@ -129,3 +129,51 @@ pub fn make_canonical<L: FpBackend>(
 
     Some((u1, u2, m))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{dlog_base_i, ratio_eq};
+    use crate::{Fp2, P324_3 as P};
+
+    fn f(v: u64) -> Fp2<P> {
+        Fp2::<P>::from_small(v)
+    }
+
+    /// A pairing value given as a fraction with a vanishing denominator or
+    /// numerator is no fourth root of unity: no logarithm, whatever the
+    /// other part.
+    #[test]
+    fn dlog_refuses_a_zero_denominator_and_a_zero_numerator() {
+        let i = Fp2::<P>::i_element();
+        for (e, root) in [f(1), i.clone(), f(1).neg(), i.neg()].iter().enumerate() {
+            // the same value over the denominators 1 and 7
+            assert_eq!(dlog_base_i(&(root.clone(), f(1))), Some(e as u8));
+            assert_eq!(dlog_base_i(&(root.mul(&f(7)), f(7))), Some(e as u8));
+            assert_eq!(dlog_base_i(&(root.clone(), f(0))), None);
+        }
+        assert_eq!(dlog_base_i(&(f(0), f(1))), None);
+        assert_eq!(dlog_base_i(&(f(0), f(0))), None);
+        // not a root of unity
+        assert_eq!(dlog_base_i(&(f(2), f(1))), None);
+    }
+
+    /// Fractions compare by cross-multiplication, and a fraction with a
+    /// zero part stands for zero as `weil` returns it: equal to another
+    /// such fraction only, never to a value.
+    #[test]
+    fn ratio_eq_keeps_zero_apart_from_every_value() {
+        let i = Fp2::<P>::i_element();
+        assert!(ratio_eq(&(i.clone(), f(1)), &(i.mul(&f(5)), f(5))));
+        assert!(!ratio_eq(&(i.clone(), f(1)), &(i.neg(), f(1))));
+        let zeros = [(f(0), f(1)), (f(1), f(0)), (f(0), f(0))];
+        for z in &zeros {
+            for w in &zeros {
+                assert!(ratio_eq(z, w));
+            }
+            for value in [(f(1), f(1)), (i.clone(), f(3))] {
+                assert!(!ratio_eq(z, &value));
+                assert!(!ratio_eq(&value, z));
+            }
+        }
+    }
+}

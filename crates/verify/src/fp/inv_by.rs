@@ -120,6 +120,26 @@ fn update_fg(f: &mut [i64; N], g: &mut [i64; N], t: &[i64; 4], n: usize) {
     g[n - 1] = cg as i64;
 }
 
+/// The bit length the inversion takes for the modulus `p` (little-endian
+/// bytes): that of its bytes without the leading zero bytes, so at most
+/// seven bits above the true one. A longer length only adds steps.
+fn modulus_bits(p: &[u8]) -> usize {
+    8 * p.len() - p.iter().rev().take_while(|b| **b == 0).count() * 8
+}
+
+/// The batches of 62 division steps for a modulus of `bits` bits:
+/// `(49 bits + 57) / 17` steps (Theorem 11.2 of the paper), rounded up to
+/// whole batches.
+const fn batches(bits: usize) -> usize {
+    ((49 * bits + 57) / 17).div_ceil(62)
+}
+
+/// The number of division steps [`inv_mod`] runs for the modulus `p`
+/// (little-endian bytes), whatever the value inverted.
+pub fn division_steps(p: &[u8]) -> usize {
+    62 * batches(modulus_bits(p))
+}
+
 /// The inverse of `x` modulo the odd prime `p`, both little-endian bytes of
 /// the same length, `x < p`; written to `out`. Zero for `x = 0`.
 ///
@@ -128,10 +148,10 @@ fn update_fg(f: &mut [i64; N], g: &mut [i64; N], t: &[i64; 4], n: usize) {
 /// paper, `d >= 46`); further steps change nothing, so the count is rounded
 /// up to whole batches.
 pub fn inv_mod(x: &[u8], p: &[u8], out: &mut [u8]) {
-    let bits = 8 * p.len() - p.iter().rev().take_while(|b| **b == 0).count() * 8;
+    let bits = modulus_bits(p);
     debug_assert!(bits >= 46 && bits + 2 <= 62 * N);
     let n = (bits / 62 + 1).min(N);
-    let batches = ((49 * bits + 57) / 17).div_ceil(62);
+    let batches = batches(bits);
     let m = to_limbs(p);
     // 1 / m modulo 2^62, by Newton's iteration on the low limb (public)
     let m0 = m[0] as u64;
@@ -170,4 +190,32 @@ pub fn inv_mod(x: &[u8], p: &[u8], out: &mut [u8]) {
         d[i] &= M62 as i64;
     }
     to_bytes(&d, out);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::division_steps;
+    use crate::{Prime, P324_3, P500_27, P664_17};
+
+    /// The bit length of a little-endian integer.
+    fn bit_length(p: &[u8]) -> usize {
+        let top = p.iter().rposition(|b| *b != 0).unwrap();
+        8 * top + (8 - p[top].leading_zeros() as usize)
+    }
+
+    /// At least `floor((49 d + 57) / 17)` steps for the `d`-bit prime of
+    /// each level (Theorem 11.2 of the paper, `d >= 46`): 943, 1458, 1931.
+    #[test]
+    fn steps_reach_the_bound_of_theorem_11_2() {
+        for (p, bound) in [
+            (P324_3::prime_le_bytes(), 943),
+            (P500_27::prime_le_bytes(), 1458),
+            (P664_17::prime_le_bytes(), 1931),
+        ] {
+            let d = bit_length(p);
+            assert!(d >= 46);
+            assert_eq!((49 * d + 57) / 17, bound);
+            assert!(division_steps(p) >= bound);
+        }
+    }
 }

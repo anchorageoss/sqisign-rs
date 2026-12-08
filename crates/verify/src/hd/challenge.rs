@@ -344,3 +344,28 @@ pub fn recover_challenge_light_prof<L: HdLevel, P: Profiler>(
         q_chal_resc,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::ladder3pt_state;
+    use crate::ec::{EcCurve, EcPoint};
+    use crate::{Fp2, P324_3 as P};
+
+    /// The ladder of the lighter recovery refuses what `ec_ladder3pt`
+    /// refuses: a difference point with a zero coordinate, and a curve
+    /// whose `A24` is not normalised.
+    #[test]
+    fn ladder_state_refuses_a_zero_coordinate_in_the_difference() {
+        let f = |v: u64| Fp2::<P>::from_small(v);
+        let point = |x: u64, z: u64| EcPoint::<P> { x: f(x), z: f(z) };
+        let mut e = EcCurve::<P>::from_a(&f(6)).unwrap();
+        e.normalize_a24();
+        let (p, q) = (point(5, 1), point(7, 1));
+        assert!(ladder3pt_state(&[3], &p, &q, &point(9, 1), &e).is_some());
+        for bad in [point(0, 1), point(9, 0), point(0, 0)] {
+            assert!(ladder3pt_state(&[3], &p, &q, &bad, &e).is_none());
+        }
+        let raw = EcCurve::<P>::from_a(&f(6)).unwrap();
+        assert!(ladder3pt_state(&[3], &p, &q, &point(9, 1), &raw).is_none());
+    }
+}
