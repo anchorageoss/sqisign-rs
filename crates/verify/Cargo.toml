@@ -50,8 +50,9 @@ uncompressed = ["compact"]
 # on x86-64 (paper-dim4/bench/sessions/2026-12-08-light/review/inversion):
 # |t| from 10 to 47 before, when the masks of the final normalisation
 # compiled to a branch; below 2.9 after, with the masks behind
-# core::hint::black_box, which is a hint to the compiler and no guarantee.
-# The exponentiation gave below 3.3 in the same runs.
+# core::hint::black_box (at most 3.4 in three later runs of the committed
+# code on a busier machine), which is a hint to the compiler and no
+# guarantee. The exponentiation gave below 3.3 in the same runs.
 divstep-inv = []
 
 [package.metadata.docs.rs]

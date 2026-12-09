@@ -10,10 +10,12 @@
 //! inverted does not bind the compiler: on x86-64 the masks of the final
 //! normalisation in [`inv_mod`] compiled to a branch, and dudect gave `|t|`
 //! from 10 to 47. With the masks behind [`core::hint::black_box`] it gave
-//! below 2.9, and below 3.3 for the exponentiation. `black_box` is a hint,
-//! not a guarantee, and another compiler or target has to be measured
-//! again. The runs are in
-//! `paper-dim4/bench/sessions/2026-12-08-light/review/inversion`.
+//! below 2.9 (at most 3.4 in three later runs of the committed code on a
+//! busier machine), and below 3.3 for the exponentiation. `black_box` is a
+//! hint, not a guarantee, and another compiler or target has to be
+//! measured again. The runs are in
+//! `paper-dim4/bench/sessions/2026-12-08-light/review`, under `inversion`
+//! and `rebased`.
 
 /// Signed limbs of 62 bits; twelve hold 744 bits, enough for the level-V
 /// prime with the two spare bits the algorithm needs.

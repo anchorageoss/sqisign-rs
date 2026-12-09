@@ -113,11 +113,14 @@ use sqisign_verify::hd::{hd_verify_bytes_with, HalfChains, HdVerifyOptions, Kern
 let fast = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithImageCheck,
     half_chains: HalfChains::One,
+    ..Default::default()
 };
 let (verdict, _report) =
     hd_verify_bytes_with::<Level1>(sig.as_bytes(), pk.as_bytes(), b"hello world", &fast);
 verdict?;
 ```
+
+A third option, `light: true`, is experimental and off by default: the same verdicts at 26.1 / 66.3 / 161.8 million cycles, 9 percent less.
 
 ## Randomisable keys, experimental
 

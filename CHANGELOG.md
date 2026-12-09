@@ -65,8 +65,36 @@ chain. The code is not audited, and `RandSK` is not constant time.
   `c^2 = 1` modulo `2^r`; the option `bind_images` also compares the third
   component of the image with them, at one more evaluation, and leaves
   the common sign alone.
+- `HdVerifyOptions::light` and `HdVerifyOptions::skip_primality` (feature
+  `compact`), by Paulo Barreto. Both are experimental and off by default;
+  the defaults and the formats do not change. `light` reorganises what
+  the compact verifier computes outside the chain (the challenge recovery
+  from the ladder's final state, the kernel generators from two columns,
+  orbit products and x-only ladders in the image check) and accepts the
+  same set: 26.1 / 66.3 / 161.8 million cycles against 28.8 / 73.0 /
+  178.5 with two kernel points and one half-chain, 9 percent less.
+  `skip_primality` leaves out the Miller-Rabin rounds on `2^e - q`: 25.2 /
+  64.0 / 158.0, 12 percent less, and the accepted set grows by the
+  composite `2^e - q` on which the two-squares routine still succeeds.
+  `hd_verify_explicit` reads neither. Session and review:
+  `paper-dim4/bench/sessions/2026-12-08-light`.
+- Feature `divstep-inv` (`sqisign-verify`): every field inversion by
+  division steps (Bernstein-Yang) instead of the exponentiation. Lab
+  only, off by default, and not to be used where operands are secret: the
+  feature is crate-wide, so it reaches signing through `Fp::inv`. On
+  x86-64 the masks of the final normalisation compiled to a branch and
+  dudect gave `|t|` from 10 to 47; with the masks behind
+  `core::hint::black_box`, as committed, below 2.9 (at most 3.4 in three
+  later runs on a busier machine), which is a measurement on one compiler
+  and one target and no guarantee.
 
 ### Changed
+
+- `HdVerifyOptions` has the two fields above: a struct literal now needs
+  them or `..Default::default()`.
+- The dimension-4 verifier keeps the Weil pairing of the canonical basis
+  as a fraction and normalises with one inversion, 11 inversions fewer on
+  every path. No verdict and no vector changes.
 
 - The tail of key generation is a function of its own
   (`sqisign::key_from_images`, `compact::compact_key_from_images`), shared
