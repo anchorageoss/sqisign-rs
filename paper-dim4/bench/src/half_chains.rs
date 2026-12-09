@@ -209,10 +209,14 @@ impl<L: HdLevel> Sink<L> for Tally {
             let two = HdVerifyOptions {
                 kernel_points: mode,
                 half_chains: HalfChains::Two,
+                light: false,
+                skip_primality: false,
             };
             let one = HdVerifyOptions {
                 kernel_points: mode,
                 half_chains: HalfChains::One,
+                light: false,
+                skip_primality: false,
             };
             let (v2, flags2) = verify(&two);
             let (v1, flags1) = verify(&one);

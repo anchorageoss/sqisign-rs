@@ -105,9 +105,10 @@ pub(crate) fn hd_lift_q<L: FpBackend>(
 /// Affine `(x, y)` of a Jacobian point (not the identity).
 #[inline]
 pub fn jac_to_affine<L: FpBackend>(j: &JacPoint<L>) -> (Fp2<L>, Fp2<L>) {
-    let z2 = j.z.sqr();
-    let z3 = z2.mul(&j.z);
-    (j.x.mul(&z2.inv()), j.y.mul(&z3.inv()))
+    // one inversion: 1/z, then 1/z^2 and 1/z^3
+    let zi = j.z.inv();
+    let zi2 = zi.sqr();
+    (j.x.mul(&zi2), j.y.mul(&zi2.mul(&zi)))
 }
 
 /// The basis of `E_A[2^f]` (`f` the full 2-adic exponent) the hints

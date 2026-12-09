@@ -1,0 +1,5 @@
+n = 0x3d5c3687f94a95fa687b50188185bd9fe052a4d6205 (170 bits), e = 174
+is_probable_prime(n): false
+sum_of_two_squares(n): a1 = 0x1b1220901e69add831aaaf, a2 = 0xfc714ce16b81d147f9676
+q = 2^e - n = 0x3c2a3c97806b56a059784afe77e7a42601fad5b29dfb
+is_probable_prime(q): true; is_good_degree(e, q): false; is_admissible_degree(e, q): true; norm_equation_2f_minus_q(e, q) finds squares: true

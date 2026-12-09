@@ -18,6 +18,11 @@
 # when that does not happen within thirty minutes. OTHER_CPUS (a taskset
 # list) is where the build and the script's own helpers run, away from the
 # measured core and its sibling. Steal time is logged by vmstat throughout.
+#
+# BASELINE_PAPER=<binary>: a `paper` binary built beforehand from another
+# commit (the code before a change). Every pass runs it after the session's
+# own binary, on the same core, into pass<n>/baseline, so the two are
+# compared inside one session. Its hash goes to binaries.sha256.
 set -u
 OUT="${1:?out dir}"
 CORE="${2:-11}"
@@ -58,7 +63,7 @@ if [ "$RESUME_FROM" = 0 ]; then
 
 say "build from clean: release, lto fat, codegen-units 1 (Cargo.toml), no target-cpu"
 ( cd "$HERE" && run other cargo clean && run other cargo build --release ${PAPER_FEATURES:+--features "$PAPER_FEATURES"} --bin paper --bin paper_heap ) >> "$LOG" 2>&1 || { say "build failed"; exit 1; }
-sha256sum "$HERE/target/release/paper" "$HERE/target/release/paper_heap" "$REF"/build/apps/benchmark_p* | tee -a "$LOG" > "$OUT/binaries.sha256"
+sha256sum "$HERE/target/release/paper" "$HERE/target/release/paper_heap" "$REF"/build/apps/benchmark_p* ${BASELINE_PAPER:+"$BASELINE_PAPER"} | tee -a "$LOG" > "$OUT/binaries.sha256"
 else
   say "resume at pass $RESUME_FROM with the binaries of binaries.sha256"
   sha256sum -c "$OUT/binaries.sha256" >> "$LOG" 2>&1 || { say "the binaries changed since the session began"; exit 1; }
@@ -106,6 +111,10 @@ pass() {
   echo "load before pass $1: $(cat /proc/loadavg)" >> "$OUT/machine.txt"
   say "pass $1: Rust"
   run taskset -c "$CORE" "$HERE/target/release/paper" --out "$p" 2>> "$LOG"
+  if [ -n "${BASELINE_PAPER:-}" ]; then
+    say "pass $1: Rust, the baseline binary"
+    run taskset -c "$CORE" "$BASELINE_PAPER" --out "$p/baseline" 2>> "$LOG"
+  fi
   say "pass $1: C reference"
   run taskset -c "$CORE" "$REF/build/apps/benchmark_p324_3" --iterations=300 > "$p/c-ref-I.txt" 2>&1
   run taskset -c "$CORE" "$REF/build/apps/benchmark_p500_27" --iterations=100 > "$p/c-ref-III.txt" 2>&1

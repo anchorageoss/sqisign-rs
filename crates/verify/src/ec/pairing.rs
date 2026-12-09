@@ -170,11 +170,25 @@ pub fn weil<L: FpBackend>(
     pq: &EcPoint<L>,
     curve: &mut EcCurve<L>,
 ) -> Fp2<L> {
+    let (num, den) = weil_ratio(e, p, q, pq, curve);
+    den.inv().mul(&num)
+}
+
+/// [`weil`] as a fraction `(num, den)`, without the final inversion: the
+/// pairing is `num / den`, and `weil` returns zero where `den` is zero. For
+/// callers that only compare the value or invert it.
+#[inline]
+pub fn weil_ratio<L: FpBackend>(
+    e: u32,
+    p: &EcPoint<L>,
+    q: &EcPoint<L>,
+    pq: &EcPoint<L>,
+    curve: &mut EcCurve<L>,
+) -> (Fp2<L>, Fp2<L>) {
     let params = params(e, p, q, pq, curve);
     let r0 = monodromy_i(&params, true);
     let r1 = monodromy_i(&params, false);
-    let r = r0.x.mul(&r1.z).inv();
-    r.mul(&r0.z).mul(&r1.x)
+    (r0.z.mul(&r1.x), r0.x.mul(&r1.z))
 }
 
 /// `a^((p + 1) / 2^f)`; the cofactor is public.

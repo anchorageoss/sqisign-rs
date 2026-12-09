@@ -46,6 +46,13 @@ for lvl in ("I", "III", "V"):
         one4, one2 = ms(f"dim4-{lvl}-verify-four-onehalf"), ms(f"dim4-{lvl}-verify-two-onehalf")
         print(f"| four points, one half-chain | {lvl} | | | {cell(one4)} | {one4 / d2:.1f} |")
         print(f"| two points, one half-chain | {lvl} | | | {cell(one2)} | {one2 / d2:.1f} |")
+    # the lighter fixed part (HdVerifyOptions::light), with and without the
+    # verifier's primality test: present from the sessions that measure it
+    for key, label in (("light", "two points, one half-chain, lighter fixed part"),
+                       ("light-noprime", "the same, no primality test")):
+        if f"dim4-{lvl}-verify-two-onehalf-{key}" in R:
+            x = ms(f"dim4-{lvl}-verify-two-onehalf-{key}")
+            print(f"| {label} | {lvl} | | | {cell(x)} | {x / d2:.1f} |")
 print()
 print("## Two-point over four-point verification")
 print()

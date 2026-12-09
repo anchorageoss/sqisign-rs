@@ -8,8 +8,8 @@
 //!
 //! # Convention note (why this matches the oracle despite the `weil` inverse)
 //!
-//! The reference uses PARI's Weil pairing; our biextension [`weil`] is its
-//! inverse (5b.2). In `make_canonical` the discrete logs `a1, b1` to base `i`
+//! The reference uses PARI's Weil pairing; our biextension
+//! [`weil`](crate::ec::pairing::weil) is its inverse (5b.2). In `make_canonical` the discrete logs `a1, b1` to base `i`
 //! therefore come out negated mod 4 - but the basis is built from
 //! `d1 = c1·b1 = inv(a1)·b1`, and the two negations cancel (`inv(-a1)·(-b1) =
 //! inv(a1)·b1`), and the pairing-fixup compares `e(U1,U2)` to `e(V1,V2)` (a
@@ -17,7 +17,7 @@
 //! canonical basis and change matrix exactly.
 
 use crate::ec::jacobian::{jac_add, jac_dbl};
-use crate::ec::pairing::weil;
+use crate::ec::pairing::weil_ratio;
 use crate::ec::{EcCurve, JacPoint};
 use crate::{Fp2, FpBackend};
 
@@ -29,13 +29,30 @@ fn last_four_torsion<L: FpBackend>(a: &Fp2<L>) -> JacPoint<L> {
     JacPoint::new(Fp2::<L>::one().neg(), y, Fp2::<L>::one())
 }
 
-/// Discrete log to base `i` modulo 4: the `e ∈ {0,1,2,3}` with `iᵉ = w`.
-fn dlog_base_i<L: FpBackend>(w: &Fp2<L>) -> Option<u8> {
+/// Discrete log to base `i` modulo 4 of the fraction `num / den`: the
+/// `e ∈ {0,1,2,3}` with `iᵉ den = num`, compared without an inversion.
+/// `None` for a vanishing denominator, where the pairing value is zero.
+fn dlog_base_i<L: FpBackend>(w: &(Fp2<L>, Fp2<L>)) -> Option<u8> {
+    let (num, den) = w;
+    if bool::from(den.ct_is_zero()) {
+        return None;
+    }
     let i = Fp2::<L>::i_element();
     let pows = [Fp2::<L>::one(), i.clone(), Fp2::<L>::one().neg(), i.neg()];
     pows.iter()
-        .position(|p| bool::from(w.ct_equal(p)))
+        .position(|p| bool::from(num.ct_equal(&den.mul(p))))
         .map(|e| e as u8)
+}
+
+/// Whether two pairing values given as fractions are equal; a fraction with
+/// a vanishing numerator or denominator stands for zero, as in `weil`.
+fn ratio_eq<L: FpBackend>(a: &(Fp2<L>, Fp2<L>), b: &(Fp2<L>, Fp2<L>)) -> bool {
+    let zero = |f: &(Fp2<L>, Fp2<L>)| bool::from(f.0.ct_is_zero()) || bool::from(f.1.ct_is_zero());
+    match (zero(a), zero(b)) {
+        (true, true) => true,
+        (false, false) => bool::from(a.0.mul(&b.1).ct_equal(&b.0.mul(&a.1))),
+        _ => false,
+    }
 }
 
 /// `[d]·P` for a small `d ∈ {0,1,2,3}` (square-and-add by hand).
@@ -53,10 +70,15 @@ fn jac_sub<L: FpBackend>(a: &JacPoint<L>, b: &JacPoint<L>, curve: &EcCurve<L>) -
     jac_add(a, &b.neg(), curve)
 }
 
-/// `e_4(U, V)` (biextension `weil`, = PARI's inverse) for full points `U, V`.
-fn weil4<L: FpBackend>(u: &JacPoint<L>, v: &JacPoint<L>, curve: &mut EcCurve<L>) -> Fp2<L> {
+/// `e_4(U, V)` (biextension `weil`, = PARI's inverse) for full points `U, V`,
+/// as the fraction `(num, den)` of [`weil_ratio`].
+pub(crate) fn weil4<L: FpBackend>(
+    u: &JacPoint<L>,
+    v: &JacPoint<L>,
+    curve: &mut EcCurve<L>,
+) -> (Fp2<L>, Fp2<L>) {
     let uv = jac_add(u, &v.neg(), curve);
-    weil(2, &u.to_xz(), &v.to_xz(), &uv.to_xz(), curve)
+    weil_ratio(2, &u.to_xz(), &v.to_xz(), &uv.to_xz(), curve)
 }
 
 /// Canonical 4-torsion basis from an `E[4]` basis `(p, q)`
@@ -99,11 +121,59 @@ pub fn make_canonical<L: FpBackend>(
 
     // preserve_pairing: fix the sign so e(U1, U2) = e(V1, V2) = e(P, Q).
     let e4 = weil4(p, q, curve);
-    if !bool::from(weil4(&u1, &u2, curve).ct_equal(&e4)) {
+    if !ratio_eq(&weil4(&u1, &u2, curve), &e4) {
         u2 = u2.neg();
         m[0][1] = (4 - m[0][1]) & 3;
         m[1][1] = (4 - m[1][1]) & 3;
     }
 
     Some((u1, u2, m))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{dlog_base_i, ratio_eq};
+    use crate::{Fp2, P324_3 as P};
+
+    fn f(v: u64) -> Fp2<P> {
+        Fp2::<P>::from_small(v)
+    }
+
+    /// A pairing value given as a fraction with a vanishing denominator or
+    /// numerator is no fourth root of unity: no logarithm, whatever the
+    /// other part.
+    #[test]
+    fn dlog_refuses_a_zero_denominator_and_a_zero_numerator() {
+        let i = Fp2::<P>::i_element();
+        for (e, root) in [f(1), i.clone(), f(1).neg(), i.neg()].iter().enumerate() {
+            // the same value over the denominators 1 and 7
+            assert_eq!(dlog_base_i(&(root.clone(), f(1))), Some(e as u8));
+            assert_eq!(dlog_base_i(&(root.mul(&f(7)), f(7))), Some(e as u8));
+            assert_eq!(dlog_base_i(&(root.clone(), f(0))), None);
+        }
+        assert_eq!(dlog_base_i(&(f(0), f(1))), None);
+        assert_eq!(dlog_base_i(&(f(0), f(0))), None);
+        // not a root of unity
+        assert_eq!(dlog_base_i(&(f(2), f(1))), None);
+    }
+
+    /// Fractions compare by cross-multiplication, and a fraction with a
+    /// zero part stands for zero as `weil` returns it: equal to another
+    /// such fraction only, never to a value.
+    #[test]
+    fn ratio_eq_keeps_zero_apart_from_every_value() {
+        let i = Fp2::<P>::i_element();
+        assert!(ratio_eq(&(i.clone(), f(1)), &(i.mul(&f(5)), f(5))));
+        assert!(!ratio_eq(&(i.clone(), f(1)), &(i.neg(), f(1))));
+        let zeros = [(f(0), f(1)), (f(1), f(0)), (f(0), f(0))];
+        for z in &zeros {
+            for w in &zeros {
+                assert!(ratio_eq(z, w));
+            }
+            for value in [(f(1), f(1)), (i.clone(), f(3))] {
+                assert!(!ratio_eq(z, &value));
+                assert!(!ratio_eq(&value, z));
+            }
+        }
+    }
 }

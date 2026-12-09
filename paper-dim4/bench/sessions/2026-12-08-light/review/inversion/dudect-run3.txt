@@ -1,0 +1,31 @@
+
+running 13 benches
+bench control_early_exit         seeded with 0x9b68388f5f34042d
+bench control_early_exit         ... : n == +0.061M, max t = +589.60624, max tau = +2.39064, (5/tau)^2 = 4
+bench divsteps_level1            seeded with 0xf0bad90584800489
+bench divsteps_level1            ... : n == +0.099M, max t = -25.43701, max tau = -0.08089, (5/tau)^2 = 3820
+bench divsteps_level1_fixed_one  seeded with 0x39ce839218f0a6a3
+bench divsteps_level1_fixed_one  ... : n == +0.099M, max t = -45.19983, max tau = -0.14392, (5/tau)^2 = 1206
+bench divsteps_level1_fixed_zero seeded with 0x3c5f49e858bd5724
+bench divsteps_level1_fixed_zero ... : n == +0.099M, max t = -44.37645, max tau = -0.14111, (5/tau)^2 = 1255
+bench divsteps_level3            seeded with 0xe4f6e8b9948f82d7
+bench divsteps_level3            ... : n == +0.098M, max t = -34.26786, max tau = -0.10942, (5/tau)^2 = 2087
+bench divsteps_level3_fixed_one  seeded with 0x213263f729a18441
+bench divsteps_level3_fixed_one  ... : n == +0.098M, max t = -31.43324, max tau = -0.10031, (5/tau)^2 = 2484
+bench divsteps_level3_fixed_zero seeded with 0xeca32f15c5fe4013
+bench divsteps_level3_fixed_zero ... : n == +0.098M, max t = -10.48990, max tau = -0.03350, (5/tau)^2 = 22281
+bench divsteps_level5            seeded with 0x6b928d99b18529a7
+bench divsteps_level5            ... : n == +0.098M, max t = -19.96101, max tau = -0.06383, (5/tau)^2 = 6135
+bench divsteps_level5_fixed_one  seeded with 0xe9b094393fbe389c
+bench divsteps_level5_fixed_one  ... : n == +0.097M, max t = +19.22279, max tau = +0.06170, (5/tau)^2 = 6567
+bench divsteps_level5_fixed_zero seeded with 0x35327ef7b05f039b
+bench divsteps_level5_fixed_zero ... : n == +0.097M, max t = -30.96473, max tau = -0.09938, (5/tau)^2 = 2531
+bench exponentiation_level1      seeded with 0x7cc2941a1fbb7cad
+bench exponentiation_level1      ... : n == +0.100M, max t = -1.78930, max tau = -0.00566, (5/tau)^2 = 779975
+bench exponentiation_level3      seeded with 0xceddfc04d2d6b677
+bench exponentiation_level3      ... : n == +0.100M, max t = -2.85668, max tau = -0.00904, (5/tau)^2 = 306050
+bench exponentiation_level5      seeded with 0xc13be9b3218b4554
+bench exponentiation_level5      ... : n == +0.093M, max t = +1.55045, max tau = +0.00508, (5/tau)^2 = 970308
+
+dudect benches complete
+

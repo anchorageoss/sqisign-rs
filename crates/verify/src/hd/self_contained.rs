@@ -22,7 +22,6 @@
 use alloc::vec::Vec;
 
 use crate::ec::jacobian::{jac_add, jac_dbl};
-use crate::ec::pairing::weil;
 use crate::ec::{EcCurve, JacPoint};
 use crate::fp::{Fp2, FpBackend};
 
@@ -34,10 +33,11 @@ use crate::hd::arith::{hadamard, pointwise_square};
 use crate::hd::basis::canonical_hints;
 use crate::hd::canonical::make_canonical;
 use crate::hd::chain::middle_codomain_matches;
-use crate::hd::challenge::{jac_dbl_iter, recover_challenge_prof};
+use crate::hd::challenge::{jac_dbl_iter, recover_challenge_light_prof, recover_challenge_prof};
 use crate::hd::field::inv_checked;
 use crate::hd::gluing_chain::{
-    jac_mul_w, point_matrix_product_k_fixed, FixedBase, KaniGluingChainHalf, TuplePoint4,
+    jac_mul_w, point_matrix_product_k_fixed, point_matrix_product_k_fixed_paired, FixedBase,
+    KaniGluingChainHalf, TuplePoint4,
 };
 use crate::hd::goodness::is_good_degree;
 use crate::hd::hd_verify::HdReject;
@@ -96,6 +96,19 @@ pub struct HdVerifyOptions {
     pub kernel_points: KernelPoints,
     /// The half-chains computed.
     pub half_chains: HalfChains,
+    /// The lighter forms of the computations outside the chain: the
+    /// challenge recovery from the ladder's final state, the kernel
+    /// generators from two of them, x-only ladders and orbit constants in
+    /// the image check. The accepted set does not change: `(P, Q)` on the
+    /// challenge curve is determined up to a common sign, under which the
+    /// verdict is the same. `false` is the verifier as first measured.
+    pub light: bool,
+    /// Leave the primality of `2^e - q` to the signer: the verifier keeps
+    /// `q < 2^e` and `2^e - q = 1 mod 4`, and Cornacchia's algorithm checks
+    /// `a1^2 + a2^2 = 2^e - q` on its output. Beyond what the verifier with
+    /// the test accepts, this accepts only signatures with a composite
+    /// `2^e - q` on which Cornacchia's algorithm still succeeds.
+    pub skip_primality: bool,
 }
 
 /// How many half-chains the verifier computes.
@@ -164,12 +177,6 @@ pub struct HdSignature<'a, L: FpBackend> {
 
 // small helpers (mirroring the validated tests)
 
-/// `e_4(U,V)` (biextension `weil`, PARI's inverse).
-fn weil4<L: HdLevel>(u: &JacPoint<L>, v: &JacPoint<L>, c: &mut EcCurve<L>) -> Fp2<L> {
-    let uv = jac_add(u, &v.neg(), c);
-    weil(2, &u.to_xz(), &v.to_xz(), &uv.to_xz(), c)
-}
-
 fn m0_from_canon(mt: &[[u8; 2]; 2], mu: &[[u8; 2]; 2]) -> [[u8; 4]; 4] {
     [
         [mt[0][0], 0, mt[1][0], 0],
@@ -186,7 +193,8 @@ fn dim1_null<L: HdLevel>(u1: &JacPoint<L>) -> Option<[Fp2<L>; 2]> {
     if bool::from(u1.z.ct_is_zero()) {
         return None;
     }
-    let (x, _) = crate::hd::basis::jac_to_affine(u1);
+    // the affine x alone: one inversion
+    let x = u1.x.mul(&u1.z.sqr().inv());
     Some(
         ThetaStructureDim1::<L>::from_torsion(&x, &Fp2::<L>::one())
             .null()
@@ -224,6 +232,8 @@ struct Setup<L: FpBackend> {
     /// The image points the third component of `F` is compared with: the
     /// explicit path's option, `None` elsewhere.
     bound: Option<BoundImages<L>>,
+    /// The lighter forms of the setup computations (lab).
+    light: bool,
 }
 
 /// The data of the comparison of `F`'s third component with the image
@@ -240,6 +250,11 @@ struct BoundImages<L: FpBackend> {
 /// `B_Kpp = kernel_basis(M, e1, R_com, S_com, φR, lamb·φS)` (modulus `2^(e1+2)=2^70`).
 fn b_kpp<L: HdLevel>(s: &Setup<L>, m_full: &[[W; 8]; 8]) -> [TuplePoint4<L>; 4] {
     let mask = W::mask(s.r);
+    if s.light {
+        return point_matrix_product_k_fixed_paired(
+            m_full, &s.tables, s.lambda, mask, &s.e_com, &s.e_chal,
+        );
+    }
     point_matrix_product_k_fixed(m_full, &s.tables, s.lambda, mask, &s.e_com, &s.e_chal)
 }
 
@@ -328,6 +343,7 @@ fn eval_f2_dual<L: HdLevel>(
     chain2: &KaniGluingChainHalf<L>,
     codomains2: &[ThetaPointDim4<L>],
     y: &ThetaPointDim4<L>,
+    light: bool,
 ) -> Option<TuplePoint4<L>> {
     let n = codomains2.len() + 1; // total F2_dual dim-4 steps (1 gluing + n-1 plain)
     let mut coords: [Fp2<L>; 16] = y.coords().clone();
@@ -344,7 +360,10 @@ fn eval_f2_dual<L: HdLevel>(
         }
         // The dual-step weights as products of the other coordinates of the
         // codomain null (1/C up to a common scalar), no inversion.
-        let inv: [Fp2<L>; 16] = crate::hd::field::products_of_others(cprev);
+        let inv: [Fp2<L>; 16] = light
+            .then(|| crate::hd::field::products_of_others_pi(cprev))
+            .flatten()
+            .unwrap_or_else(|| crate::hd::field::products_of_others(cprev));
         let hs = hadamard(&pointwise_square(&coords));
         let prod: [Fp2<L>; 16] = core::array::from_fn(|t| hs[t].mul(&inv[t]));
         coords = hadamard(&prod); // hadamard = true
@@ -361,6 +380,7 @@ fn two_half_image_of<L: HdLevel>(
     sc1: &StrategyChain<L>,
     chain2: &KaniGluingChainHalf<L>,
     sc2: &StrategyChain<L>,
+    light: bool,
 ) -> Option<TuplePoint4<L>> {
     let id = JacPoint::<L>::identity();
     let t4 = TuplePoint4::new(t.clone(), id.clone(), id.clone(), id);
@@ -373,7 +393,7 @@ fn two_half_image_of<L: HdLevel>(
         pt = apply_plain_image_checked(inv, &pt)?;
     }
     // F2 = F2_dual.dual(): pt is on C1 = Hadamard(C2).
-    eval_f2_dual(chain2, &sc2.codomains, &pt)
+    eval_f2_dual(chain2, &sc2.codomains, &pt, light)
 }
 
 /// Stage 6 - the HD-image check. Evaluate `T = (P_com, 0, 0, 0)` through
@@ -386,7 +406,7 @@ fn hd_image_check<L: HdLevel>(
     chain2: &KaniGluingChainHalf<L>,
     sc2: &StrategyChain<L>,
 ) -> Option<bool> {
-    let image_of = |t: &JacPoint<L>| two_half_image_of(t, chain1, sc1, chain2, sc2);
+    let image_of = |t: &JacPoint<L>| two_half_image_of(t, chain1, sc1, chain2, sc2, s.light);
     let ft = image_of(&s.p_com)?;
     let a1p = jac_mul_w(&s.p_com, &s.a1, &s.e_com);
     let a2p = jac_mul_w(&s.p_com, &s.a2, &s.e_com);
@@ -447,7 +467,7 @@ fn image_matches<L: HdLevel>(ft: &TuplePoint4<L>, a1p: &JacPoint<L>, a2p: &JacPo
 /// Returns `None` if challenge/response recovery fails or the norm equation has
 /// no solution (a malformed/forged `q`).
 fn build_setup<L: HdLevel>(sig: &HdSignature<L>) -> Result<Setup<L>, HdReject> {
-    build_setup_prof(sig, true, &mut NoProfiler)
+    build_setup_prof(sig, true, false, false, &mut NoProfiler)
 }
 
 /// [`build_setup`] with a [`Profiler`]: the challenge and response recovery
@@ -457,6 +477,8 @@ fn build_setup<L: HdLevel>(sig: &HdSignature<L>) -> Result<Setup<L>, HdReject> {
 fn build_setup_prof<L: HdLevel, P: Profiler>(
     sig: &HdSignature<L>,
     check_hints: bool,
+    light: bool,
+    skip_primality: bool,
     prof: &mut P,
 ) -> Result<Setup<L>, HdReject> {
     let t0 = prof.now();
@@ -473,13 +495,23 @@ fn build_setup_prof<L: HdLevel, P: Profiler>(
         }
     }
     prof.sub_add(16, prof.now() - t0);
-    let chal = recover_challenge_prof::<L, P>(
-        &sig.a_pk,
-        sig.hint_pk_p,
-        sig.hint_pk_q,
-        sig.chal_limbs,
-        prof,
-    )
+    let chal = if light {
+        recover_challenge_light_prof::<L, P>(
+            &sig.a_pk,
+            sig.hint_pk_p,
+            sig.hint_pk_q,
+            sig.chal_limbs,
+            prof,
+        )
+    } else {
+        recover_challenge_prof::<L, P>(
+            &sig.a_pk,
+            sig.hint_pk_p,
+            sig.hint_pk_q,
+            sig.chal_limbs,
+            prof,
+        )
+    }
     .ok_or(HdReject::ChallengeRecovery)?;
     // e(P, Q) of exact order 2^r: its 2^(r-1)-th power is -1.
     let tp = prof.now();
@@ -516,12 +548,23 @@ fn build_setup_prof<L: HdLevel, P: Profiler>(
     // The goodness test, before Cornacchia: q < 2^e and 2^e - q a probable
     // prime congruent to 1 modulo 4.
     let ts = prof.now();
-    if !is_good_degree(L::E_EMBED, &sig.q) {
+    let good = if skip_primality {
+        crate::hd::goodness::is_admissible_degree(L::E_EMBED, &sig.q)
+    } else {
+        is_good_degree(L::E_EMBED, &sig.q)
+    };
+    if !good {
         return Err(HdReject::DegreeNotGood);
     }
     let tg = prof.now();
     prof.sub_add(17, tg - ts);
-    let (a1u, a2u) = norm_equation_2f_minus_q(L::E_EMBED, &sig.q).ok_or(HdReject::NormEquation)?;
+    // Without the primality test the norm equation is the goodness test:
+    // a degree for which Cornacchia's algorithm finds no a1, a2 is not good.
+    let (a1u, a2u) = norm_equation_2f_minus_q(L::E_EMBED, &sig.q).ok_or(if skip_primality {
+        HdReject::DegreeNotGood
+    } else {
+        HdReject::NormEquation
+    })?;
     prof.sub_add(11, prof.now() - tg);
     let a1 = a1u.low_w();
     let a2 = a2u.low_w();
@@ -546,7 +589,7 @@ fn build_setup_prof<L: HdLevel, P: Profiler>(
     let t3 = prof.now();
     prof.add(SLOT_SETUP, t3 - t1);
 
-    let setup = assemble_setup(
+    let mut setup = assemble_setup(
         e_com,
         e_chal,
         p_com,
@@ -562,6 +605,7 @@ fn build_setup_prof<L: HdLevel, P: Profiler>(
         L::R,
         L::E1,
     )?;
+    setup.light = light;
     let t4 = prof.now();
     prof.add(SLOT_SETUP, t4 - t3);
     prof.sub_add(12, t4 - t3);
@@ -611,7 +655,15 @@ fn assemble_setup<L: HdLevel>(
     let (u1, _u2, mu) = make_canonical(&r2_4, &s2_4, &mut e_chal).ok_or(HdReject::CanonicalChal)?;
 
     // e_4(T1, T2) is inverted: a vanishing value is no pairing of a basis
-    let e4 = inv_checked(&weil4(&t1, &t2, &mut e_com)).ok_or(HdReject::CanonicalCom)?;
+    // 1 / e_4(T1, T2) from the pairing as a fraction: one inversion, and a
+    // vanishing numerator or denominator is no pairing of a basis
+    let (w_num, w_den) = crate::hd::canonical::weil4(&t1, &t2, &mut e_com);
+    if bool::from(w_den.ct_is_zero()) {
+        return Err(HdReject::CanonicalCom);
+    }
+    let e4 = inv_checked(&w_num)
+        .ok_or(HdReject::CanonicalCom)?
+        .mul(&w_den);
     let zero12 = product_theta_dim2(
         &dim1_null(&t1).ok_or(HdReject::CanonicalCom)?,
         &dim1_null(&u1).ok_or(HdReject::CanonicalChal)?,
@@ -638,6 +690,7 @@ fn assemble_setup<L: HdLevel>(
         r,
         e1,
         bound: None,
+        light: false,
     })
 }
 
@@ -746,7 +799,7 @@ fn hd_verify_prof<L: HdLevel, P: Profiler>(
     opts: &HdVerifyOptions,
     prof: &mut P,
 ) -> (Result<(), HdReject>, HdVerifyReport) {
-    let setup = match build_setup_prof(sig, true, prof) {
+    let setup = match build_setup_prof(sig, true, opts.light, opts.skip_primality, prof) {
         Ok(s) => s,
         Err(e) => return (Err(e), HdVerifyReport::default()),
     };
@@ -762,7 +815,7 @@ pub fn hd_verify_without_hint_check<L: HdLevel>(
     sig: &HdSignature<L>,
     opts: &HdVerifyOptions,
 ) -> Result<(), HdReject> {
-    let setup = build_setup_prof(sig, false, &mut NoProfiler)?;
+    let setup = build_setup_prof(sig, false, opts.light, opts.skip_primality, &mut NoProfiler)?;
     self_derived_check(&setup, opts, &mut NoProfiler).0
 }
 
@@ -840,7 +893,7 @@ pub fn hd_image<L: HdLevel>(
     for inv in &sc1.image_precomp {
         pt = apply_plain_image_checked(inv, &pt)?;
     }
-    let ft = eval_f2_dual(&chain2, &sc2.codomains, &pt)?;
+    let ft = eval_f2_dual(&chain2, &sc2.codomains, &pt, s.light)?;
     let a1p = jac_mul_w(&s.p_com, &s.a1, &s.e_com);
     let a2p = jac_mul_w(&s.p_com, &s.a2, &s.e_com);
     Some((ft, a1p, a2p))
@@ -911,10 +964,12 @@ fn one_half_check<L: HdLevel, P: Profiler>(
     if !matches {
         return (Err(HdReject::MiddleCodomainMismatch), report);
     }
-    let image_ok = one_half_image(s, &chain1, &sc1)
+    let image_ok = one_half_image_prof(s, &chain1, &sc1, prof)
         .map(|(ft, a1p, a2p)| {
             image_matches(&ft, &a1p, &a2p)
-                && bound_images_match(s, &ft, |t| one_half_image_of(t, &chain1, &sc1))
+                && bound_images_match(s, &ft, |t| {
+                    one_half_image_of(t, &chain1, &sc1, s.light, &mut NoProfiler)
+                })
         })
         .unwrap_or(false);
     prof.add(SLOT_IMAGE, prof.now() - t2);
@@ -928,18 +983,27 @@ fn one_half_check<L: HdLevel, P: Profiler>(
 /// alone: the point through `F1`, [`VARPI`], then the dual of `F1` (its
 /// plain steps in reverse, then its splitting). The result is `F` of the
 /// point up to the sign of each component.
-fn one_half_image_of<L: HdLevel>(
+fn one_half_image_of<L: HdLevel, P: Profiler>(
     t: &JacPoint<L>,
     chain1: &KaniGluingChainHalf<L>,
     sc1: &StrategyChain<L>,
+    light: bool,
+    prof: &mut P,
 ) -> Option<TuplePoint4<L>> {
     let id = JacPoint::<L>::identity();
     let t4 = TuplePoint4::new(t.clone(), id.clone(), id.clone(), id);
+    let t = prof.now();
     let mut pt = chain1.evaluate(&t4)?;
+    let u = prof.now();
+    prof.sub_add(18, u - t);
     for inv in &sc1.image_precomp {
         pt = apply_plain_image_checked(inv, &pt)?;
     }
-    eval_f2_dual(chain1, &sc1.codomains, &permute_varpi(&pt))
+    let t = prof.now();
+    prof.sub_add(19, t - u);
+    let ft = eval_f2_dual(chain1, &sc1.codomains, &permute_varpi(&pt), light)?;
+    prof.sub_add(20, prof.now() - t);
+    Some(ft)
 }
 
 /// [`one_half_image_of`] on `T = (P_com, 0, 0, 0)`, with `[a_1] P_com` and
@@ -950,9 +1014,35 @@ fn one_half_image<L: HdLevel>(
     chain1: &KaniGluingChainHalf<L>,
     sc1: &StrategyChain<L>,
 ) -> Option<(TuplePoint4<L>, JacPoint<L>, JacPoint<L>)> {
-    let ft = one_half_image_of(&s.p_com, chain1, sc1)?;
-    let a1p = jac_mul_w(&s.p_com, &s.a1, &s.e_com);
-    let a2p = jac_mul_w(&s.p_com, &s.a2, &s.e_com);
+    one_half_image_prof(s, chain1, sc1, &mut NoProfiler)
+}
+
+#[allow(clippy::type_complexity)]
+fn one_half_image_prof<L: HdLevel, P: Profiler>(
+    s: &Setup<L>,
+    chain1: &KaniGluingChainHalf<L>,
+    sc1: &StrategyChain<L>,
+    prof: &mut P,
+) -> Option<(TuplePoint4<L>, JacPoint<L>, JacPoint<L>)> {
+    let ft = one_half_image_of(&s.p_com, chain1, sc1, s.light, prof)?;
+    let u = prof.now();
+    let (a1p, a2p) = if s.light {
+        // The image condition compares x-coordinates only: x-only ladders,
+        // returned as Jacobian triples (X Z : 1 : Z) with the same affine x.
+        let mut e = s.e_com.clone();
+        let base = s.p_com.to_xz();
+        let lift = |k: &W, e: &mut EcCurve<L>| {
+            let p = crate::ec::point::ec_mul(&base, &k.0, s.r as usize, e);
+            JacPoint::new(p.x.mul(&p.z), Fp2::<L>::one(), p.z)
+        };
+        (lift(&s.a1, &mut e), lift(&s.a2, &mut e))
+    } else {
+        (
+            jac_mul_w(&s.p_com, &s.a1, &s.e_com),
+            jac_mul_w(&s.p_com, &s.a2, &s.e_com),
+        )
+    };
+    prof.sub_add(21, prof.now() - u);
     Some((ft, a1p, a2p))
 }
 
@@ -989,8 +1079,8 @@ pub fn hd_dual_images<L: HdLevel>(
     let (chain1, sc1, _) = run_half(&s, &m1, &mg1, false, KernelPoints::Four, &mut NoProfiler)?;
     let (chain2, sc2, _) = run_half(&s, &m2, &mg2, true, KernelPoints::Four, &mut NoProfiler)?;
     Some((
-        eval_f2_dual(&chain2, &sc2.codomains, y),
-        eval_f2_dual(&chain1, &sc1.codomains, &permute_varpi(y)),
+        eval_f2_dual(&chain2, &sc2.codomains, y, s.light),
+        eval_f2_dual(&chain1, &sc1.codomains, &permute_varpi(y), s.light),
     ))
 }
 

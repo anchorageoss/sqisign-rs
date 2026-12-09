@@ -58,6 +58,7 @@
 //! caller's.
 
 use super::*;
+use crate::ec::pairing::weil;
 use crate::hd::challenge::jac_dbl_iter;
 
 /// The largest `e` of [`hd_verify_explicit`]: `r = e/2 + 2` leaves one bit
@@ -97,6 +98,9 @@ pub struct HdExplicit<L: FpBackend> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HdExplicitOptions {
     /// The kernel points and the half-chains, as for a compact signature.
+    /// The lab options `light` and `skip_primality` are not read here: this
+    /// entry recovers no challenge and tests no degree, and its chain runs
+    /// in the default forms.
     pub chain: HdVerifyOptions,
     /// Test the orders of the four points and the two pairings. `true` by
     /// default.

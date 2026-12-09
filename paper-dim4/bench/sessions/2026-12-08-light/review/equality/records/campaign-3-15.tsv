@@ -1,0 +1,115 @@
+class	3	15	honest	1	0
+verdict	3	15	honest	ACCEPTED	1
+verifier	3	15	honest	published	1	0	0	2569
+verifier	3	15	honest	light	1	0	0	2569
+verifier	3	15	honest	light-noprime	1	0	0	2569
+class	3	15	sig-bit	1696	10
+verdict	3	15	sig-bit	DegreeNotGood	258
+verdict	3	15	sig-bit	MalformedInput	10
+verdict	3	15	sig-bit	MiddleCodomainMismatch	406
+verdict	3	15	sig-bit	NonCanonicalHint	1016
+verdict	3	15	sig-bit	ResponseRecovery	6
+verifier	3	15	sig-bit	published	0	0	0	911470
+verifier	3	15	sig-bit	light	0	0	0	911470
+verifier	3	15	sig-bit	light-noprime	0	0	0	911470
+class	3	15	pk-bit	1040	17
+verdict	3	15	pk-bit	ChallengeRecovery	124
+verdict	3	15	pk-bit	MalformedInput	17
+verdict	3	15	pk-bit	NonCanonicalHint	899
+verifier	3	15	pk-bit	published	0	0	0	0
+verifier	3	15	pk-bit	light	0	0	0	0
+verifier	3	15	pk-bit	light-noprime	0	0	0	0
+class	3	15	msg-bit	33	0
+verdict	3	15	msg-bit	MiddleCodomainMismatch	33
+verifier	3	15	msg-bit	published	0	0	0	74085
+verifier	3	15	msg-bit	light	0	0	0	74085
+verifier	3	15	msg-bit	light-noprime	0	0	0	74085
+class	3	15	acom-bit+canonical-hints	1006	0
+verdict	3	15	acom-bit+canonical-hints	ResponseRecovery	1006
+verifier	3	15	acom-bit+canonical-hints	published	0	0	0	0
+verifier	3	15	acom-bit+canonical-hints	light	0	0	0	0
+verifier	3	15	acom-bit+canonical-hints	light-noprime	0	0	0	0
+class	3	15	acom-bit, hint check off	1006	0
+verdict	3	15	acom-bit, hint check off	ResponseRecovery	1006
+verifier	3	15	acom-bit, hint check off	published	0	0	0	0
+verifier	3	15	acom-bit, hint check off	light	0	0	0	0
+verifier	3	15	acom-bit, hint check off	light-noprime	0	0	0	0
+class	3	15	apk-bit+canonical-hints	1007	0
+verdict	3	15	apk-bit+canonical-hints	ChallengeRecovery	1007
+verifier	3	15	apk-bit+canonical-hints	published	0	0	0	0
+verifier	3	15	apk-bit+canonical-hints	light	0	0	0	0
+verifier	3	15	apk-bit+canonical-hints	light-noprime	0	0	0	0
+class	3	15	top-bit	3	0
+verdict	3	15	top-bit	MiddleCodomainMismatch	3
+verifier	3	15	top-bit	published	0	0	0	6735
+verifier	3	15	top-bit	light	0	0	0	6735
+verifier	3	15	top-bit	light-noprime	0	0	0	6735
+class	3	15	top-bit, with the third scalar	4	0
+verdict	3	15	top-bit, with the third scalar	ACCEPTED	1
+verdict	3	15	top-bit, with the third scalar	MiddleCodomainMismatch	3
+verifier	3	15	top-bit, with the third scalar	published	1	0	0	9304
+verifier	3	15	top-bit, with the third scalar	light	1	0	0	9304
+verifier	3	15	top-bit, with the third scalar	light-noprime	1	0	0	9304
+accepted	3	15	top-bit, with the third scalar	sig 15 top bits 111 (c_or_d, b, a)	ACCEPTED	ACCEPTED	ACCEPTED
+class	3	15	negation of some scalars	6	0
+verdict	3	15	negation of some scalars	MiddleCodomainMismatch	6
+verifier	3	15	negation of some scalars	published	0	0	0	13470
+verifier	3	15	negation of some scalars	light	0	0	0	13470
+verifier	3	15	negation of some scalars	light-noprime	0	0	0	13470
+class	3	15	negation	1	0
+verdict	3	15	negation	ACCEPTED	1
+verifier	3	15	negation	published	1	0	0	2569
+verifier	3	15	negation	light	1	0	0	2569
+verifier	3	15	negation	light-noprime	1	0	0	2569
+accepted	3	15	negation	sig 15 negated 111 (c_or_d, b, a)	ACCEPTED	ACCEPTED	ACCEPTED
+class	3	15	both-even	18	0
+verdict	3	15	both-even	ResponseRecovery	18
+verifier	3	15	both-even	published	0	0	0	0
+verifier	3	15	both-even	light	0	0	0	0
+verifier	3	15	both-even	light-noprime	0	0	0	0
+class	3	15	zero-and-one scalars	14	0
+verdict	3	15	zero-and-one scalars	MiddleCodomainMismatch	14
+verifier	3	15	zero-and-one scalars	published	0	0	0	31430
+verifier	3	15	zero-and-one scalars	light	0	0	0	31430
+verifier	3	15	zero-and-one scalars	light-noprime	0	0	0	31430
+class	3	15	other degree	29	0
+verdict	3	15	other degree	DegreeNotGood	2
+verdict	3	15	other degree	GluingBound	4
+verdict	3	15	other degree	MiddleCodomainMismatch	23
+verifier	3	15	other degree	published	0	0	0	57059
+verifier	3	15	other degree	light	0	0	0	57059
+verifier	3	15	other degree	light-noprime	0	0	0	57059
+class	3	15	other degree, scalars (1, 0, 0)	29	0
+verdict	3	15	other degree, scalars (1, 0, 0)	DegreeNotGood	2
+verdict	3	15	other degree, scalars (1, 0, 0)	GluingBound	4
+verdict	3	15	other degree, scalars (1, 0, 0)	MiddleCodomainMismatch	23
+verifier	3	15	other degree, scalars (1, 0, 0)	published	0	0	0	57059
+verifier	3	15	other degree, scalars (1, 0, 0)	light	0	0	0	57059
+verifier	3	15	other degree, scalars (1, 0, 0)	light-noprime	0	0	0	57059
+class	3	15	other degree, random scalars	29	0
+verdict	3	15	other degree, random scalars	DegreeNotGood	2
+verdict	3	15	other degree, random scalars	GluingBound	4
+verdict	3	15	other degree, random scalars	MiddleCodomainMismatch	23
+verifier	3	15	other degree, random scalars	published	0	0	0	57059
+verifier	3	15	other degree, random scalars	light	0	0	0	57059
+verifier	3	15	other degree, random scalars	light-noprime	0	0	0	57059
+class	3	15	random scalars	20	0
+verdict	3	15	random scalars	MiddleCodomainMismatch	19
+verdict	3	15	random scalars	ResponseRecovery	1
+verifier	3	15	random scalars	published	0	0	0	42655
+verifier	3	15	random scalars	light	0	0	0	42655
+verifier	3	15	random scalars	light-noprime	0	0	0	42655
+class	3	15	crafted commitment curve	40	0
+verdict	3	15	crafted commitment curve	MiddleCodomainMismatch	24
+verdict	3	15	crafted commitment curve	NonCanonicalHint	2
+verdict	3	15	crafted commitment curve	ResponseRecovery	14
+verifier	3	15	crafted commitment curve	published	0	0	0	53880
+verifier	3	15	crafted commitment curve	light	0	0	0	53880
+verifier	3	15	crafted commitment curve	light-noprime	0	0	0	53880
+class	3	15	crafted key curve	13	0
+verdict	3	15	crafted key curve	ChallengeRecovery	4
+verdict	3	15	crafted key curve	MiddleCodomainMismatch	7
+verdict	3	15	crafted key curve	NonCanonicalHint	2
+verifier	3	15	crafted key curve	published	0	0	0	15715
+verifier	3	15	crafted key curve	light	0	0	0	15715
+verifier	3	15	crafted key curve	light-noprime	0	0	0	15715

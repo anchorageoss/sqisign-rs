@@ -1,0 +1,21 @@
+# I | bits of every field, both layouts bit-packed and padded once to a whole byte; log2 p = 326, e = 174, r = 89, one F_p^2 element in whole bytes = 82
+layout,field,bits
+compact,A_com,652
+compact,(q - 3)/4,172
+compact,a,89
+compact,b,89
+compact,c_or_d,89
+compact,hints of E_com,16
+compact,padding,5
+compact,total bits,1107
+compact,total bytes,139
+compact,public key bytes,84
+uncompressed,A_com,652
+uncompressed,(q - 3)/4,172
+uncompressed,x(R1),652
+uncompressed,x(R2),652
+uncompressed,signs of y(R1) and y(R2),2
+uncompressed,padding,6
+uncompressed,total bits,2130
+uncompressed,total bytes,267
+uncompressed,total bytes with every field in whole bytes (three F_p^2 elements, q, one byte of signs),269

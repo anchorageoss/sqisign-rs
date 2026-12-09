@@ -1,0 +1,12 @@
+   Compiling sqisign-verify v0.7.0 (/home/user/sqisign-rs/crates/verify)
+   Compiling sqisign-rs v0.7.0 (/home/user/sqisign-rs/crates/sqisign-rs)
+    Finished `release` profile [optimized] target(s) in 1m 07s
+     Running tests/hd_explicit.rs 
+
+running 1 test
+composite n = a1^2 + a2^2 accepted by sum_of_two_squares; an isogeny of degree 2^174 - n verifies through the explicit entry: 12 runs over 6 option sets accepted, and the run with the third component compared accepted
+test zz_composite_sum_the_two_squares_routine_accepts ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.38s
+
+9c579ad46cfa28bb1fa3198a6e735981eca0559d

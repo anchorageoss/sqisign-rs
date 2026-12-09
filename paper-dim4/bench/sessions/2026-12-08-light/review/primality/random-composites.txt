@@ -1,0 +1,7 @@
+e = 174: 1000000 random composite n = 1 mod 4 with 174 bits: accepted 0, no base below 1000 0, the base's power does not square to -1 1000000, a root of -1 and no two squares 0; 16826 probable primes met on the way, all accepted
+e = 264: 1000000 random composite n = 1 mod 4 with 264 bits: accepted 0, no base below 1000 0, the base's power does not square to -1 1000000, a root of -1 and no two squares 0; 11206 probable primes met on the way, all accepted
+e = 346: 1000000 random composite n = 1 mod 4 with 346 bits: accepted 0, no base below 1000 0, the base's power does not square to -1 1000000, a root of -1 and no two squares 0; 8357 probable primes met on the way, all accepted
+
+real	0m44.053s
+user	5m54.603s
+sys	0m0.128s

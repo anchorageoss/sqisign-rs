@@ -1,0 +1,32 @@
+Tests at the branch head (crates as at 7036dde; later commits touch only
+paper-dim4), release, against main at 3ec7ce3. passed / failed / ignored.
+
+                                                               main      branch
+cargo test -p sqisign-verify -p sqisign-rs --release           103/0/3   104/0/3
+  the same with --features compact                             166/0/3   173/0/3
+cargo test -p sqisign-kat --release --test kat                 3/0/0     3/0/0
+  the same with SQISIGN_FORCE_PORTABLE=1                       3/0/0     3/0/0
+
+The seven more with compact: the three of tests/light.rs (Paulo) and four
+unit tests added in 7036dde (the step count of the division steps, which is
+the one more without compact; the zero cases of dlog_base_i, of ratio_eq
+and of ladder3pt_state). Every test of main is still there and passes.
+
+Paulo's list:
+cargo test --release -p sqisign-rs --features compact --test light
+  --test one_half --test two_point --test compact_rejections
+  --test compact_roundtrip --test compact_vectors                 26/0/0
+the same with --features "compact sqisign-verify/divstep-inv"     26/0/0
+cargo test --release -p sqisign-kat
+  --features sqisign-verify/divstep-inv                           6/0/0
+
+Known-answer vectors: COMPACT_VECTORS_OUT=sqisignhd-harness/round3/Data
+cargo test -p sqisign-rs --features compact --release --test compact_vectors
+regenerates the committed vectors; git diff on that directory is empty.
+
+Also clean: cargo fmt --check --all; cargo clippy --workspace -- -D warnings;
+cargo clippy -p sqisign-verify -p sqisign-rs --all-targets --features compact
+-- -D warnings, and the same with sqisign-verify/divstep-inv; cargo check
+-p sqisign-verify --target thumbv7em-none-eabihf, and the same with
+--features divstep-inv; cargo check --workspace; cargo doc --workspace
+--no-deps with RUSTDOCFLAGS="-D warnings".

@@ -1,0 +1,43 @@
+
+running 19 benches
+bench control_early_exit         seeded with 0x961beb1677245d28
+bench control_early_exit         ... : n == +0.099M, max t = +492.40284, max tau = +1.56337, (5/tau)^2 = 10
+bench divsteps_core_level1       seeded with 0x13e64d2baee7c2a3
+bench divsteps_core_level1       ... : n == +0.053M, max t = +1.43902, max tau = +0.00626, (5/tau)^2 = 637877
+bench divsteps_core_level3       seeded with 0xcf5c78ef8471f7f2
+bench divsteps_core_level3       ... : n == +0.099M, max t = +2.15921, max tau = +0.00685, (5/tau)^2 = 533050
+bench divsteps_core_level5       seeded with 0x1c51ad6db1f2863b
+bench divsteps_core_level5       ... : n == +0.019M, max t = +1.38758, max tau = +0.01017, (5/tau)^2 = 241523
+bench divsteps_level1            seeded with 0xdbe0cf7ad62601c0
+bench divsteps_level1            ... : n == +0.038M, max t = -1.40056, max tau = -0.00719, (5/tau)^2 = 484230
+bench divsteps_level1_fixed_one  seeded with 0x48efb335a1d4c04c
+bench divsteps_level1_fixed_one  ... : n == +0.099M, max t = -2.03211, max tau = -0.00645, (5/tau)^2 = 600991
+bench divsteps_level1_fixed_zero seeded with 0xe8b1b46da83c2085
+bench divsteps_level1_fixed_zero ... : n == +0.018M, max t = +1.16583, max tau = +0.00858, (5/tau)^2 = 339269
+bench divsteps_level3            seeded with 0x1dd459508b06eeab
+bench divsteps_level3            ... : n == +0.098M, max t = +1.40948, max tau = +0.00450, (5/tau)^2 = 1232460
+bench divsteps_level3_fixed_one  seeded with 0x7ca3b42fdabe1413
+bench divsteps_level3_fixed_one  ... : n == +0.006M, max t = +2.75018, max tau = +0.03461, (5/tau)^2 = 20873
+bench divsteps_level3_fixed_zero seeded with 0x2e147429e4b952ce
+bench divsteps_level3_fixed_zero ... : n == +0.029M, max t = -1.75379, max tau = -0.01025, (5/tau)^2 = 237906
+bench divsteps_level5            seeded with 0x5d683c6e3e214ba1
+bench divsteps_level5            ... : n == +0.099M, max t = +2.03808, max tau = +0.00647, (5/tau)^2 = 597762
+bench divsteps_level5_fixed_one  seeded with 0x47a4a5adf54fd926
+bench divsteps_level5_fixed_one  ... : n == +0.100M, max t = +2.02457, max tau = +0.00641, (5/tau)^2 = 608111
+bench divsteps_level5_fixed_zero seeded with 0x2b4b275fbd9dcc4a
+bench divsteps_level5_fixed_zero ... : n == +0.099M, max t = +2.21082, max tau = +0.00704, (5/tau)^2 = 504512
+bench encode_decode_level1       seeded with 0xa35e26e21af9c051
+bench encode_decode_level1       ... : n == +0.100M, max t = -1.97327, max tau = -0.00625, (5/tau)^2 = 640671
+bench encode_decode_level3       seeded with 0xf56f23628fba2e00
+bench encode_decode_level3       ... : n == +0.098M, max t = -1.56238, max tau = -0.00500, (5/tau)^2 = 999234
+bench encode_decode_level5       seeded with 0x37195859304dab5d
+bench encode_decode_level5       ... : n == +0.081M, max t = -1.82646, max tau = -0.00643, (5/tau)^2 = 604701
+bench exponentiation_level1      seeded with 0x047ca6e9de601bcc
+bench exponentiation_level1      ... : n == +0.100M, max t = +2.15461, max tau = +0.00682, (5/tau)^2 = 537954
+bench exponentiation_level3      seeded with 0x284e83001549ce93
+bench exponentiation_level3      ... : n == +0.053M, max t = -1.77522, max tau = -0.00771, (5/tau)^2 = 420453
+bench exponentiation_level5      seeded with 0xb4c53aa07ad5e803
+bench exponentiation_level5      ... : n == +0.019M, max t = +2.19232, max tau = +0.01607, (5/tau)^2 = 96774
+
+dudect benches complete
+

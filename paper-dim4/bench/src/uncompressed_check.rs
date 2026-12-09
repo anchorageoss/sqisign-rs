@@ -50,6 +50,8 @@ use sqisign_verify::{P324_3, P500_27, P664_17};
 const FAST: HdVerifyOptions = HdVerifyOptions {
     kernel_points: KernelPoints::TwoWithImageCheck,
     half_chains: HalfChains::One,
+    light: false,
+    skip_primality: false,
 };
 
 const TAMPERS: [&str; 7] = [

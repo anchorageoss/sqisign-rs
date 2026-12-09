@@ -283,11 +283,50 @@ fn compact<T: Timer, L: HdLevel, const N: usize>(
         let opts = HdVerifyOptions {
             kernel_points: mode,
             half_chains: HalfChains::One,
+            light: false,
+            skip_primality: false,
         };
         let mut f = Raw::open(
             raw,
             &format!("dim4-{level}-verify-{name}-onehalf"),
             &format!("compact | {level} | verify from bytes ({pk_len} + {sig_len} bytes, packed layout), {mode:?}, one half-chain, {sigs} signatures x {runs_per_sig} runs in turn; extra = signature;fell back F1;fell back F2"),
+        );
+        for it in 0..sigs * runs_per_sig {
+            let j = it % sigs;
+            let (s, msg) = &set[j];
+            f.time::<T, _>(|| {
+                let (verdict, report) =
+                    hd_verify_bytes_with::<L>(black_box(s), black_box(&pkb), msg, &opts);
+                assert_eq!(verdict, Ok(()));
+                format!(
+                    "{j};{};{}",
+                    report.fell_back[0] as u8, report.fell_back[1] as u8
+                )
+            });
+        }
+    }
+
+    // two points and one half-chain with the lighter computations outside
+    // the chain (`light`), with and without the verifier's primality test
+    for (suffix, skip_primality, what) in [
+        ("light", false, "lighter fixed part"),
+        (
+            "light-noprime",
+            true,
+            "lighter fixed part, no primality test",
+        ),
+    ] {
+        let (name, mode) = MODES[1];
+        let opts = HdVerifyOptions {
+            kernel_points: mode,
+            half_chains: HalfChains::One,
+            light: true,
+            skip_primality,
+        };
+        let mut f = Raw::open(
+            raw,
+            &format!("dim4-{level}-verify-{name}-onehalf-{suffix}"),
+            &format!("compact | {level} | verify from bytes ({pk_len} + {sig_len} bytes, packed layout), {mode:?}, one half-chain, {what}, {sigs} signatures x {runs_per_sig} runs in turn; extra = signature;fell back F1;fell back F2"),
         );
         for it in 0..sigs * runs_per_sig {
             let j = it % sigs;
