@@ -455,6 +455,9 @@ fn setup<L: HdLevel, P: Profiler>(
         a2,
         q4,
         m,
+        r: L::R,
+        e1: L::E1,
+        bound: None,
     })
 }
 
