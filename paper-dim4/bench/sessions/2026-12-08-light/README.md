@@ -3,6 +3,18 @@
 Review and measurement of two commits by Paulo Barreto, cherry-picked onto
 `agent/dim4-light` (from main at 3ec7ce3):
 
+Two things to know before reading the figures. The quiet bound of the timing
+sessions was a load average of **0.90, not the 0.10** of the earlier
+sessions (section 1). And in the two `machine.txt` files the names in the
+list of busiest processes were removed after the capture and **cannot be
+restored**: the lists were overwritten in place and no other copy was kept
+(section 4).
+
+The commit hashes below are those of the branch as it was measured. On
+2026-12-09 the branch was rebased on main at b87aaa5 (the explicit
+two-squares entry had been merged), section 5 has the new hashes and what
+was run again.
+
 - 372b13b "Lighter dim4 verification": `HdVerifyOptions::light`. The
   computations outside the chain are reorganised (challenge recovery from
   the three-point ladder's final state, kernel generators from two columns,
@@ -29,12 +41,16 @@ passes each, the same signatures for every row of a level. Megacycles,
 median of the three passes. `tables.md` has the passes; `tables.tex` has the
 tables ready to paste.
 
-The quiet rule is weaker than in the earlier sessions: with nothing of the
-session running, the 1-minute load average stayed between 0.5 and 0.7 all
-evening (short wake-ups of idle processes on the other cores; `vmstat`
-shows 99 to 100 percent idle), so the bound 0.10 could not be met and the
-passes started under a bound of 0.90 with the same averaged rule
-(`commands.txt`). The Rust verification rows of the three passes agree
+**Load bound: 0.90.** The earlier sessions started a pass only under a
+1-minute load average of 0.10; these two did not. With nothing of the
+session running, the load average stayed between 0.5 and 0.7 all evening
+(short wake-ups of idle processes on the other cores; `vmstat` shows 99 to
+100 percent idle), two waits of thirty minutes under 0.10 ended without a
+pass, and the passes then started under a bound of 0.90 with the same
+averaged rule (`commands.txt`, and the first lines of `timing/session.log`).
+The figures are therefore from a machine less quiet than that of the earlier
+sessions, and what was running on the other cores is not on record by name
+(section 4). The Rust verification rows of the three passes agree
 within 0.6 percent, and the binary built at main gives the figures of the
 session of the night before (29.06 / 73.48 / 180.01 there).
 
@@ -379,8 +395,9 @@ scope.
   normalisation, written with the mask `d[n - 1] >> 63`, is compiled to a
   branch on that sign (`jns` over the loop). The sign depends on the value
   inverted. With the three masks of the normalisation passed through
-  `core::hint::black_box` (`normalisation-masks.patch`, applied to a working
-  copy only and not committed) the branch is gone and every division-step
+  `core::hint::black_box` (`normalisation-masks.patch`, tried on a working
+  copy during the session and committed afterwards, section 5) the branch is
+  gone and every division-step
   bench gives `|t|` below 2.9 in three runs (`dudect-masked-run<k>.txt`),
   as the exponentiation does. So: as committed, the division-step inversion
   leaks the sign of an intermediate value through a branch; the patch
@@ -407,9 +424,16 @@ scope.
 - `timing/`, `timing-divstep/`: the two sessions as `paper_session.sh`
   wrote them (`session.log`, `machine.txt`, `binaries.sha256`, the passes'
   raw files, `numbers.json`, `table.md`). `timing/pass<n>/baseline/` is the
-  binary built at main. In `machine.txt` the names in the list of busiest
-  processes are replaced by `-`. The first lines of `timing/session.log`
-  are the two waits under the bound 0.10 that did not end.
+  binary built at main. The first lines of `timing/session.log` are the
+  two waits under the bound 0.10 that did not end.
+- What is missing from the record: in `timing/machine.txt` and
+  `timing-divstep/machine.txt`, under "busiest processes", the column
+  COMMAND reads `-` on every line. `paper_session.sh` wrote the process
+  names there; they were replaced by `-` in place before the folder was
+  committed, the files as captured were not kept anywhere (not in git, not
+  outside it), and the names cannot be restored. The CPU share and the core
+  of each process are as captured. So the record does not say what the
+  busiest processes of those two sessions were.
 - `commands.txt`: how the machine was quieted and the sessions started.
 - `tables.md`, `tables.tex`, `numbers-light.json`: written by
   `light_report.py`; `tables.tex` has the before and after table, the stage
@@ -420,3 +444,58 @@ scope.
 - Harnesses, on the branch: `paper-dim4/bench/src/light_equal.rs` with
   `light_equal_report.py`, `src/light_checks.rs`, `paper-dim4/ct/` (dudect,
   a crate of its own), `light_report.py`.
+
+## 5. After the rebase (2026-12-09)
+
+The branch was rebased on main at b87aaa5, which had gained the explicit
+entry `hd_verify_explicit` and with it a refactor of the verifier's setup
+and image check. Paulo Barreto is still the author of his two commits. The
+hashes, as measured and now:
+
+| as measured | now | |
+|---|---|---|
+| 372b13b | 028abc1 | "Lighter dim4 verification" |
+| 8e2c45d | c8caad8 | "3-row benchmarks" |
+| 7036dde | 9191cbe | the tests for the zero cases and the step count |
+| 971b6fc | dee0ed9 | the harnesses |
+| d27a964 | a52e5af | the reports; the code of the timing sessions |
+| fcb8de4 | 1b06c75 | the pieces of the inversion timed apart |
+| 6a06ade | 9e734c6 | this folder as first committed |
+
+The rebase had conflicts in the verifier (`hd/self_contained.rs` and
+`self_contained/uncompressed.rs`): main had moved the end of the setup into
+`assemble_setup` and split the image check into `two_half_image_of`,
+`one_half_image_of` and `bound_images_match`, where the first commit adds
+`light`. As resolved, the setup carries main's fields and `light`, the two
+image functions take `light`, and the explicit entry runs with `light` off
+and reads neither option. Its test file names the two new fields.
+
+Run again at the rebased head e316e7e, because verifier code was touched
+(`review/rebased/`):
+
+- The tests: `tests.txt`. 104 / 0 / 3, and 179 / 0 / 4 with `compact` (the
+  six more and the one more ignored are main's tests of the explicit
+  entry), the KAT on both backends, Paulo's list with and without
+  `divstep-inv`, the vectors byte for byte, lint, `no_std`, documentation.
+- The whole equality campaign of section 3.2, the same 120 processes:
+  `equality.md` and `equality-log.txt`. The 120 record files are byte for
+  byte those of `review/equality/records` (`equality-records.sha256`), the
+  site visits included: 1,400 honest signatures accepted by the three
+  verifiers, 356,014 tampered inputs, no input on which two verifiers
+  differ, no all-zero vector.
+- dudect on the committed inversion: `dudect-committed-run<k>.txt`, three
+  runs on CPU 13 with the machine not cleared (load average 3.3 falling to
+  2.2, the campaign had just ended). The largest `|t|` of a division-step
+  bench is 3.39 (the loop alone at level V, in one run; 2.9 in the
+  session's runs on the working copy), of the exponentiation 2.19, and the
+  positive control gives 492 to 513.
+
+Not run again: the timing sessions. The tables of section 1 are the code
+at d27a964, before the rebase. What the rebase adds to the compact path is
+main's refactor (two more fields in the setup, the image check behind one
+more call); it was not measured.
+
+Changed after the session: the normalisation masks of the inversion are
+behind `core::hint::black_box` (e316e7e, the patch of section 3.5), and the
+feature `divstep-inv` is marked lab only, off by default, not for secret
+operands. The session `timing-divstep/` was measured without the patch.
