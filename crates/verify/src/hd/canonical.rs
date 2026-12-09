@@ -8,8 +8,8 @@
 //!
 //! # Convention note (why this matches the oracle despite the `weil` inverse)
 //!
-//! The reference uses PARI's Weil pairing; our biextension [`weil`] is its
-//! inverse (5b.2). In `make_canonical` the discrete logs `a1, b1` to base `i`
+//! The reference uses PARI's Weil pairing; our biextension
+//! [`weil`](crate::ec::pairing::weil) is its inverse (5b.2). In `make_canonical` the discrete logs `a1, b1` to base `i`
 //! therefore come out negated mod 4 - but the basis is built from
 //! `d1 = c1·b1 = inv(a1)·b1`, and the two negations cancel (`inv(-a1)·(-b1) =
 //! inv(a1)·b1`), and the pairing-fixup compares `e(U1,U2)` to `e(V1,V2)` (a

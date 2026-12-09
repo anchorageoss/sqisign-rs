@@ -162,8 +162,9 @@ impl<L: FpBackend> Fp<L> {
         Self { limbs: out }
     }
 
-    /// [`Self::inv`] by constant-time division steps on the canonical
-    /// integer (Bernstein-Yang), see [`crate::fp::inv_by`]; zero for zero.
+    /// [`Self::inv`] by division steps on the canonical integer
+    /// (Bernstein-Yang); zero for zero. Lab only, not for secret operands:
+    /// see [`crate::fp::inv_by`].
     pub fn inv_divsteps(&self) -> Self {
         let x = self.encode();
         let mut p = Array::<u8, L::FpEncodedBytes>::default();

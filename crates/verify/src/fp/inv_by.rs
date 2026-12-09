@@ -1,10 +1,19 @@
-//! Constant-time modular inversion by division steps (Bernstein and Yang,
-//! "Fast constant-time gcd computation and modular inversion", TCHES
-//! 2019(3)), in batches of 62 steps on signed limbs of 62 bits, as in
-//! libsecp256k1's `modinv64`. The number of steps depends on the bit length
-//! of the modulus only, every step is branch-free, and the limb count is
-//! that of the modulus, so the running time does not depend on the value
-//! inverted.
+//! Modular inversion by division steps (Bernstein and Yang, "Fast
+//! constant-time gcd computation and modular inversion", TCHES 2019(3)), in
+//! batches of 62 steps on signed limbs of 62 bits, as in libsecp256k1's
+//! `modinv64`. The number of steps depends on the bit length of the modulus
+//! only, every step is branch-free in the source, and the limb count is
+//! that of the modulus.
+//!
+//! Lab only (feature `divstep-inv`, off by default), and not to be used
+//! where operands are secret. That the source has no branch on the value
+//! inverted does not bind the compiler: on x86-64 the masks of the final
+//! normalisation in [`inv_mod`] compiled to a branch, and dudect gave `|t|`
+//! from 10 to 47. With the masks behind [`core::hint::black_box`] it gave
+//! below 2.9, and below 3.3 for the exponentiation. `black_box` is a hint,
+//! not a guarantee, and another compiler or target has to be measured
+//! again. The runs are in
+//! `paper-dim4/bench/sessions/2026-12-08-light/review/inversion`.
 
 /// Signed limbs of 62 bits; twelve hold 744 bits, enough for the level-V
 /// prime with the two spare bits the algorithm needs.
@@ -170,9 +179,11 @@ pub fn inv_mod(x: &[u8], p: &[u8], out: &mut [u8]) {
         update_de(&mut d, &mut e, &t, &m, m_inv, n);
         update_fg(&mut f, &mut g, &t, n);
     }
-    // d x = f (mod m) with f = 1 or -1, d in (-2m, m): into [0, m), by masks
-    let sign = f[n - 1] >> 63;
-    let add = d[n - 1] >> 63;
+    // d x = f (mod m) with f = 1 or -1, d in (-2m, m): into [0, m), by
+    // masks. The masks go through black_box: without it the compiler turned
+    // them into a branch on the sign (see the module's note).
+    let sign = core::hint::black_box(f[n - 1] >> 63);
+    let add = core::hint::black_box(d[n - 1] >> 63);
     for i in 0..n {
         d[i] += m[i] & add;
         d[i] = (d[i] ^ sign) - sign;
@@ -181,7 +192,7 @@ pub fn inv_mod(x: &[u8], p: &[u8], out: &mut [u8]) {
         d[i + 1] += d[i] >> 62;
         d[i] &= M62 as i64;
     }
-    let add = d[n - 1] >> 63;
+    let add = core::hint::black_box(d[n - 1] >> 63);
     for i in 0..n {
         d[i] += m[i] & add;
     }

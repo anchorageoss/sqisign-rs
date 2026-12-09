@@ -44,8 +44,14 @@ instrument = ["compact"]
 # an uncompressed signature (E_com, q, R1, R2), to price the decompression
 # the compact verifier does. Not a format of this crate.
 uncompressed = ["compact"]
-# Lab: every field inversion by constant-time division steps
-# (Bernstein-Yang) instead of the exponentiation.
+# Lab only, off by default, and not to be used where operands are secret:
+# every field inversion by division steps (Bernstein-Yang) instead of the
+# exponentiation. The source is branch-free, the binary need not be. dudect
+# on x86-64 (paper-dim4/bench/sessions/2026-12-08-light/review/inversion):
+# |t| from 10 to 47 before, when the masks of the final normalisation
+# compiled to a branch; below 2.9 after, with the masks behind
+# core::hint::black_box, which is a hint to the compiler and no guarantee.
+# The exponentiation gave below 3.3 in the same runs.
 divstep-inv = []
 
 [package.metadata.docs.rs]
