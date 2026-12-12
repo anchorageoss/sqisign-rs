@@ -1,0 +1,112 @@
+[AGGRESSIVE] aggressive format: test, round trips, timings. commit 771a4b2, core 13
+[AGGRESSIVE] STEP 1 of 3: the test
+[AGGRESSIVE]   warning: unused workspace dependency `sha2`
+[AGGRESSIVE]     --> Cargo.toml:47:1
+[AGGRESSIVE]      |
+[AGGRESSIVE]   47 | sha2 = { version = "0.10", default-features = false }
+[AGGRESSIVE]      | ^^^^
+[AGGRESSIVE]      |
+[AGGRESSIVE]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[AGGRESSIVE]   help: consider removing the workspace dependency `sha2`
+[AGGRESSIVE]   warning: unused workspace dependency `sqisign-rs`
+[AGGRESSIVE]     --> Cargo.toml:60:1
+[AGGRESSIVE]      |
+[AGGRESSIVE]   60 | sqisign-rs = { path = "crates/sqisign-rs" }
+[AGGRESSIVE]      | ^^^^^^^^^^
+[AGGRESSIVE]      |
+[AGGRESSIVE]   help: consider removing the workspace dependency `sqisign-rs`
+[AGGRESSIVE]   warning: unused workspace dependency `sqisign-verify`
+[AGGRESSIVE]     --> Cargo.toml:59:1
+[AGGRESSIVE]      |
+[AGGRESSIVE]   59 | sqisign-verify = { path = "crates/verify" }
+[AGGRESSIVE]      | ^^^^^^^^^^^^^^
+[AGGRESSIVE]      |
+[AGGRESSIVE]   help: consider removing the workspace dependency `sqisign-verify`
+[AGGRESSIVE]   warning: workspace (manifest) generated 3 warnings
+[AGGRESSIVE]   warning: field `q_com` is never read
+[AGGRESSIVE]      --> crates/verify/src/hd/self_contained.rs:231:5
+[AGGRESSIVE]       |
+[AGGRESSIVE]   224 | struct Setup<L: FpBackend> {
+[AGGRESSIVE]       |        ----- field in this struct
+[AGGRESSIVE]   ...
+[AGGRESSIVE]   231 |     q_com: JacPoint<L>,
+[AGGRESSIVE]       |     ^^^^^
+[AGGRESSIVE]       |
+[AGGRESSIVE]       = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+[AGGRESSIVE]   
+[AGGRESSIVE]   warning: `sqisign-verify` (lib) generated 1 warning
+[AGGRESSIVE]      Compiling sqisign-rs v0.6.0 (/home/user/sqisign-rs/crates/sqisign-rs)
+[AGGRESSIVE]       Finished `release` profile [optimized] target(s) in 42.61s
+[AGGRESSIVE]        Running tests/aggressive.rs (target/release/build/sqisign-rs/0a615bf1d1429eeb/out/aggressive-0a615bf1d1429eeb)
+[AGGRESSIVE]   
+[AGGRESSIVE]   running 3 tests
+[AGGRESSIVE]   test aggressive_level_1 ... ok
+[AGGRESSIVE]   test aggressive_level_3 ... ok
+[AGGRESSIVE]   test aggressive_level_5 ... ok
+[AGGRESSIVE]   
+[AGGRESSIVE]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.19s
+[AGGRESSIVE]   
+[AGGRESSIVE] STEP 2 of 3: build
+[AGGRESSIVE]   warning: field `q_com` is never read
+[AGGRESSIVE]      --> /home/user/sqisign-rs/crates/verify/src/hd/self_contained.rs:231:5
+[AGGRESSIVE]       |
+[AGGRESSIVE]   224 | struct Setup<L: FpBackend> {
+[AGGRESSIVE]       |        ----- field in this struct
+[AGGRESSIVE]   ...
+[AGGRESSIVE]   231 |     q_com: JacPoint<L>,
+[AGGRESSIVE]       |     ^^^^^
+[AGGRESSIVE]       |
+[AGGRESSIVE]       = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+[AGGRESSIVE]   
+[AGGRESSIVE]   warning: `sqisign-verify` (lib) generated 1 warning
+[AGGRESSIVE]      Compiling sqisign-rs v0.6.0 (/home/user/sqisign-rs/crates/sqisign-rs)
+[AGGRESSIVE]      Compiling dim4-session v0.1.0 (/home/user/sqisign-rs/paper-dim4/bench)
+[AGGRESSIVE]       Finished `release` profile [optimized] target(s) in 40.09s
+[AGGRESSIVE] STEP 3 of 3: round trips and timings
+[AGGRESSIVE] level 1, round trips
+[AGGRESSIVE]   1022 bits, 128 bytes; 10 signatures
+[AGGRESSIVE]        10  back to compact                    compact accepted, same degree true, same aggressive bytes true
+[AGGRESSIVE]        10  compact, main verifier             accepted
+[AGGRESSIVE]        10  fast, one half-chain               accepted
+[AGGRESSIVE]        10  fast, two half-chains              accepted
+[AGGRESSIVE]        10  strict, one: integers, degree      accepted true true
+[AGGRESSIVE]        10  strict, two: integers, degree      accepted true true
+[AGGRESSIVE]        10  wrong message                      MiddleCodomainMismatch
+[AGGRESSIVE] level 1, timings (medians; percent against the compact main verifier)
+[AGGRESSIVE]   compact, main verifier                  25.79 Mc    +0.0 %  (100 runs)
+[AGGRESSIVE]   aggressive, fast                        22.06 Mc   -14.5 %  (100 runs)
+[AGGRESSIVE]   aggressive, strict                      25.77 Mc    -0.1 %  (100 runs)
+[AGGRESSIVE]   aggressive, fast, two half-chains       38.78 Mc   +50.4 %  (100 runs)
+[AGGRESSIVE]   compact, two half-chains                42.95 Mc   +66.5 %  (100 runs)
+[AGGRESSIVE] level 3, round trips
+[AGGRESSIVE]   1560 bits, 195 bytes; 10 signatures
+[AGGRESSIVE]        10  back to compact                    compact accepted, same degree true, same aggressive bytes true
+[AGGRESSIVE]        10  compact, main verifier             accepted
+[AGGRESSIVE]        10  fast, one half-chain               accepted
+[AGGRESSIVE]        10  fast, two half-chains              accepted
+[AGGRESSIVE]        10  strict, one: integers, degree      accepted true true
+[AGGRESSIVE]        10  strict, two: integers, degree      accepted true true
+[AGGRESSIVE]        10  wrong message                      MiddleCodomainMismatch
+[AGGRESSIVE] level 3, timings (medians; percent against the compact main verifier)
+[AGGRESSIVE]   compact, main verifier                  65.02 Mc    +0.0 %  (100 runs)
+[AGGRESSIVE]   aggressive, fast                        56.21 Mc   -13.5 %  (100 runs)
+[AGGRESSIVE]   aggressive, strict                      65.42 Mc    +0.6 %  (100 runs)
+[AGGRESSIVE]   aggressive, fast, two half-chains       98.03 Mc   +50.8 %  (100 runs)
+[AGGRESSIVE]   compact, two half-chains               107.82 Mc   +65.8 %  (100 runs)
+[AGGRESSIVE] level 5, round trips
+[AGGRESSIVE]   2052 bits, 257 bytes; 10 signatures
+[AGGRESSIVE]        10  back to compact                    compact accepted, same degree true, same aggressive bytes true
+[AGGRESSIVE]        10  compact, main verifier             accepted
+[AGGRESSIVE]        10  fast, one half-chain               accepted
+[AGGRESSIVE]        10  fast, two half-chains              accepted
+[AGGRESSIVE]        10  strict, one: integers, degree      accepted true true
+[AGGRESSIVE]        10  strict, two: integers, degree      accepted true true
+[AGGRESSIVE]        10  wrong message                      MiddleCodomainMismatch
+[AGGRESSIVE] level 5, timings (medians; percent against the compact main verifier)
+[AGGRESSIVE]   compact, main verifier                 160.18 Mc    +0.0 %  (100 runs)
+[AGGRESSIVE]   aggressive, fast                       139.22 Mc   -13.1 %  (100 runs)
+[AGGRESSIVE]   aggressive, strict                     161.81 Mc    +1.0 %  (100 runs)
+[AGGRESSIVE]   aggressive, fast, two half-chains      242.69 Mc   +51.5 %  (100 runs)
+[AGGRESSIVE]   compact, two half-chains               266.44 Mc   +66.3 %  (100 runs)
+[AGGRESSIVE] DONE
+[AGGRESSIVE] Send back this one file: /home/user/sqisign-rs/paper-dim4/bench/sessions/AGGRESSIVE-2026-12-12-0718-771a4b2.txt
