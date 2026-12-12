@@ -98,9 +98,19 @@ pub struct HdExplicit<L: FpBackend> {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct HdExplicitOptions {
     /// The kernel points and the half-chains, as for a compact signature.
-    /// The lab options `light` and `skip_primality` are not read here: this
-    /// entry recovers no challenge and tests no degree, and its chain runs
-    /// in the default forms.
+    ///
+    /// `light` selects the lighter forms of the fixed part, the ones the
+    /// compact verifier runs with it: the kernel generators from two
+    /// columns, orbit products in the dual steps and x-only ladders in the
+    /// image condition. This entry recovers no challenge, so that part of
+    /// the option has nothing to act on. The verdict and the report are
+    /// the same with and without it, on every input: the paired generators
+    /// are negatives taken modulo `2^r`, equal to the default ones exactly
+    /// when the four points have order dividing `2^r`, and points of
+    /// another order (possible only with
+    /// [`HdExplicitOptions::check_points`] off) run the default forms.
+    ///
+    /// `skip_primality` is not read: this entry tests no degree.
     pub chain: HdVerifyOptions,
     /// Test the orders of the four points and the two pairings. `true` by
     /// default.
@@ -242,7 +252,22 @@ fn setup<L: HdLevel>(x: &HdExplicit<L>, opts: &HdExplicitOptions) -> Result<Setu
 
     let mut s = assemble_setup(e_dom, e_cod, t, [&rd, &sd, &rc, &sc], q4, a1, a2, r, e1)?;
     s.bound = bound;
+    s.light = opts.chain.light && (check_points || tables_end_at_identity(&s, r));
     Ok(s)
+}
+
+/// Whether `[2^r]` of each of the four points is the identity, read from
+/// the last entry of their doubling chains. The lighter kernel generators
+/// take the third and fourth from the first and second by a negation
+/// modulo `2^r`, which is the default computation exactly for such points;
+/// [`HdExplicitOptions::check_points`] tests the same thing before the
+/// chains exist.
+fn tables_end_at_identity<L: HdLevel>(s: &Setup<L>, r: u32) -> bool {
+    s.tables.iter().all(|t| {
+        t.pts
+            .get(r as usize)
+            .is_some_and(|top| bool::from(top.z.ct_is_zero()))
+    })
 }
 
 /// Whether two points with `z != 0` have the same affine `x`.

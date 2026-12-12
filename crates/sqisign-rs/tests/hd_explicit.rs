@@ -10,6 +10,10 @@
 //! with `gcd(a_1, a_2) > 1`, at two chain lengths and several `v_2(a_2)`.
 //! The compact verifier only ever meets a prime sum (it tests for one
 //! before Cornacchia's algorithm); the chain itself does not need it.
+//! (3) The option `light`: every call of the entry in this file runs
+//! twice, without and with it, and the two verdicts and reports must be
+//! equal ([`both_ways`]); one test per level then goes through valid and
+//! changed data under every combination of the other options.
 #![cfg(feature = "compact")]
 
 use sqisign_rs::compact::{
@@ -27,7 +31,7 @@ use sqisign_verify::fp::{Fp2, FpBackend};
 use sqisign_verify::hd::{
     challenge_limbs, explicit_from_compact, hd_verify_explicit, hd_verify_with, jac_to_affine,
     parse_public_key, parse_signature, HalfChains, HdExplicit, HdExplicitOptions, HdLevel,
-    HdReject, HdSignature, HdVerifyOptions, KernelPoints, U6, W,
+    HdReject, HdSignature, HdVerifyOptions, HdVerifyReport, KernelPoints, U6, W,
 };
 use sqisign_verify::{P324_3, P500_27, P664_17};
 
@@ -63,13 +67,32 @@ const TWO_ONE: HdVerifyOptions = HdVerifyOptions {
     skip_primality: false,
 };
 
+/// The entry with `light` off and with it on, whatever `opts.chain.light`
+/// says: the verdict, with its reason, and the report must be the same,
+/// and are returned once.
+fn both_ways<L: HdLevel>(
+    x: &HdExplicit<L>,
+    opts: HdExplicitOptions,
+) -> (Result<(), HdReject>, HdVerifyReport) {
+    let run = |light: bool| {
+        let chain = HdVerifyOptions {
+            light,
+            ..opts.chain
+        };
+        hd_verify_explicit::<L>(x, &HdExplicitOptions { chain, ..opts })
+    };
+    let (off, on) = (run(false), run(true));
+    assert_eq!(off, on, "light off against light on, {opts:?}");
+    off
+}
+
 fn explicit<L: HdLevel>(x: &HdExplicit<L>, chain: HdVerifyOptions) -> Result<(), HdReject> {
     let opts = HdExplicitOptions {
         chain,
         check_points: true,
         bind_images: false,
     };
-    hd_verify_explicit::<L>(x, &opts).0
+    both_ways::<L>(x, opts).0
 }
 
 /// The same without the tests on the points: what the chain alone decides.
@@ -79,7 +102,7 @@ fn chain_only<L: HdLevel>(x: &HdExplicit<L>, chain: HdVerifyOptions) -> Result<(
         check_points: false,
         bind_images: false,
     };
-    hd_verify_explicit::<L>(x, &opts).0
+    both_ways::<L>(x, opts).0
 }
 
 /// With the third component of the image compared with the image points.
@@ -89,7 +112,7 @@ fn bound<L: HdLevel>(x: &HdExplicit<L>, chain: HdVerifyOptions) -> Result<(), Hd
         check_points: true,
         bind_images: true,
     };
-    hd_verify_explicit::<L>(x, &opts).0
+    both_ways::<L>(x, opts).0
 }
 
 /// `[k] P + [2^n] Q` on `y^2 = x^3 + a x^2 + x`, affine, for `k` in
@@ -342,9 +365,18 @@ fn compact_through_explicit<L: HdLevel, const N: usize>(
         assert_eq!(x.e, L::E_EMBED);
         for opts in all_options() {
             let (compact, report) = hd_verify_with::<L>(&hdsig, &opts);
-            let (ours, ours_report) = hd_verify_explicit::<L>(
+            let lighter = HdVerifyOptions {
+                light: true,
+                ..opts
+            };
+            assert_eq!(
+                hd_verify_with::<L>(&hdsig, &lighter),
+                (compact, report),
+                "{label}: compact, light, {opts:?}"
+            );
+            let (ours, ours_report) = both_ways::<L>(
                 &x,
-                &HdExplicitOptions {
+                HdExplicitOptions {
                     chain: opts,
                     check_points: true,
                     bind_images: false,
@@ -488,6 +520,19 @@ fn explicit_isogeny<L: HdLevel, const N: usize>(
     q: &Ibz<N>,
     rng: &mut ShakeRng,
 ) -> HdExplicit<L> {
+    explicit_isogeny_with_top::<L, N>(params, e, a1, a2, q, rng).0
+}
+
+/// [`explicit_isogeny`] with the two points of `E2` of order `2^f` whose
+/// multiples the images are.
+fn explicit_isogeny_with_top<L: HdLevel, const N: usize>(
+    params: &Params<N>,
+    e: u32,
+    a1: &Ibz<N>,
+    a2: &Ibz<N>,
+    q: &Ibz<N>,
+    rng: &mut ShakeRng,
+) -> (HdExplicit<L>, [[Fp2<L>; 2]; 2]) {
     let (alg, act) = (&params.alg, &params.act);
     let f = L::TWO_ADIC_EXPONENT;
     let r = e / 2 + 2;
@@ -513,7 +558,7 @@ fn explicit_isogeny<L: HdLevel, const N: usize>(
         };
         let (e1, p1, q1) = lifted(&e1, &b1);
         let (e2, p2, q2) = lifted(&e2, &b2);
-        return HdExplicit {
+        let x = HdExplicit {
             a_dom: e1.a.clone(),
             a_cod: e2.a.clone(),
             e,
@@ -530,6 +575,7 @@ fn explicit_isogeny<L: HdLevel, const N: usize>(
             t: affine::<L>(&p1),
             t_s: Some(affine::<L>(&q1)),
         };
+        return (x, [affine::<L>(&p2), affine::<L>(&q2)]);
     }
 }
 
@@ -594,6 +640,196 @@ fn composite_and_common_factor_sums_level5() {
     built_isogenies::<P664_17, N5>(&level5(), "V", &cases);
 }
 
+// (3) the option `light`
+
+/// The cheapest checked combination and the default one.
+const TWO_AND_DEFAULT: [HdVerifyOptions; 2] = [
+    TWO_ONE,
+    HdVerifyOptions {
+        kernel_points: KernelPoints::Four,
+        half_chains: HalfChains::Two,
+        light: false,
+        skip_primality: false,
+    },
+];
+
+/// One isogeny with its second point, and changes of it: the valid data,
+/// the changes the entry accepts, the changes it refuses before the chain,
+/// in the chain and at the image, and points of an order that does not
+/// divide `2^r`, which only a caller without the tests on the points can
+/// pass in.
+fn light_cases<L: HdLevel>(
+    x: &HdExplicit<L>,
+    top: &[[Fp2<L>; 2]; 2],
+) -> Vec<(&'static str, HdExplicit<L>)> {
+    let r = x.e / 2 + 2;
+    let f = L::TWO_ADIC_EXPONENT;
+    let mut out = vec![("valid", x.clone())];
+    let mut push = |name: &'static str, change: &dyn Fn(&mut HdExplicit<L>)| {
+        let mut y = x.clone();
+        change(&mut y);
+        out.push((name, y));
+    };
+    push("both images negated", &|y| {
+        y.images = [negate(&x.images[0]), negate(&x.images[1])];
+    });
+    push("-T and -T_S", &|y| {
+        y.t = negate(&x.t);
+        y.t_s = x.t_s.as_ref().map(negate);
+    });
+    push("images times 1 + 2^(r-1)", &|y| {
+        for k in 0..2 {
+            y.images[k] = add_multiple::<L>(&x.a_cod, 1, &x.images[k], r - 1, &x.images[k]);
+        }
+    });
+    push("first image negated", &|y| {
+        y.images[0] = negate(&x.images[0]);
+    });
+    push("second image negated", &|y| {
+        y.images[1] = negate(&x.images[1]);
+    });
+    push("images exchanged", &|y| y.images.swap(0, 1));
+    push("basis exchanged", &|y| y.basis.swap(0, 1));
+    push("second image moved by a point of order 2", &|y| {
+        y.images[1] = add_multiple::<L>(&x.a_cod, 1, &x.images[1], r - 1, &x.images[0]);
+    });
+    push("first image moved by a point of order 4", &|y| {
+        y.images[0] = add_multiple::<L>(&x.a_cod, 1, &x.images[0], r - 2, &x.images[1]);
+    });
+    push("first image doubled", &|y| {
+        y.images[0] = add_multiple::<L>(&x.a_cod, 0, &x.images[0], 1, &x.images[0]);
+    });
+    push("first basis point tripled", &|y| {
+        y.basis[0] = add_multiple::<L>(&x.a_dom, 1, &x.basis[0], 1, &x.basis[0]);
+    });
+    push("squares exchanged", &|y| y.squares.swap(0, 1));
+    push("q + 4", &|y| y.q = x.q.wrapping_add(&U6::from_u64(4)));
+    push("T and T_S exchanged", &|y| {
+        y.t = x.t_s.clone().unwrap();
+        y.t_s = Some(x.t.clone());
+    });
+    push("T of order 2^r", &|y| y.t = x.basis[0].clone());
+    // Points whose order does not divide 2^r: [2^(f-r-1)] of a point of
+    // order 2^f has order 2^(r+1), and its double is the basis point or
+    // the image. The tests on the points refuse them; without the tests
+    // the lighter forms must not be used on them.
+    if f > r {
+        push("first basis point of order 2^(r+1)", &|y| {
+            y.basis[0] = add_multiple::<L>(&x.a_dom, 0, &x.t, f - r - 1, &x.t);
+        });
+        push("second image of order 2^(r+1)", &|y| {
+            y.images[1] = add_multiple::<L>(&x.a_cod, 0, &top[1], f - r - 1, &top[1]);
+        });
+        push("both images of order 2^(r+1)", &|y| {
+            for k in 0..2 {
+                y.images[k] = add_multiple::<L>(&x.a_cod, 0, &top[k], f - r - 1, &top[k]);
+            }
+        });
+    }
+    // Points with a part of odd order: [2^r] of them is that part again,
+    // not the identity.
+    let (odd_dom, odd_cod) = (
+        odd_order_point::<L>(&x.a_dom),
+        odd_order_point::<L>(&x.a_cod),
+    );
+    push("first basis point plus a point of odd order", &|y| {
+        y.basis[0] = add_multiple::<L>(&x.a_dom, 1, &x.basis[0], 0, &odd_dom);
+    });
+    push("second image plus a point of odd order", &|y| {
+        y.images[1] = add_multiple::<L>(&x.a_cod, 1, &x.images[1], 0, &odd_cod);
+    });
+    push("both images plus a point of odd order", &|y| {
+        for k in 0..2 {
+            y.images[k] = add_multiple::<L>(&x.a_cod, 1, &x.images[k], 0, &odd_cod);
+        }
+    });
+    out
+}
+
+/// A point of odd order, not the identity, on `y^2 = x^3 + a x^2 + x`:
+/// `[2^f]` of the first point with a small `x` for which that is not the
+/// identity. The curve's group over the field is two cyclic factors of
+/// order `p + 1 = c 2^f` with `c` odd.
+fn odd_order_point<L: HdLevel>(a: &Fp2<L>) -> [Fp2<L>; 2] {
+    let mut curve = EcCurve::<L>::from_a(a).expect("a curve");
+    curve.normalize_a24();
+    for k in 2u64..200 {
+        let x = Fp2::<L>::from_small(k);
+        let rhs = x.sqr().add(&a.mul(&x)).add(&Fp2::one()).mul(&x);
+        if !bool::from(rhs.is_square()) {
+            continue;
+        }
+        let p = JacPoint::<L>::new(x, rhs.sqrt(), Fp2::one());
+        let odd = double_times(&p, L::TWO_ADIC_EXPONENT, &curve);
+        if !bool::from(odd.z.ct_is_zero()) {
+            return affine::<L>(&odd);
+        }
+    }
+    panic!("no point of odd order found");
+}
+
+/// (3) at one level: each case of [`light_cases`] under the given
+/// combinations of kernel points and half-chains, with and without the
+/// tests on the points and the comparison of the third component, without
+/// and with `light`. [`both_ways`] asserts the equality; here the counts
+/// are checked so that the comparison is known to have covered
+/// acceptances and rejections of several kinds.
+fn light_off_and_on<L: HdLevel, const N: usize>(
+    params: &Params<N>,
+    tag: &str,
+    e: u32,
+    m: u32,
+    chains: &[HdVerifyOptions],
+) {
+    let label = format!("hd explicit light {tag} e={e} m={m}");
+    let mut rng = ShakeRng::new(label.as_bytes(), b"kat");
+    let (a1, a2, q) = sample_squares::<N>(e, m, Sum::Composite, &mut rng);
+    let (x, top) = explicit_isogeny_with_top::<L, N>(params, e, &a1, &a2, &q, &mut rng);
+    let mut verdicts = std::collections::BTreeMap::<String, usize>::new();
+    let mut runs = 0usize;
+    for (name, y) in light_cases(&x, &top) {
+        for &chain in chains {
+            for check_points in [true, false] {
+                for bind_images in [false, true] {
+                    let opts = HdExplicitOptions {
+                        chain,
+                        check_points,
+                        bind_images,
+                    };
+                    let (verdict, _) = both_ways::<L>(&y, opts);
+                    if name == "valid" {
+                        assert_eq!(verdict, Ok(()), "{label}: valid data, {opts:?}");
+                    }
+                    *verdicts.entry(format!("{verdict:?}")).or_default() += 1;
+                    runs += 1;
+                }
+            }
+        }
+    }
+    println!("{label}: {runs} comparisons, light off against on, all equal: {verdicts:?}");
+    assert!(verdicts["Ok(())"] > 0, "{label}: nothing accepted");
+    assert!(
+        verdicts.len() >= 4,
+        "{label}: fewer than three kinds of rejection, {verdicts:?}"
+    );
+}
+
+#[test]
+fn light_gives_the_same_verdicts_level1() {
+    light_off_and_on::<P324_3, N1>(&level1(), "I", 194, 1, &all_options());
+    light_off_and_on::<P324_3, N1>(&level1(), "I", 174, 3, &all_options());
+}
+
+#[test]
+fn light_gives_the_same_verdicts_level3() {
+    light_off_and_on::<P500_27, N3>(&level3(), "III", 258, 1, &TWO_AND_DEFAULT);
+}
+
+#[test]
+fn light_gives_the_same_verdicts_level5() {
+    light_off_and_on::<P664_17, N5>(&level5(), "V", 322, 2, &TWO_AND_DEFAULT);
+}
+
 /// A wider draw at level I (ignored; `HD_EXPLICIT_SWEEP` cases, default
 /// 60): composite sums and common factors over both chain lengths and
 /// `v_2(a_2)` from 1 to 4, under two points and one half-chain and under
@@ -620,9 +856,9 @@ fn sweep_level1() {
         let mut rng = ShakeRng::new(label.as_bytes(), b"kat");
         let (a1, a2, q) = sample_squares::<N1>(e, m, want, &mut rng);
         let x = explicit_isogeny::<P324_3, N1>(&params, e, &a1, &a2, &q, &mut rng);
-        let (verdict, report) = hd_verify_explicit::<P324_3>(
+        let (verdict, report) = both_ways::<P324_3>(
             &x,
-            &HdExplicitOptions {
+            HdExplicitOptions {
                 chain: TWO_ONE,
                 check_points: true,
                 bind_images: false,
