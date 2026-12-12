@@ -102,6 +102,8 @@ pub struct HdVerifyOptions {
     /// the image check. The accepted set does not change: `(P, Q)` on the
     /// challenge curve is determined up to a common sign, under which the
     /// verdict is the same. `false` is the verifier as first measured.
+    /// [`explicit::hd_verify_explicit`] reads it for the forms that apply
+    /// there.
     pub light: bool,
     /// Leave the primality of `2^e - q` to the signer: the verifier keeps
     /// `q < 2^e` and `2^e - q = 1 mod 4`, and Cornacchia's algorithm checks

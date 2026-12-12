@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.1
+
+- `hd_verify_explicit` reads `HdVerifyOptions::light` (feature `compact`):
+  the lighter forms of the fixed part that apply to explicit data (the
+  kernel generators from two columns, orbit products in the dual steps,
+  x-only ladders in the image condition), off by default, with the same
+  verdict and report as without it on every input
+  (`crates/sqisign-rs/tests/hd_explicit.rs`).
+
 ## 0.7 (unreleased)
 
 Randomisable keys and the Bitcoin key-management checklist, on the round-3
