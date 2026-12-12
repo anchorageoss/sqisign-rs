@@ -485,10 +485,11 @@ fn one_half_level5() {
     run::<P664_17, N5>(&level5(), "compact level V vector", false);
 }
 
-/// Flips of the top bit of a transmitted scalar, which can leave a
-/// signature valid: on 24 level-I signatures, the verifier with one
-/// half-chain returns the verdict of the verifier with two, with the same
-/// reason, whether the flipped signature is valid or not.
+/// Flips of the top bit of a transmitted scalar. The chain accepts the
+/// flip of the top bits of all the odd scalars together; the format keeps
+/// one of the two, so no flipped signature is valid. On 24 level-I
+/// signatures, the verifier with one half-chain returns the verdict of
+/// the verifier with two, with the same reason.
 #[test]
 fn one_half_top_bit_flips_level1() {
     let vs = vectors::<P324_3, N1>(&level1(), "compact level I signature", 24);
@@ -508,5 +509,5 @@ fn one_half_top_bit_flips_level1() {
         }
     }
     eprintln!("level I, 24 signatures: {total} top-bit flips, {valid} valid, the same verdict with one half-chain and with two");
-    assert!(valid > 0, "no valid flip in the sample");
+    assert_eq!(valid, 0, "a flipped signature is valid");
 }

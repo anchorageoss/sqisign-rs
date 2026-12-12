@@ -68,6 +68,19 @@ pub fn is_good_degree(e: u32, q: &U6) -> bool {
     is_probable_prime(&n)
 }
 
+/// The goodness test of a signer that leaves the rest to the norm equation:
+/// `q < 2^e`, `2^e − q` congruent to 1 modulo 4 and with no prime factor
+/// among [`MR_BASES`]. A degree that passes is kept only if
+/// `norm_equation_2f_minus_q` then succeeds, which tests `2^e − q` to one
+/// base; for the verifier without its primality test.
+pub fn is_candidate_degree(e: u32, q: &U6) -> bool {
+    if !is_admissible_degree(e, q) {
+        return false;
+    }
+    let n = U6::pow2(e).wrapping_sub(q);
+    MR_BASES.iter().all(|&b| n.rem_u64(b) != 0)
+}
+
 /// The part of the goodness test that the verifier's later steps rely on:
 /// `q < 2^e` and `2^e - q` congruent to 1 modulo 4. Primality is left to the
 /// signer: Cornacchia's algorithm returns `a1`, `a2` only after checking

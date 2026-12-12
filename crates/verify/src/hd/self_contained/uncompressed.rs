@@ -480,6 +480,7 @@ fn setup<L: HdLevel, P: Profiler>(
         r: L::R,
         e1: L::E1,
         bound: None,
+        strict: None,
         light,
     })
 }

@@ -45,6 +45,9 @@ pub mod p664_17;
 #[cfg(all(target_arch = "x86_64", not(sqisign_portable)))]
 #[allow(unsafe_code)]
 pub mod p664_17_asm;
+/// A toy prime for exhaustive tests (feature `toy`).
+#[cfg(feature = "toy")]
+pub mod toy;
 
 /// Use the portable field kernels from now on (x86-64; a no-op elsewhere,
 /// where they are the only kernels). For tests and CI, which run the

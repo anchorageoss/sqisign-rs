@@ -50,6 +50,9 @@ pub enum HdReject {
     ResponseRecovery,
     /// A basis hint is not the canonical one of its curve.
     NonCanonicalHint,
+    /// The response scalars are not the canonical one of the four
+    /// multiples of the response matrix that the chain accepts.
+    NonCanonicalResponse,
     /// A pairing does not have exact order `2^r`: `e(P, Q)` on the challenge
     /// curve, or `e(R, S)` on the commitment curve (its logarithm `k` is
     /// even).

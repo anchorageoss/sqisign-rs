@@ -45,6 +45,7 @@
 // port's, kept as they were validated.
 #![allow(missing_docs, clippy::too_many_arguments)]
 
+pub mod aggressive;
 pub mod arith;
 pub mod basis;
 pub mod canonical;
@@ -69,12 +70,24 @@ pub mod response;
 pub mod self_contained;
 pub mod strategy;
 pub mod structure;
+#[cfg(feature = "toy")]
+pub mod toy;
 pub mod two_point;
 pub mod uint;
 pub mod wide;
 pub mod wire;
 pub mod zero_trace;
 
+pub use aggressive::{
+    aggressive_to_compact, aggressive_verify_bytes, aggressive_verify_bytes_with,
+    aggressive_verify_parsed_with, aggressive_verify_strict_bytes,
+    aggressive_verify_strict_bytes_with, aggressive_verify_strict_parsed_with,
+    aggressive_verify_strict_transcript_with, aggressive_verify_transcript_with,
+    aggressive_wire_bits, aggressive_wire_bytes, canonical_label, canonical_scalars,
+    compact_to_aggressive, compact_to_aggressive_bytes, degree_of_integers, encode_aggressive,
+    label_is_canonical, parse_aggressive, scalars_are_canonical, ParsedAggressive,
+    AGGRESSIVE_OPTIONS,
+};
 pub use arith::{
     act_point, hadamard, hadamard_assign, pointwise_mul_assign, pointwise_square,
     pointwise_square_assign, to_squared_theta, to_squared_theta_assign,
@@ -93,7 +106,7 @@ pub use gluing_chain::{
     jac_mul_u128, jac_mul_w, point_matrix_product_k, point_matrix_product_k_fixed, FixedBase,
     KaniGluingChainHalf, TuplePoint4,
 };
-pub use goodness::{is_good_degree, is_probable_prime, MR_BASES};
+pub use goodness::{is_candidate_degree, is_good_degree, is_probable_prime, MR_BASES};
 pub use hd_verify::{
     hd_challenge, hd_challenge_len, recover_response_cd, HdReject, MAX_CHAL_BYTES,
 };
@@ -132,6 +145,8 @@ pub use strategy::{
     optimised_strategy, run_strategy_chain, run_strategy_chain_prof, StrategyChain,
 };
 pub use structure::ThetaStructureDim4;
+#[cfg(feature = "toy")]
+pub use toy::{toy_transcript, ToyTranscript};
 pub use two_point::{
     gluing_images_paired, null_fixed_by_pi, permute_pi, run_strategy_chain_two_point,
     run_strategy_chain_two_point_checked, PI, PI_FIXED, PI_PAIRS,
@@ -141,7 +156,8 @@ pub use wide::W;
 #[cfg(feature = "instrument")]
 pub use wire::hd_verify_bytes_without_hint_check;
 pub use wire::{
-    challenge_limbs, encode_public_key, encode_signature, hd_verify_bytes, hd_verify_bytes_with,
-    hd_verify_parsed, hd_verify_parsed_with, parse_public_key, parse_signature, public_key_bytes,
-    signature_bytes, ParsedPublicKey, ParsedSignature,
+    challenge_limbs, challenge_limbs_of, encode_public_key, encode_signature, hd_verify_bytes,
+    hd_verify_bytes_with, hd_verify_parsed, hd_verify_parsed_with, hd_verify_transcript_with,
+    parse_public_key, parse_signature, public_key_bytes, signature_bytes, ParsedPublicKey,
+    ParsedSignature,
 };

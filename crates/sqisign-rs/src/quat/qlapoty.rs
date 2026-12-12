@@ -428,7 +428,7 @@ fn loop_two<const N: usize>(
             continue;
         }
         debug_assert!((z.get() & 3) == 1);
-        if (z.get() & 3) == 1 && z.probab_prime(alg.primality_num_iter, rng) {
+        if (z.get() & 3) == 1 && z.probab_prime_for_squares(alg.primality_num_iter, rng) {
             stats.loop_two_primes += 1;
             found = cornacchia_prime(&z);
         } else {

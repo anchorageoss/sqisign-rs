@@ -80,6 +80,18 @@ name = "uncompressed_check"
 path = "src/uncompressed_check.rs"
 required-features = ["uncompressed"]
 
+# The aggressive format (a label in place of the degree, no image check):
+# round trips, tampering campaigns and timings.
+[[bin]]
+name = "aggressive"
+path = "src/aggressive.rs"
+
+# Exhaustive tests at toy levels (feature `toy`).
+[[bin]]
+name = "toy"
+path = "src/toy.rs"
+required-features = ["toy"]
+
 [dependencies]
 sqisign-rs = { path = "../../crates/sqisign-rs", features = ["compact"] }
 sqisign-verify = { path = "../../crates/verify", features = ["compact"] }
@@ -107,11 +119,20 @@ reference-loop = ["sqisign-rs/reference-loop"]
 # uncompressed_rows.rs) and the binary uncompressed_check:
 # PAPER_FEATURES=uncompressed for paper_session.sh.
 uncompressed = ["sqisign-verify/uncompressed"]
+# The toy prime and the toy levels of the verifier crate.
+toy = ["sqisign-verify/toy"]
 # Every field inversion by constant-time division steps (Bernstein-Yang):
 # it changes every row, dimension 2 and signing included, so a session uses
 # it for all rows or for none.
 divstep-inv = ["sqisign-verify/divstep-inv"]
+# Lab: the signers' lighter primality (see sqisign-rs): PAPER_FEATURES=light-primes.
+light-primes = ["sqisign-rs/light-primes"]
 
 [profile.release]
 lto = "fat"
 codegen-units = 1
+
+# Rational multiples of a response, given to every verifier.
+[[bin]]
+name = "multiples"
+path = "src/multiples.rs"

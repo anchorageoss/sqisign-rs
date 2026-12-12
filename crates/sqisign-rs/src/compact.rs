@@ -40,9 +40,9 @@ use sqisign_verify::ec::jacobian::jac_add;
 use sqisign_verify::ec::{EcBasis, EcCurve};
 use sqisign_verify::fp::Fp2;
 use sqisign_verify::hd::{
-    canonical_hints, encode_public_key, encode_signature, hd_challenge, hd_challenge_len,
-    hd_torsion_basis, is_good_degree, norm_equation_2f_minus_q, pk_wire_bytes, sig_wire_bytes,
-    HdLevel, MAX_CHAL_BYTES, MAX_GLUING_M, MAX_PK_WIRE_BYTES, U6, W,
+    canonical_hints, canonical_scalars, encode_public_key, encode_signature, hd_challenge,
+    hd_challenge_len, hd_torsion_basis, is_good_degree, norm_equation_2f_minus_q, pk_wire_bytes,
+    sig_wire_bytes, HdLevel, MAX_CHAL_BYTES, MAX_GLUING_M, MAX_PK_WIRE_BYTES, U6, W,
 };
 
 use crate::id2iso::{
@@ -276,6 +276,9 @@ pub struct CompactSignStats {
     pub response_samples: u32,
     /// Samples that reached the Miller–Rabin test on `2^e − q`.
     pub primality_tests: u32,
+    /// Samples of odd degree 3 mod 4 below 2^e left out because the
+    /// response is not primitive or 9q < 2^e.
+    pub response_not_unique: u32,
     /// Commitments abandoned for a fresh one: no good degree within the
     /// sampling budget, or a commitment the response could not be built on.
     pub restarts: u32,
@@ -488,6 +491,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
     let two_r = Ibz::<N>::one().mul_2exp(L::R);
     let two_e = Ibz::<N>::one().mul_2exp(L::E_EMBED);
     let four = Ibz::<N>::set(4, 4);
+    let nine = Ibz::<N>::set(9, 5);
 
     // commitment (round 3)
     let (mut e_com, b_com, ideal_commit) = loop {
@@ -607,6 +611,19 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         if !in_range {
             continue;
         }
+        // Two rules that leave an issued response no rational multiple
+        // which the verifier accepts: the response is primitive (the
+        // content of its coefficients on the lattice basis is 1), so it is
+        // no multiple of a shorter one, and 9q >= 2^e, so its odd multiples
+        // have a degree of at least 2^e.
+        let primitive = match &gamma {
+            Response::Coefficients(y) => y.content().is_one(),
+            Response::Element(g) => g.make_primitive(&prod).1.is_one(),
+        };
+        if !primitive || q.mul(&nine) < two_e {
+            stats.response_not_unique += 1;
+            continue;
+        }
         // The verifier's own test (trial division of 2^e − q by the first
         // forty primes, then forty Miller-Rabin rounds with them as bases,
         // leaving at the first that fails) and its bound on m = v_2(a_2),
@@ -614,7 +631,14 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         stats.primality_tests += 1;
         let q6 = to_u6(&q);
         let t = profile::now();
-        let good = is_good_degree(L::E_EMBED, &q6);
+        // Lab (feature light-primes): the trial division only; the norm
+        // equation below is then the test, as in the verifier without its
+        // primality test.
+        let good = if cfg!(feature = "light-primes") {
+            sqisign_verify::hd::is_candidate_degree(L::E_EMBED, &q6)
+        } else {
+            is_good_degree(L::E_EMBED, &q6)
+        };
         profile::add(profile::LOOP_GOODNESS, t);
         if !good {
             continue;
@@ -685,18 +709,9 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
             else {
                 continue;
             };
+            let (a, b, c_or_d) = canonical_scalars(to_w(&a), to_w(&b), to_w(&c_or_d), L::R);
             let mut bytes = alloc::vec![0u8; sig_wire_bytes::<L>()];
-            if encode_signature::<L>(
-                &a_com,
-                to_w(&a),
-                to_w(&b),
-                to_w(&c_or_d),
-                &to_u6(&q),
-                hp,
-                hq,
-                &mut bytes,
-            )
-            .is_some()
+            if encode_signature::<L>(&a_com, a, b, c_or_d, &to_u6(&q), hp, hq, &mut bytes).is_some()
             {
                 rec.reencodings.push((hp, hq, bytes));
             }
@@ -704,18 +719,12 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
     }
     let (a, b, c_or_d) =
         response_scalars::<L, N>(&inv_sk_a_eps, &m_com, &nsk_inv, &k, &two_f, &two_r)?;
+    // The canonical one of the four multiples of the response matrix by
+    // 1, -1, 1 + 2^(r-1) and -1 - 2^(r-1), all of which the chain accepts.
+    let (a, b, c_or_d) = canonical_scalars(to_w(&a), to_w(&b), to_w(&c_or_d), L::R);
 
-    let n = encode_signature::<L>(
-        &a_com,
-        to_w(&a),
-        to_w(&b),
-        to_w(&c_or_d),
-        &to_u6(&q),
-        hp_com,
-        hq_com,
-        out,
-    )
-    .ok_or(E::Encode)?;
+    let n = encode_signature::<L>(&a_com, a, b, c_or_d, &to_u6(&q), hp_com, hq_com, out)
+        .ok_or(E::Encode)?;
     profile::add(profile::HD_RESPONSE, t_response);
     Ok(n)
 }

@@ -22,7 +22,7 @@ exclude = [
 ]
 
 [dependencies]
-sqisign-verify = { version = "0.7.1", path = "../verify" }
+sqisign-verify = { version = "0.8.0", path = "../verify" }
 zeroize = { workspace = true }
 rand_core = { workspace = true }
 sha3 = { workspace = true }
@@ -42,6 +42,11 @@ instrument = ["compact", "sqisign-verify/instrument"]
 # compact signer with its good-degree loop as it was before SECENG-2852,
 # for the test that the two sign alike and the bench's "before" rows.
 reference-loop = ["compact"]
+# Lab: where a probable-prime test only guards a sum of two squares that is
+# then checked, run its sieve and Baillie-PSW part only; and let the compact
+# signer accept a degree when the verifier's own norm equation succeeds,
+# without the forty Miller-Rabin rounds (pairs with skip_primality).
+light-primes = []
 
 # Randomisable keys (experimental, not audited): `RandSK`, `VerKey`, the
 # derivation profiles of `rk::hd` and the signing key of a MIKE key pair

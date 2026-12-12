@@ -86,7 +86,7 @@ fn festa_exponents<L: FpBackend>() -> ([u64; 11], [u64; 11]) {
 }
 
 /// A full point above `x` on `y^2 = x^3 + A x^2 + x`, the library's lift.
-fn curve_point_lift<L: FpBackend>(x: &Fp2<L>, a: &Fp2<L>) -> JacPoint<L> {
+pub(crate) fn curve_point_lift<L: FpBackend>(x: &Fp2<L>, a: &Fp2<L>) -> JacPoint<L> {
     let y2 = x.sqr().add(&a.mul(x)).add(&Fp2::one()).mul(x);
     JacPoint::new(x.clone(), festa_sqrt(&y2), Fp2::one())
 }
