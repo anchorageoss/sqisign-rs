@@ -235,19 +235,27 @@ At level I `RandPK` costs 8.4 million cycles, `RandSK` 107.8 and `VerKey`
 ## Performance
 
 Millions of cycles at levels I / III / V, on one pinned core of an
-n2-standard-32, release build without a target-cpu flag, 2026-12-07.
+n2-standard-32, release build without a target-cpu flag, session
+`DIM4SQI-2026-12-13-0011-0a9264e`. The signers of this session are built
+with the lab feature `light-primes`.
 
 | operation | standard | compressed | compact | C reference |
 |---|---|---|---|---|
-| key generation | 32.7 / 107.7 / 248.0 | as standard | 35.1 / 125.7 / 251.1 | 31.3 / 103.4 / 219.4 |
-| sign | 98.9 / 375.3 / 769.0 | as standard | 46.3 / 142.5 / 285.2 | 91.9 / 308.2 / 676.5 |
-| verify | 11.2 / 29.7 / 79.8 | 13.2 / 35.1 / 93.3 | 75.1 / 192.1 / 480.6 | 11.0 / 28.9 / 74.5 |
-| verify, two points | | | 46.7 / 117.5 / 289.0 | |
-| verify, two points, one half-chain | | | 29.0 / 73.5 / 179.5 | |
+| key generation | 31.8 / 103.4 / 239.4 | as standard | 34.0 / 121.6 / 239.1 | 31.5 / 104.2 / 220.1 |
+| sign | 90.3 / 323.9 / 631.6 | as standard | 45.2 / 136.6 / 274.2 | 91.6 / 319.5 / 676.3 |
+| verify | 11.1 / 29.8 / 79.6 | 13.2 / 35.2 / 93.3 | 75.2 / 192.2 / 479.2 | 11.0 / 28.9 / 74.5 |
+| verify, two points | | | 46.7 / 117.6 / 289.1 | |
+| verify, two points, one half-chain | | | 28.8 / 73.3 / 178.7 | |
+| the same with `light` | | | 26.2 / 66.6 / 162.5 | |
 
-The compact signer is 2.1 to 2.7 times as fast as the standard one. Its
-verifier costs 2.3 to 2.6 times the standard verifier at best. The raw
-files are under `paper-dim4/bench/sessions`.
+The compact signer is 2.0 to 2.4 times as fast as the standard one. Its
+verifier costs 2.0 to 2.4 times the standard verifier at best.
+
+The aggressive format, same day and core, medians of 100 runs
+(`AGGRESSIVE-2026-12-13-0040-0a9264e.txt`): the fast verifier takes
+22.0 / 56.2 / 139.9 and the strict one 25.7 / 65.5 / 162.8, against
+25.7 / 65.0 / 161.1 for the compact verifier in that run. The raw files
+are under `paper-dim4/bench/sessions`.
 
 ## Tests and benchmark
 

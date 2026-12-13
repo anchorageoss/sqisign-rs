@@ -45,6 +45,19 @@ Ported from pbarreto-crypto/sqisign-rs at 771a4b2, by Paulo Barreto.
   `paper-dim4/DIM4_RUN.md`), and the bench tools `aggressive`,
   `multiples` and `toy`.
 
+### Measured
+
+Session `DIM4SQI-2026-12-13-0011-0a9264e`, millions of cycles at levels
+I / III / V, one pinned core of an n2-standard-32:
+
+- compact verification, two points and one half-chain: 28.8 / 73.3 /
+  178.7; with `light` 26.2 / 66.6 / 162.5. Every verification and signing
+  row is within 0.9 percent of the session of 2026-12-12 on the fork.
+- compact signing (`light-primes`): 45.2 / 136.6 / 274.2. The signer draws
+  118.92 samples per signature at level I.
+- aggressive verification: fast 22.0 / 56.2 / 139.9, strict 25.7 / 65.5 /
+  162.8.
+
 ## 0.7.1
 
 - `hd_verify_explicit` reads `HdVerifyOptions::light` (feature `compact`):
