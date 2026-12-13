@@ -105,7 +105,7 @@ impl<const N: usize> QuatLattice<N> {
     /// uniform draws: the vectors of the ball are exactly those of the
     /// parallelogram that pass the test on the norm, whatever basis the
     /// reduction returned, and each coordinate is drawn with
-    /// [`STRICT_SLACK_BITS`] bits of slack. See [`Parallelogram::strict`].
+    /// [`STRICT_SLACK_BITS`] bits of slack. See `Parallelogram::strict`.
     /// The randomness consumed differs from that of
     /// [`Self::sample_from_ball`].
     pub fn ball_sampler_strict(&self, radius: &Ibz<N>, alg: &QuatAlg<N>) -> Option<BallSampler<N>> {
@@ -428,7 +428,7 @@ mod tests {
     const L: usize = 8;
 
     fn int(x: i64) -> Ibz<L> {
-        Ibz::set(x, 62)
+        Ibz::set(x, 32)
     }
 
     /// A small xorshift generator: the test needs no more.
