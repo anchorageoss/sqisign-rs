@@ -10,11 +10,21 @@ impl<const N: usize> Ibz<N> {
     /// bits to make the bias negligible. `b` must be at least 64 bits
     /// below the container. `None` on randomness failure.
     pub fn rand_interval(a: &Self, b: &Self, rng: &mut impl Rng) -> Option<Self> {
+        Self::rand_interval_slack(a, b, 64, rng)
+    }
+
+    /// [`Self::rand_interval`] with `b.bitlen + slack` random bits in place
+    /// of `b.bitlen + 64`: each value of the interval has probability
+    /// within a factor `1 +- 2^-slack` of uniform. `slack = 64` is
+    /// `rand_interval`, bit for bit. `b` must be at least `slack` bits
+    /// below the container, and `slack` at least 1.
+    pub fn rand_interval_slack(a: &Self, b: &Self, slack: i32, rng: &mut impl Rng) -> Option<Self> {
+        debug_assert!(slack >= 1);
         debug_assert!(*b >= *a);
         let mut bma = b.sub(a);
         debug_assert!(bma.is_positive());
         bma = bma.add(&Self::one());
-        let numbits = b.bitlen + 64;
+        let numbits = b.bitlen + slack;
         debug_assert!(numbits < Self::MAX_BITS);
         let numbytes = ((numbits + 7) / 8) as usize;
         let numwords = (numbits / 64 + 1) as usize;

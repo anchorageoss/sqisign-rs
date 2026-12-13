@@ -96,15 +96,28 @@ impl<const N: usize> QuatLattice<N> {
     pub fn ball_sampler(&self, radius: &Ibz<N>, alg: &QuatAlg<N>) -> Option<BallSampler<N>> {
         let frame = Parallelogram::new(self, radius, alg)?;
         let t = profile::now();
-        let mut form = qf_base_change(&frame.gram, &frame.u);
-        for row in form.0.iter_mut() {
-            for v in row.iter_mut() {
-                let b = v.bitsize() + 1;
-                v.set_bound(b);
-            }
-        }
+        let form = frame.form();
         profile::add(profile::LOOP_GRAM, t);
         Some(BallSampler { frame, form })
+    }
+
+    /// [`Self::ball_sampler`] for a signer whose security argument asks for
+    /// uniform draws: the vectors of the ball are exactly those of the
+    /// parallelogram that pass the test on the norm, whatever basis the
+    /// reduction returned, and each coordinate is drawn with
+    /// [`STRICT_SLACK_BITS`] bits of slack. See [`Parallelogram::strict`].
+    /// The randomness consumed differs from that of
+    /// [`Self::sample_from_ball`].
+    pub fn ball_sampler_strict(&self, radius: &Ibz<N>, alg: &QuatAlg<N>) -> Option<BallSampler<N>> {
+        let frame = Parallelogram::new(self, radius, alg)?;
+        let t = profile::now();
+        let form = frame.form();
+        let frame = frame.strict(&form);
+        profile::add(profile::LOOP_GRAM, t);
+        Some(BallSampler {
+            frame: frame?,
+            form,
+        })
     }
 
     /// Sample a uniform non-zero element of norm at most `radius` (relative
@@ -119,6 +132,29 @@ impl<const N: usize> QuatLattice<N> {
         rng: &mut impl Rng,
     ) -> Option<(QuatAlgElem<N>, Ibz<N>)> {
         let frame = Parallelogram::new(self, radius, alg)?;
+        Self::sample_from_frame(&frame, rng)
+    }
+
+    /// [`Self::sample_from_ball`] with the parallelogram and the draws of
+    /// [`Self::ball_sampler_strict`]: the same attempts, in the same order
+    /// and on the same randomness, as [`BallSampler::draw`] on that
+    /// sampler.
+    pub fn sample_from_ball_strict(
+        &self,
+        radius: &Ibz<N>,
+        alg: &QuatAlg<N>,
+        rng: &mut impl Rng,
+    ) -> Option<(QuatAlgElem<N>, Ibz<N>)> {
+        let frame = Parallelogram::new(self, radius, alg)?;
+        let form = frame.form();
+        let frame = frame.strict(&form)?;
+        Self::sample_from_frame(&frame, rng)
+    }
+
+    fn sample_from_frame(
+        frame: &Parallelogram<N>,
+        rng: &mut impl Rng,
+    ) -> Option<(QuatAlgElem<N>, Ibz<N>)> {
         loop {
             let x = frame.coordinates(rng)?;
             let t = profile::now();
@@ -132,6 +168,9 @@ impl<const N: usize> QuatLattice<N> {
         }
     }
 }
+
+/// Bits of slack of a coordinate drawn for [`QuatLattice::ball_sampler_strict`].
+pub const STRICT_SLACK_BITS: i32 = 128;
 
 /// A parallelogram that contains the ball of a product lattice, and what
 /// the rejection sampling from it uses.
@@ -148,9 +187,112 @@ struct Parallelogram<const N: usize> {
     /// `x` to coefficient vectors on the lattice basis, `u.eval_t(x)`.
     box_: Vec4<N>,
     u: Mat4x4<N>,
+    /// Bits of slack of a drawn coordinate: 64, as the reference, or
+    /// [`STRICT_SLACK_BITS`].
+    slack: i32,
+}
+
+/// `x` with the tightest bound that holds its value.
+fn tight<const N: usize>(mut x: Ibz<N>) -> Ibz<N> {
+    let b = x.bitsize() + 1;
+    x.set_bound(b);
+    x
+}
+
+/// Determinant of the 3 by 3 matrix of the rows `r` and columns `c` of `m`.
+fn det3<const N: usize>(m: &Mat4x4<N>, r: [usize; 3], c: [usize; 3]) -> Ibz<N> {
+    let e = |i: usize, j: usize| &m.0[r[i]][c[j]];
+    let minor = |i0: usize, i1: usize, j0: usize, j1: usize| {
+        tight(e(i0, j0).mul(e(i1, j1))).sub(&tight(e(i0, j1).mul(e(i1, j0))))
+    };
+    let t0 = tight(e(0, 0).mul(&tight(minor(1, 2, 1, 2))));
+    let t1 = tight(e(0, 1).mul(&tight(minor(1, 2, 0, 2))));
+    let t2 = tight(e(0, 2).mul(&tight(minor(1, 2, 0, 1))));
+    tight(tight(t0.sub(&t1)).add(&t2))
+}
+
+/// The indices of `0..4` other than `i`, in order.
+fn others(i: usize) -> [usize; 3] {
+    let mut out = [0usize; 3];
+    let mut k = 0;
+    for j in 0..4 {
+        if j != i {
+            out[k] = j;
+            k += 1;
+        }
+    }
+    out
+}
+
+/// The smallest box that contains the ball `x F x^T <= rad` of a positive
+/// definite integer form `F`: half-widths `floor(sqrt(rad (F^-1)_ii))`,
+/// computed exactly as `floor(sqrt(floor(rad adj(F)_ii / det F)))`. By the
+/// Cauchy--Schwarz inequality for `F`, `x_i^2 <= (x F x^T) (F^-1)_ii` for
+/// every `x`, with equality for some real `x`; so an integer vector of the
+/// ball has `|x_i|` at most the half-width, whatever `F` is. `None` if `F`
+/// is not positive definite.
+fn exact_box<const N: usize>(form: &Mat4x4<N>, rad: &Ibz<N>) -> Option<Vec4<N>> {
+    let mut det = Ibz::<N>::zero();
+    let mut box_ = Vec4::<N>::zero();
+    let mut adj = [Ibz::<N>::zero(); 4];
+    for i in 0..4 {
+        adj[i] = det3(form, others(i), others(i));
+        // expansion of the determinant along row 0
+        let cof = det3(form, [1, 2, 3], others(i));
+        let term = tight(form.0[0][i].mul(&cof));
+        det = if i % 2 == 0 {
+            tight(det.add(&term))
+        } else {
+            tight(det.sub(&term))
+        };
+    }
+    if !det.is_positive() {
+        return None;
+    }
+    for i in 0..4 {
+        if !adj[i].is_positive() {
+            return None;
+        }
+        let (q, _) = tight(adj[i].mul(rad)).div(&det);
+        let mut w = q.sqrt_floor();
+        let b = w.bitsize() + 1;
+        w.set_bound(b);
+        box_.0[i] = w;
+    }
+    Some(box_)
 }
 
 impl<const N: usize> Parallelogram<N> {
+    /// `u gram u^T`: twice the relative norm as a form in the coordinates
+    /// of the parallelogram, exactly.
+    fn form(&self) -> Mat4x4<N> {
+        let mut form = qf_base_change(&self.gram, &self.u);
+        for row in form.0.iter_mut() {
+            for v in row.iter_mut() {
+                let b = v.bitsize() + 1;
+                v.set_bound(b);
+            }
+        }
+        form
+    }
+
+    /// The parallelogram of a signer that needs uniform draws. Its
+    /// half-widths are recomputed exactly from `form`, which must be
+    /// [`Self::form`], so that it contains the ball whatever the reduction
+    /// returned (the half-widths of [`Self::new`] come from a dual Gram
+    /// diagonal that the reduction computes approximately); and its
+    /// coordinates are drawn with [`STRICT_SLACK_BITS`] bits of slack.
+    /// `None` when only the origin lies in it.
+    fn strict(mut self, form: &Mat4x4<N>) -> Option<Self> {
+        let box_ = exact_box(form, &self.rad)?;
+        if (0..4).all(|i| box_.0[i].is_zero()) {
+            return None;
+        }
+        self.box_ = box_;
+        self.slack = STRICT_SLACK_BITS;
+        Some(self)
+    }
+
     /// The Gram matrix, the dual lattice reduction and the parallelogram.
     /// `None` when only the origin lies in it.
     fn new(lat: &QuatLattice<N>, radius: &Ibz<N>, alg: &QuatAlg<N>) -> Option<Self> {
@@ -171,6 +313,7 @@ impl<const N: usize> Parallelogram<N> {
             radius_bound: radius.get_bound(),
             box_,
             u,
+            slack: 64,
         })
     }
 
@@ -183,7 +326,7 @@ impl<const N: usize> Parallelogram<N> {
         for i in 0..4 {
             if !self.box_.0[i].is_zero() {
                 let two_b = self.box_.0[i].mul_2exp(1);
-                let v = Ibz::rand_interval(&Ibz::zero(), &two_b, rng)?;
+                let v = Ibz::rand_interval_slack(&Ibz::zero(), &two_b, self.slack, rng)?;
                 let mut v = v.sub(&self.box_.0[i]);
                 v.set_bound(self.box_.0[i].get_bound());
                 x.0[i] = v;
@@ -275,5 +418,117 @@ impl<const N: usize> Zeroize for BallSampler<N> {
         self.frame.box_.zeroize();
         self.frame.u.zeroize();
         self.form.zeroize();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const L: usize = 8;
+
+    fn int(x: i64) -> Ibz<L> {
+        Ibz::set(x, 62)
+    }
+
+    /// A small xorshift generator: the test needs no more.
+    fn next(state: &mut u64) -> i64 {
+        *state ^= *state << 13;
+        *state ^= *state >> 7;
+        *state ^= *state << 17;
+        (*state >> 11) as i64
+    }
+
+    fn det3i(m: &[[i128; 4]; 4], r: [usize; 3], c: [usize; 3]) -> i128 {
+        let e = |i: usize, j: usize| m[r[i]][c[j]];
+        e(0, 0) * (e(1, 1) * e(2, 2) - e(1, 2) * e(2, 1))
+            - e(0, 1) * (e(1, 0) * e(2, 2) - e(1, 2) * e(2, 0))
+            + e(0, 2) * (e(1, 0) * e(2, 1) - e(1, 1) * e(2, 0))
+    }
+
+    /// `exact_box` against machine integers: the half-widths are the exact
+    /// floors, and no vector of the ball lies outside the box, on random
+    /// positive definite forms `B^T B + I` and by enumeration of a cube
+    /// that contains the ball (the form is at least the identity, so a
+    /// vector of the ball has coordinates at most `sqrt(rad)`).
+    #[test]
+    fn exact_box_contains_the_ball() {
+        let mut state = 0x9e37_79b9_7f4a_7c15u64;
+        for case in 0..24 {
+            let mut b = [[0i128; 4]; 4];
+            for row in b.iter_mut() {
+                for v in row.iter_mut() {
+                    *v = (next(&mut state) % 13 - 6) as i128;
+                }
+            }
+            let mut f = [[0i128; 4]; 4];
+            for i in 0..4 {
+                for j in 0..4 {
+                    f[i][j] = (0..4).map(|k| b[k][i] * b[k][j]).sum::<i128>() + i128::from(i == j);
+                }
+            }
+            let rad = 1 + (next(&mut state) % 90) as i128 + case as i128;
+            let mut form = Mat4x4::<L>::zero();
+            for i in 0..4 {
+                for j in 0..4 {
+                    form.0[i][j] = tight(int(f[i][j] as i64));
+                }
+            }
+            let got = exact_box(&form, &tight(int(rad as i64))).expect("positive definite");
+            let det: i128 = (0..4)
+                .map(|i| {
+                    let s = if i % 2 == 0 { 1 } else { -1 };
+                    s * f[0][i] * det3i(&f, [1, 2, 3], others(i))
+                })
+                .sum();
+            assert!(det > 0);
+            let mut w = [0i128; 4];
+            for i in 0..4 {
+                let adj = det3i(&f, others(i), others(i));
+                w[i] = (0..)
+                    .find(|k: &i128| (k + 1) * (k + 1) * det > adj * rad)
+                    .expect("bounded");
+                assert_eq!(got.0[i], int(w[i] as i64), "half-width {i} of case {case}");
+            }
+            let side = (0..)
+                .find(|k: &i128| (k + 1) * (k + 1) > rad)
+                .expect("bounded");
+            let mut inside = 0u32;
+            for x0 in -side..=side {
+                for x1 in -side..=side {
+                    for x2 in -side..=side {
+                        for x3 in -side..=side {
+                            let x = [x0, x1, x2, x3];
+                            let mut q = 0i128;
+                            for i in 0..4 {
+                                for j in 0..4 {
+                                    q += x[i] * f[i][j] * x[j];
+                                }
+                            }
+                            if q <= rad {
+                                inside += 1;
+                                for i in 0..4 {
+                                    assert!(
+                                        x[i].abs() <= w[i],
+                                        "case {case}: {x:?} outside the box"
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            assert!(inside >= 1);
+        }
+    }
+
+    /// A form that is not positive definite has no box.
+    #[test]
+    fn exact_box_rejects_indefinite_forms() {
+        let mut form = Mat4x4::<L>::zero();
+        for i in 0..4 {
+            form.0[i][i] = int(if i == 2 { -1 } else { 1 });
+        }
+        assert!(exact_box(&form, &int(10)).is_none());
     }
 }
