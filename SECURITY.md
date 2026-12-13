@@ -61,6 +61,13 @@
   half-chains and the paper's final image condition, as the 0.4.x verifier
   did; the layer allocates (`alloc`), and its integer arithmetic on the
   response degree is variable-time on public data.
+- Since 0.8 the compact format is unique: of the four multiples of a
+  response that the chain accepts the signer sends one, and the verifier
+  rejects the other three. No second signature is known for this format.
+  Strong unforgeability is not proven.
+- The aggressive format (128 / 195 / 257 bytes) is not strongly
+  unforgeable. Its decoder rejects the known other encodings of a
+  signature.
 
 ### Randomisable keys (features `rk`, `mike-compat`)
 

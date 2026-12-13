@@ -626,11 +626,24 @@ fn perfect_square<const N: usize>(n: &Ibz<N>) -> bool {
 }
 
 impl<const N: usize> Ibz<N> {
+    /// [`Self::probab_prime`] for a caller that goes on to write `self` as
+    /// a sum of two squares and checks the result: with the feature
+    /// `light-primes`, the sieve and the Baillie-PSW part only. The random
+    /// witnesses of the extra rounds are drawn and discarded, so the
+    /// caller's random stream does not change.
+    pub fn probab_prime_for_squares(&self, reps: u32, rng: &mut impl Rng) -> bool {
+        self.probab_prime_inner(reps, rng, cfg!(feature = "light-primes"))
+    }
+
     /// Probable-prime test with `reps` rounds: sieve, Miller-Rabin base 2,
     /// strong Lucas-Selfridge, then `max(reps - 24, 0)` random Miller-Rabin
     /// rounds drawn from `rng`. `n` must be at least 66 bits below the
     /// container. Variable time.
     pub fn probab_prime(&self, reps: u32, rng: &mut impl Rng) -> bool {
+        self.probab_prime_inner(reps, rng, false)
+    }
+
+    fn probab_prime_inner(&self, reps: u32, rng: &mut impl Rng, light: bool) -> bool {
         debug_assert!(reps > 0);
         debug_assert!(self.bitlen + 65 < Self::MAX_BITS);
         let mut arg = *self;
@@ -640,11 +653,11 @@ impl<const N: usize> Ibz<N> {
                 arg = Self::from_bits(&self.limbs, actual_bits);
             }
         }
-        bpsw(&arg, reps, rng)
+        bpsw(&arg, reps, rng, light)
     }
 }
 
-fn bpsw<const N: usize>(n: &Ibz<N>, reps: u32, rng: &mut impl Rng) -> bool {
+fn bpsw<const N: usize>(n: &Ibz<N>, reps: u32, rng: &mut impl Rng, light: bool) -> bool {
     if *n < Ibz::two() {
         return false;
     }
@@ -691,6 +704,13 @@ fn bpsw<const N: usize>(n: &Ibz<N>, reps: u32, rng: &mut impl Rng) -> bool {
         let Some(a) = Ibz::rand_interval(&Ibz::two(), &n_m2, &mut DefaultDomain(&mut *rng)) else {
             return false;
         };
+        // Lab (feature light-primes): where the caller only needs a sum of
+        // two squares, which it checks, the witnesses are still drawn, so
+        // that the random stream and with it every output is unchanged, but
+        // the extra rounds are not run.
+        if light {
+            continue;
+        }
         let normal = a.to_modq();
         let mut witness = spint_zero();
         modmul(&normal, &r2, &mut witness, &ctx.m.n, ctx.m.ndash, nw);

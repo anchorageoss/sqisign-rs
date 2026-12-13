@@ -1,5 +1,63 @@
 # Changelog
 
+## 0.8.0
+
+The compact wire format changed. A compact signature is now the canonical
+one of four that the chain accepts, and the verifier rejects the other
+three. Signatures made by 0.7 do not all verify. The compact size (139 /
+212 / 278 bytes), the compact key, and the standard and compressed
+formats are as before.
+
+Ported from pbarreto-crypto/sqisign-rs at 771a4b2, by Paulo Barreto.
+
+### Changed
+
+- Unique compact format (feature `compact`). The signer follows two
+  rules. It issues a response only if it is primitive and its degree `q`
+  has `9q >= 2^e` (`CompactSignStats::response_not_unique` counts the
+  samples left out). Of the four multiples of the response by `1`, `-1`,
+  `1 + 2^(r-1)` and `-1 - 2^(r-1)` it sends the one whose first odd scalar
+  among `a` and `b` has bits 1 and `r - 1` zero. The verifier rejects the
+  other three with the new `HdReject::NonCanonicalResponse`. No second
+  signature is known for this format. Strong unforgeability is not proven.
+- The explicit entry (`hd_verify_explicit`) is not affected: it has no
+  canonical-response check and its verdicts are as in 0.7.1.
+- The compact vectors under `sqisignhd-harness/round3/Data` are
+  regenerated for the unique format.
+
+### Added
+
+- Aggressive format (`sqisign_verify::hd::aggressive`, feature `compact`):
+  128 / 195 / 257 bytes at levels I / III / V. A label of `r - 2` bits
+  replaces the degree and the scalars are divided by a unit. A fast
+  verifier (the middle test only), a strict verifier (it also evaluates
+  one image and recovers the integers of the degree), and the conversions
+  `compact_to_aggressive` and `aggressive_to_compact`. The decoder rejects
+  the known other encodings of a signature. The aggressive format is not
+  strongly unforgeable.
+- `sqisign_verify::hd::is_candidate_degree`: the trial-division part of
+  the degree test alone.
+- Lab feature `light-primes` (`sqisign-rs`, off by default): lighter
+  primality tests in the signers. Lab feature `toy` (`sqisign-verify`, off
+  by default): a 55-bit prime and toy levels, small enough to try every
+  input. Not a parameter set.
+- `paper-dim4/dim4_run.sh` and `paper-dim4/aggressive_run.sh` (see
+  `paper-dim4/DIM4_RUN.md`), and the bench tools `aggressive`,
+  `multiples` and `toy`.
+
+### Measured
+
+Session `DIM4SQI-2026-12-13-0011-0a9264e`, millions of cycles at levels
+I / III / V, one pinned core of an n2-standard-32:
+
+- compact verification, two points and one half-chain: 28.8 / 73.3 /
+  178.7; with `light` 26.2 / 66.6 / 162.5. Every verification and signing
+  row is within 0.9 percent of the session of 2026-12-12 on the fork.
+- compact signing (`light-primes`): 45.2 / 136.6 / 274.2. The signer draws
+  118.92 samples per signature at level I.
+- aggressive verification: fast 22.0 / 56.2 / 139.9, strict 25.7 / 65.5 /
+  162.8.
+
 ## 0.7.1
 
 - `hd_verify_explicit` reads `HdVerifyOptions::light` (feature `compact`):

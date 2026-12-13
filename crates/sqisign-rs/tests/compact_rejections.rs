@@ -264,10 +264,12 @@ fn restart_on_a_fresh_commitment() {
 }
 
 /// The top bit of a transmitted scalar: flipping it changes the action by a
-/// map into the 2-torsion, and the signature can still verify. Twelve
-/// trials at level I (the top bit of `a` and of `b` on six signatures),
-/// and on one signature every other bit of the three scalars, none of
-/// which may verify.
+/// map into the 2-torsion, which the chain accepts when the top bits of
+/// all the odd scalars are flipped together. The format keeps one of the
+/// two, so none verifies. Twelve trials at level I (the top bit of `a` and
+/// of `b` on six signatures), on each signature the flip of the top bits
+/// of all its odd scalars, and on one signature every other bit of the
+/// three scalars.
 #[test]
 fn top_bit_of_a_scalar_level1() {
     type L = P324_3;
@@ -294,6 +296,27 @@ fn top_bit_of_a_scalar_level1() {
             trials += 1;
             valid += verdict_bytes::<L>(&flip(&sig, top), &pkb, &msg).is_ok() as usize;
         }
+        // the top bits of all the odd scalars: the multiple by 1 + 2^(r-1),
+        // which the chain accepts and the canonical form rejects
+        let mut all = sig.clone();
+        for scalar in 0..3 {
+            let low = a0 + scalar * r;
+            if all[low / 8] >> (low % 8) & 1 == 1 {
+                let top = low + r - 1;
+                all[top / 8] ^= 1 << (top % 8);
+            }
+        }
+        assert_eq!(
+            sqisign_verify::hd::hd_verify_bytes_with::<L>(
+                &all,
+                &pkb,
+                &msg,
+                &sqisign_verify::hd::HdVerifyOptions::default()
+            )
+            .0,
+            Err(sqisign_verify::hd::HdReject::NonCanonicalResponse),
+            "signature {n}"
+        );
         if n == 0 {
             for scalar in 0..3 {
                 for bit in 0..r - 1 {
@@ -306,6 +329,66 @@ fn top_bit_of_a_scalar_level1() {
             }
         }
     }
-    eprintln!("top bit of a or b: {valid} of {trials} flipped signatures verify; no other bit of a scalar does (264 flips on one signature)");
+    eprintln!("top bit of a or b: {valid} of {trials} flipped signatures verify; no other bit of a scalar does either (264 flips on one signature)");
     assert_eq!(trials, 12);
+    assert_eq!(valid, 0, "a flipped signature verifies");
+}
+
+/// What the signer issues, on 2000 level-I signatures: scalars in canonical
+/// form, and a degree with `9q >= 2^e`, so that no odd multiple of the
+/// response has a degree below `2^e`. The signer also issues primitive
+/// responses only, which no verifier can test; what can be tested is that
+/// a third of the response is never accepted: the degree divided by 9 when
+/// 9 divides it, the scalars divided by 3.
+#[test]
+fn issued_responses_have_no_multiples_level1() {
+    use sqisign_verify::hd::{canonical_scalars, norm_equation_2f_minus_q, scalars_are_canonical};
+    type L = P324_3;
+    let params = level1();
+    let mut rng = ShakeRng::new(b"multiples", b"rej");
+    let (pk, sk) = compact_keygen::<L, N1>(&params, &mut rng).expect("keygen");
+    let mut pkb = vec![0u8; compact_public_key_bytes::<L>()];
+    compact_public_key_to_bytes(&pk, &mut pkb).unwrap();
+    let ppk = parse_public_key::<L>(&pkb).unwrap();
+    let two_e = U6::pow2(L::E_EMBED);
+    let nine = U6::from_u64(9);
+    let third = W::from_u64(3).inv_odd();
+    let (mut divisible, mut tried) = (0, 0);
+    for n in 0..2000u32 {
+        let msg = n.to_le_bytes();
+        let mut sig = vec![0u8; compact_signature_bytes::<L>()];
+        compact_sign::<L, N1>(&params, &pk, &sk, &msg, &mut rng, &mut sig).expect("sign");
+        let s = parse_signature::<L>(&sig).unwrap();
+        assert!(scalars_are_canonical(s.a, s.b, s.c_or_d, L::R), "{n}");
+        // q < 2^e < 2^174, so 9q does not wrap in a U6
+        assert!(!s.q.wrapping_mul(&nine).lt(&two_e), "{n}: 9q < 2^e");
+        if s.q.rem_u64(9) != 0 {
+            continue;
+        }
+        divisible += 1;
+        // q / 9, exactly, by the inverse of 9 modulo 2^384
+        let mut inv = U6::from_u64(1);
+        for _ in 0..9 {
+            // Newton: inv <- inv (2 - 9 inv)
+            let t = U6::from_u64(2).wrapping_sub(&nine.wrapping_mul(&inv));
+            inv = inv.wrapping_mul(&t);
+        }
+        let q3 = s.q.wrapping_mul(&inv);
+        assert_eq!(q3.wrapping_mul(&nine), s.q);
+        if norm_equation_2f_minus_q(L::E_EMBED, &q3).is_none() {
+            continue;
+        }
+        tried += 1;
+        let mut t = s.clone();
+        t.q = q3;
+        (t.a, t.b, t.c_or_d) = canonical_scalars(
+            s.a.wrapping_mul(third),
+            s.b.wrapping_mul(third),
+            s.c_or_d.wrapping_mul(third),
+            L::R,
+        );
+        assert!(hd_verify_parsed::<L>(&t, &ppk, &msg).is_err(), "{n}");
+    }
+    assert!(tried > 0, "no candidate in the sample");
+    eprintln!("2000 signatures: 9 divides the degree of {divisible}; a third of the response was a candidate for {tried} and is never accepted");
 }

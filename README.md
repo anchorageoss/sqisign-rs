@@ -11,8 +11,9 @@ verification at levels I, III and V. The 300 known-answer vectors of the
 reference are reproduced byte for byte. The verifier of the standard
 format is `no_std` and heap-free.
 
-Next to the standard signature there are two smaller formats of this
-crate's own: a compressed one, and a compact one verified in dimension 4.
+Next to the standard signature there are smaller formats of this crate's
+own: a compressed one, and a compact one verified in dimension 4, with a
+still smaller aggressive variant.
 
 > **Not audited.** Verification of the standard format is designed to be
 > constant-time; signing is variable-time by design. The compact format is
@@ -44,6 +45,7 @@ Sizes in bytes at levels I / III / V:
 | standard | 200 / 306 / 406 | 83 / 129 / 169 | any round-3 verifier |
 | compressed | 176 / 269 / 353 | 83 / 129 / 169 | this crate |
 | compact (dimension 4) | 139 / 212 / 278 | 84 / 130 / 170 | this crate, feature `compact` |
+| aggressive (dimension 4) | 128 / 195 / 257 | 84 / 130 / 170 | this crate, feature `compact` |
 
 ### Standard
 
@@ -76,7 +78,7 @@ pk.verify_compressed(b"hello world", &compressed)?;
 
 ### Compact (dimension 4), experimental
 
-The smallest format. The signer sends the commitment curve, three scalars
+The signer sends the commitment curve, three scalars
 and the degree of the response; the verifier checks the response through
 an isogeny in dimension 4. A compact key is its own kind of key: it does
 not verify standard signatures, and a standard key does not verify compact
@@ -120,7 +122,48 @@ let (verdict, _report) =
 verdict?;
 ```
 
-A third option, `light: true`, is experimental and off by default: the same verdicts at 26.1 / 66.3 / 161.8 million cycles, 9 percent less.
+A third option, `light: true`, is experimental and off by default: the
+same verdicts with a lighter fixed part (see Performance).
+
+Since 0.8 the compact format is unique. The signer follows two rules:
+
+1. It issues a response only if it is primitive and its degree `q` has
+   `9q >= 2^e`. Other samples are drawn again.
+2. The four multiples of the response by `1`, `-1`, `1 + 2^(r-1)` and
+   `-1 - 2^(r-1)` all pass the chain. The signer sends one of them: the one
+   whose first odd scalar among `a` and `b` has bits 1 and `r - 1` zero.
+
+The verifier rejects the other three multiples
+(`HdReject::NonCanonicalResponse`). No second signature is known for this
+format. Strong unforgeability is not proven. The wire format changed with
+this: a signature made by 0.7 verifies only if it happens to be the
+canonical one of its four.
+
+### Aggressive (dimension 4), experimental
+
+The smallest format: 128 / 195 / 257 bytes. It replaces the degree of the
+compact signature by a short label and divides the scalars by a unit, so
+the verifier needs no sum of two squares and no primality test. Anyone can
+convert a compact signature; no secret is needed. The key is the compact
+key.
+
+```rust
+use sqisign_verify::hd::{
+    aggressive_verify_bytes, aggressive_verify_strict_bytes, compact_to_aggressive_bytes,
+};
+
+let mut agg = [0u8; 128];
+compact_to_aggressive_bytes::<Level1>(sig.as_bytes(), &mut agg)?;
+
+// fast: the middle test only
+aggressive_verify_bytes::<Level1>(&agg, pk.as_bytes(), b"hello world")?;
+// strict: also the image, which gives back the integers of the degree
+aggressive_verify_strict_bytes::<Level1>(&agg, pk.as_bytes(), b"hello world")?;
+```
+
+The decoder rejects the known other encodings of a signature (the sign of
+the label, the sign and the top bits of the scalars). The aggressive
+format is not strongly unforgeable.
 
 ## Randomisable keys, experimental
 
@@ -192,19 +235,27 @@ At level I `RandPK` costs 8.4 million cycles, `RandSK` 107.8 and `VerKey`
 ## Performance
 
 Millions of cycles at levels I / III / V, on one pinned core of an
-n2-standard-32, release build without a target-cpu flag, 2026-12-07.
+n2-standard-32, release build without a target-cpu flag, session
+`DIM4SQI-2026-12-13-0011-0a9264e`. The signers of this session are built
+with the lab feature `light-primes`.
 
 | operation | standard | compressed | compact | C reference |
 |---|---|---|---|---|
-| key generation | 32.7 / 107.7 / 248.0 | as standard | 35.1 / 125.7 / 251.1 | 31.3 / 103.4 / 219.4 |
-| sign | 98.9 / 375.3 / 769.0 | as standard | 46.3 / 142.5 / 285.2 | 91.9 / 308.2 / 676.5 |
-| verify | 11.2 / 29.7 / 79.8 | 13.2 / 35.1 / 93.3 | 75.1 / 192.1 / 480.6 | 11.0 / 28.9 / 74.5 |
-| verify, two points | | | 46.7 / 117.5 / 289.0 | |
-| verify, two points, one half-chain | | | 29.0 / 73.5 / 179.5 | |
+| key generation | 31.8 / 103.4 / 239.4 | as standard | 34.0 / 121.6 / 239.1 | 31.5 / 104.2 / 220.1 |
+| sign | 90.3 / 323.9 / 631.6 | as standard | 45.2 / 136.6 / 274.2 | 91.6 / 319.5 / 676.3 |
+| verify | 11.1 / 29.8 / 79.6 | 13.2 / 35.2 / 93.3 | 75.2 / 192.2 / 479.2 | 11.0 / 28.9 / 74.5 |
+| verify, two points | | | 46.7 / 117.6 / 289.1 | |
+| verify, two points, one half-chain | | | 28.8 / 73.3 / 178.7 | |
+| the same with `light` | | | 26.2 / 66.6 / 162.5 | |
 
-The compact signer is 2.1 to 2.7 times as fast as the standard one. Its
-verifier costs 2.3 to 2.6 times the standard verifier at best. The raw
-files are under `paper-dim4/bench/sessions`.
+The compact signer is 2.0 to 2.4 times as fast as the standard one. Its
+verifier costs 2.0 to 2.4 times the standard verifier at best.
+
+The aggressive format, same day and core, medians of 100 runs
+(`AGGRESSIVE-2026-12-13-0040-0a9264e.txt`): the fast verifier takes
+22.0 / 56.2 / 139.9 and the strict one 25.7 / 65.5 / 162.8, against
+25.7 / 65.0 / 161.1 for the compact verifier in that run. The raw files
+are under `paper-dim4/bench/sessions`.
 
 ## Tests and benchmark
 

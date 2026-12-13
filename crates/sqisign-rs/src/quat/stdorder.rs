@@ -80,7 +80,7 @@ pub fn represent_integer<const N: usize>(
         cornacchia_target = n_gamma.sub(&cornacchia_target);
         cornacchia_target.set_bound(n_gamma.get_bound());
         debug_assert!(cornacchia_target > Ibz::zero());
-        let found = if cornacchia_target.probab_prime(alg.primality_num_iter, rng) {
+        let found = if cornacchia_target.probab_prime_for_squares(alg.primality_num_iter, rng) {
             cornacchia_prime(&cornacchia_target)
         } else {
             None

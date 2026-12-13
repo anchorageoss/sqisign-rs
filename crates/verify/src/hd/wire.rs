@@ -53,7 +53,7 @@ pub struct ParsedPublicKey<L: FpBackend> {
 
 /// `n` bits of `src` from bit `*pos`, least significant first, into the
 /// low bits of `dst` (little-endian bytes, the rest zero); advances `*pos`.
-fn get_bits(src: &[u8], pos: &mut usize, n: usize, dst: &mut [u8]) {
+pub(crate) fn get_bits(src: &[u8], pos: &mut usize, n: usize, dst: &mut [u8]) {
     dst.iter_mut().for_each(|b| *b = 0);
     let (mut byte, shift) = (*pos / 8, (*pos % 8) as u32);
     let full = n / 8;
@@ -83,7 +83,7 @@ fn get_bits(src: &[u8], pos: &mut usize, n: usize, dst: &mut [u8]) {
 /// The low `n` bits of `src` (little-endian bytes) into `dst` at bit
 /// `*pos`, least significant first; `dst` is zero from `*pos` on. Advances
 /// `*pos`.
-fn put_bits(dst: &mut [u8], pos: &mut usize, n: usize, src: &[u8]) {
+pub(crate) fn put_bits(dst: &mut [u8], pos: &mut usize, n: usize, src: &[u8]) {
     let (mut byte, shift) = (*pos / 8, (*pos % 8) as u32);
     let full = n / 8;
     for s in src.iter().take(full) {
@@ -237,11 +237,22 @@ pub fn challenge_limbs<L: HdLevel>(
     pk: &ParsedPublicKey<L>,
     message: &[u8],
 ) -> Option<[u64; 4]> {
+    challenge_limbs_of::<L>(&sig.a_com, pk, message)
+}
+
+/// The challenge of a commitment curve under a parsed key, as limbs: it
+/// depends on the signature through `A_com` only, so the compact and the
+/// aggressive form of a signature have the same challenge.
+pub fn challenge_limbs_of<L: HdLevel>(
+    a_com: &Fp2<L>,
+    pk: &ParsedPublicKey<L>,
+    message: &[u8],
+) -> Option<[u64; 4]> {
     let mut pkb = [0u8; MAX_PK_WIRE_BYTES];
     let n = encode_public_key::<L>(&pk.a_pk, pk.hint_pk_p, pk.hint_pk_q, &mut pkb)?;
     let len = hd_challenge_len::<L>();
     let mut chal = [0u8; MAX_CHAL_BYTES];
-    hd_challenge::<L>(&pkb[..n], &sig.a_com, message, &mut chal[..len]);
+    hd_challenge::<L>(&pkb[..n], a_com, message, &mut chal[..len]);
     let mut limbs = [0u64; 4];
     for (i, limb) in limbs.iter_mut().enumerate() {
         *limb = u64::from_le_bytes(chal[i * 8..i * 8 + 8].try_into().unwrap());
@@ -279,6 +290,31 @@ pub fn hd_verify_parsed_with<L: HdLevel>(
         hint_com_p: sig.hint_com_p,
         hint_com_q: sig.hint_com_q,
         chal_limbs: &chal,
+        resp_a: sig.a,
+        resp_b: sig.b,
+        resp_c_or_d: sig.c_or_d,
+        q: sig.q,
+    };
+    hd_verify_with::<L>(&hdsig, opts)
+}
+
+/// Verify a transcript of the identification protocol: a parsed signature
+/// with the challenge given, not recomputed from a message. For tests
+/// that build transcripts directly.
+pub fn hd_verify_transcript_with<L: HdLevel>(
+    sig: &ParsedSignature<L>,
+    pk: &ParsedPublicKey<L>,
+    chal: &[u64; 4],
+    opts: &HdVerifyOptions,
+) -> (Result<(), HdReject>, HdVerifyReport) {
+    let hdsig = HdSignature {
+        a_pk: pk.a_pk.clone(),
+        a_com: sig.a_com.clone(),
+        hint_pk_p: pk.hint_pk_p,
+        hint_pk_q: pk.hint_pk_q,
+        hint_com_p: sig.hint_com_p,
+        hint_com_q: sig.hint_com_q,
+        chal_limbs: chal,
         resp_a: sig.a,
         resp_b: sig.b,
         resp_c_or_d: sig.c_or_d,
