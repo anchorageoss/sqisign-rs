@@ -92,6 +92,12 @@ name = "toy"
 path = "src/toy.rs"
 required-features = ["toy"]
 
+# Honest signatures in bulk through the verifiers (honest_campaign.rs): a
+# completeness measurement, never in a timing session.
+[[bin]]
+name = "honest_campaign"
+path = "src/honest_campaign.rs"
+
 [dependencies]
 sqisign-rs = { path = "../../crates/sqisign-rs", features = ["compact"] }
 sqisign-verify = { path = "../../crates/verify", features = ["compact"] }

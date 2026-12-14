@@ -1,0 +1,16 @@
+2026-12-14 08:34:57 UTC start: level V, 1000000 signatures, 1000 keys, 28 threads
+2026-12-14 08:37:45 UTC signatures 10000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 167 s, 59.8 signatures/s
+2026-12-14 08:40:31 UTC signatures 20000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 333 s, 60.0 signatures/s
+2026-12-14 08:43:17 UTC signatures 30000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 499 s, 60.1 signatures/s
+2026-12-14 08:46:03 UTC signatures 40000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 665 s, 60.1 signatures/s
+2026-12-14 08:48:49 UTC signatures 50000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 832 s, 60.1 signatures/s
+2026-12-14 08:51:35 UTC signatures 60000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 998 s, 60.1 signatures/s
+2026-12-14 08:54:21 UTC signatures 70000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 1164 s, 60.1 signatures/s
+2026-12-14 08:57:07 UTC signatures 80000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 1329 s, 60.2 signatures/s
+2026-12-14 08:59:53 UTC signatures 90000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 1496 s, 60.2 signatures/s
+2026-12-14 09:02:40 UTC signatures 100000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 1663 s, 60.1 signatures/s
+2026-12-14 09:05:26 UTC signatures 110000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 1829 s, 60.2 signatures/s
+2026-12-14 09:08:18 UTC signatures 120000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 2001 s, 60.0 signatures/s
+2026-12-14 09:11:12 UTC signatures 130000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 2174 s, 59.8 signatures/s
+2026-12-14 09:14:07 UTC signatures 140000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 2349 s, 59.6 signatures/s
+2026-12-14 09:16:59 UTC signatures 150000 sign-errors 0 given-up 0 rejected 0 disagreements 0 elapsed 2521 s, 59.5 signatures/s

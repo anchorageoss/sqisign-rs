@@ -1,0 +1,469 @@
+COMPLETENESS, job 1: the toy question. sqisign-rs 0.8.1, main 00cb394, toy levels e = 6 to 26, 2026-12-14 UTC.
+1. Reproduced: q = 59 at e = 20 is rejected, 200 honest transcripts of 200, by all eight verifiers, reason ChainFailed, no dependence on the seed.
+2. It is not alone: of the 23 cases (e, q) that have a transcript, 16 are rejected and 7 accepted. Every case is all or nothing over 200 seeds; the eight verifiers always agree.
+3. No rule on the numbers of the lead (k, c1, c2, agreeing bits) separates them. Full agreement predicts none of the 12 non-trivial rejections; agreement of the odd square with k < e/2
+   misses q = 23 (e = 12, 14, 18) and q = 47 (e = 10); one square misses q = 59 at e = 20. The last two glued together fit, but that is two rules, not one (section 5).
+4. A rule on other numbers fits all 23 cases and 15 extra ones, with the step where the chain stops: a chain is rejected when a variety B_j it passes through, for j from
+   v2(a2) + 1 to e/2, has extra automorphisms, read off a rank-4 lattice made from (a1, a2, q, j): more than 8 isometries (section 6). Found by fitting; the mechanism is not proved.
+5. Real sizes (9q >= 2^e), an estimate and not a proof: such a B_j cannot occur before step e/2 - 1; a Monte Carlo finds none at e/2 - 2 and e/2 - 1 in 740,000 samples and about
+   3.2 / 2^(e/2) at the middle step e/2. So at most about 2^-85 per signature at level I (e = 174), 2^-130 at III (e = 264), 2^-171 at V (e = 346) (section 7).
+6. e = 26 is the largest level the toy prime supports. No listed q is good at e = 16 or e = 26, so there is no transcript there. Signer, verifiers and formats are unchanged.
+
+Contents: 1 what ran, 2 the reported case, 3 the sweep table, 4 every k and (c1, c2) per case, 5 candidate rules and what breaks them,
+6 the lattice rule, 7 real sizes, 8 limits, 9 files.
+
+1. WHAT RAN
+
+Code: branch agent/completeness on main 00cb394 (0.8.1). The change adds toy levels e = 12 to 26 (same macro, same prime) and bench modes; the verifiers are those of main.
+Tool: paper-dim4/bench, binary toy, built with: cargo build --release --features toy,instrument --bin toy
+  toy <e> check <q> <seeds>            the mode that existed: every verifier on honest transcripts
+  toy <e> sweep <seeds> [part parts]   new: one line per seed for every listed q with q < 2^e and 2^e - q good
+  toy <e> stage <seeds> [q ...]        new: how far each chain goes, from the verifier's own profiler
+Listed q: 3, 23, 47, 59, 83, 239 (the odd primes dividing p + 1 of the toy prime p = 3795552069 * 2^23 - 1).
+Good: 2^e - q is a prime that is 1 modulo 4 (the verifier's own test, is_good_degree).
+Sweep: every even e from 6 to 26, seeds 1 to 200, on 28 processes (the zero-trace counters are global, so one process is one thread).
+The eight verifiers of a sweep line:
+  four      compact format, four kernel points, two half-chains
+  two       compact format, two kernel points with the check at the gluing, two half-chains, lighter computations
+  one       compact format, two kernel points with the check, one half-chain, lighter computations (the default of the paper)
+  one4      compact format, four kernel points, one half-chain
+  fast-1    aggressive (128-byte kind) format, fast verifier, one half-chain;   fast-2: the same with two half-chains
+  strict-1  aggressive format, strict verifier, one half-chain;                 strict-2: the same with two half-chains
+Largest level: recover_challenge needs lambda + r <= 23 (the 2-power of the toy prime) with lambda = 8 and r = e/2 + 2, so e <= 26.
+At e = 30 the subtraction f - lambda - r wraps and the run does not end (stopped after 120 s); e = 28 is unsupported for the same reason.
+A transcript costs 2^(2r) point additions (the matrix of the isogeny is found by search): about 13 s at e = 20, 51 s at e = 22, 205 s at e = 24.
+
+2. THE REPORTED CASE: q = 59, e = 20
+
+Command: toy 20 check 59 200. Output:
+  200  compact: four ChainFailed two ChainFailed one ChainFailed one4 ChainFailed | aggressive: fast-1 ChainFailed fast-2 ChainFailed strict-1 ChainFailed strict-2 ChainFailed
+  (wall time 56m0.047s)
+The sweep at e = 20 gives the same on its own 200 transcripts: 200 lines, every verifier ChainFailed.
+Rejected: yes. By which verifiers: all eight. Reject reason: ChainFailed. Dependence on the seed: none (200 of 200).
+Where: the verifier uses (a1, a2) = (191, 1006), so v2(a2) = 1: one step in dimension 2, the gluing (2 steps done), then four plain codomains
+are computed (6 steps done). The fifth plain step needs a doubling on the variety reached after 6 steps and that variety has a null point
+the doubling formulas cannot use (a zero coordinate in the null point or in its squared dual), so the chain returns nothing. No all-zero vector is met.
+
+3. THE SWEEP TABLE
+
+One row per (e, q). 'seeds' is the number of honest transcripts. In every row all the seeds give the same line, and the eight verifiers give the same verdict,
+so one verdict is printed. m = v2(a2); plain = e/2 - m - 1 is the number of plain steps of a half-chain. 'codomains' is the number of plain codomains the one-half-chain
+verifier computed before it stopped (zero-trace visits of the site 'dim4: plain codomain null'); the four-point verifier with two half-chains stops in its first
+half-chain at the same place (it computes the second only for the rows with no plain step). The zero-trace tool saw no all-zero vector at any of its 28 sites in any row.
+'stops' is read from the stage mode (profiler slots under a clock that counts its own calls; 1 to 3 seeds per row), see the note under the table.
+
+  e    q      (a1, a2)  m plain seeds  verdict, all eight verifiers codomains  stops
+  6    3        (5, 6)  1     1   200  ChainFailed                          0  0 plain codomains computed, the next one cannot be computed
+  6   23        (5, 4)  2     0   200  ChainFailed                          0  no plain step: the gluing is computed, the chain of plain steps is empty
+  6   47        (1, 4)  2     0   200  ChainFailed                          0  no plain step: the gluing is computed, the chain of plain steps is empty
+  6   59        (1, 2)  1     1   200  accepted                             1  runs to the end
+  8   23       (13, 8)  3     0   200  ChainFailed                          0  no plain step: the gluing is computed, the chain of plain steps is empty
+  8   59       (1, 14)  1     2   200  accepted                             2  runs to the end
+  8   83       (13, 2)  1     2   200  accepted                             2  runs to the end
+  8  239        (1, 4)  2     1   200  accepted                             1  runs to the end
+ 10    3      (11, 30)  1     3   200  ChainFailed                          0  0 plain codomains computed, the last variety (after 2 steps) cannot be doubled on
+ 10   47       (31, 4)  2     2   200  ChainFailed                          0  0 plain codomains computed, the last variety (after 3 steps) cannot be doubled on
+ 10   83      (29, 10)  1     3   200  accepted                             3  runs to the end
+ 12    3      (27, 58)  1     4   200  ChainFailed                          0  0 plain codomains computed, the last variety (after 2 steps) cannot be doubled on
+ 12   23      (37, 52)  2     3   200  ChainFailed                          0  0 plain codomains computed, the last variety (after 3 steps) cannot be doubled on
+ 12   47      (55, 32)  5     0   200  ChainFailed                          0  no plain step: the gluing is computed, the chain of plain steps is empty
+ 12   83      (13, 62)  1     4   200  accepted                             4  runs to the end
+ 14    3      (91, 90)  1     5   200  ChainFailed                          0  0 plain codomains computed, the last variety (after 2 steps) cannot be doubled on
+ 14   23     (115, 56)  3     3   200  ChainFailed                          0  0 plain codomains computed, the last variety (after 4 steps) cannot be doubled on
+ 14   83     (125, 26)  1     5   200  accepted                             5  runs to the end
+ 18   23    (485, 164)  2     6   200  ChainFailed                          0  0 plain codomains computed, the last variety (after 3 steps) cannot be doubled on
+ 20    3    (933, 422)  1     8   200  ChainFailed                          0  0 plain codomains computed, the last variety (after 2 steps) cannot be doubled on
+ 20   59   (191, 1006)  1     8   200  ChainFailed                          4  4 plain codomains computed, the last variety (after 6 steps) cannot be doubled on
+ 22    3   (1915, 726)  1     9   200  ChainFailed                          0  0 plain codomains computed, the last variety (after 2 steps) cannot be doubled on
+ 24    3  (3957, 1058)  1    10   200  ChainFailed                          0  0 plain codomains computed, the last variety (after 2 steps) cannot be doubled on
+
+23 cases: 7 accepted, 16 rejected. No case at e = 16 and e = 26 (2^e - q is composite for the six q).
+Note on 'stops'. A half-chain is v2(a2) steps in dimension 2, the gluing, then the plain steps. A plain step doubles the saved kernel points on the current
+variety when its strategy asks for it, computes the next codomain from points of order 8, and pushes the saved points. The doubling formulas need a null point
+with no zero coordinate, itself and after squaring and the Hadamard transform; the code has no fallback there and returns nothing (ChainFailed).
+So the step printed is where the code had to double, which can be one step before the variety that is special (section 6).
+The four rows with plain = 0 are another matter: v2(a2) = e/2 - 1, the chain of plain steps is empty and the verifier returns ChainFailed. At real sizes the signer
+never issues such a response (it resamples when v2(a2) > 40, the verifier's own bound).
+
+4. EVERY k AND (c1, c2), PER CASE
+
+For each case: every k < e and every pair with c1^2 + c2^2 = 2^k - q (all representations, c1 the odd one), and the number of low bits on which a1 agrees
+with c1 and a2 with c2, each up to sign, capped at k. This is the best agreement: the order is forced by parity and the signs are free.
+An agreement of (4, 3) is automatic when c2 is 2 modulo 4: both sums are -q modulo a power of two.
+
+e=6 q=3 (a1, a2)=(5, 6) v2(a2)=1 e/2=3: REJECTED
+   k=2 2^k-q=1 c=(1,0) bits: a1 2, a2 1
+   k=3 2^k-q=5 c=(1,2) bits: a1 2, a2 3
+   k=4 2^k-q=13 c=(3,2) bits: a1 3, a2 3
+   k=5 2^k-q=29 c=(5,2) bits: a1 5, a2 3
+e=6 q=23 (a1, a2)=(5, 4) v2(a2)=2 e/2=3: REJECTED
+   k=5 2^k-q=9 c=(3,0) bits: a1 3, a2 2
+e=6 q=47 (a1, a2)=(1, 4) v2(a2)=2 e/2=3: REJECTED
+e=6 q=59 (a1, a2)=(1, 2) v2(a2)=1 e/2=3: accepted
+e=8 q=23 (a1, a2)=(13, 8) v2(a2)=3 e/2=4: REJECTED
+   k=5 2^k-q=9 c=(3,0) bits: a1 4, a2 3
+   k=6 2^k-q=41 c=(5,4) bits: a1 3, a2 2
+e=8 q=59 (a1, a2)=(1, 14) v2(a2)=1 e/2=4: accepted
+   k=6 2^k-q=5 c=(1,2) bits: a1 6, a2 4
+e=8 q=83 (a1, a2)=(13, 2) v2(a2)=1 e/2=4: accepted
+   k=7 2^k-q=45 c=(3,6) bits: a1 4, a2 3
+e=8 q=239 (a1, a2)=(1, 4) v2(a2)=2 e/2=4: accepted
+e=10 q=3 (a1, a2)=(11, 30) v2(a2)=1 e/2=5: REJECTED
+   k=2 2^k-q=1 c=(1,0) bits: a1 2, a2 1
+   k=3 2^k-q=5 c=(1,2) bits: a1 2, a2 3
+   k=4 2^k-q=13 c=(3,2) bits: a1 3, a2 4
+   k=5 2^k-q=29 c=(5,2) bits: a1 4, a2 5
+   k=6 2^k-q=61 c=(5,6) bits: a1 4, a2 3
+   k=7 2^k-q=125 c=(11,2) bits: a1 7, a2 5
+   k=7 2^k-q=125 c=(5,10) bits: a1 4, a2 3
+   k=9 2^k-q=509 c=(5,22) bits: a1 4, a2 3
+e=10 q=47 (a1, a2)=(31, 4) v2(a2)=2 e/2=5: REJECTED
+   k=6 2^k-q=17 c=(1,4) bits: a1 5, a2 6
+   k=7 2^k-q=81 c=(9,0) bits: a1 3, a2 2
+e=10 q=83 (a1, a2)=(29, 10) v2(a2)=1 e/2=5: accepted
+   k=7 2^k-q=45 c=(3,6) bits: a1 5, a2 4
+   k=8 2^k-q=173 c=(13,2) bits: a1 4, a2 3
+e=12 q=3 (a1, a2)=(27, 58) v2(a2)=1 e/2=6: REJECTED
+   k=2 2^k-q=1 c=(1,0) bits: a1 2, a2 1
+   k=3 2^k-q=5 c=(1,2) bits: a1 2, a2 3
+   k=4 2^k-q=13 c=(3,2) bits: a1 3, a2 3
+   k=5 2^k-q=29 c=(5,2) bits: a1 5, a2 3
+   k=6 2^k-q=61 c=(5,6) bits: a1 5, a2 6
+   k=7 2^k-q=125 c=(11,2) bits: a1 4, a2 3
+   k=7 2^k-q=125 c=(5,10) bits: a1 5, a2 4
+   k=9 2^k-q=509 c=(5,22) bits: a1 5, a2 4
+   k=10 2^k-q=1021 c=(11,30) bits: a1 4, a2 3
+   k=11 2^k-q=2045 c=(43,14) bits: a1 4, a2 3
+   k=11 2^k-q=2045 c=(37,26) bits: a1 6, a2 5
+e=12 q=23 (a1, a2)=(37, 52) v2(a2)=2 e/2=6: REJECTED
+   k=5 2^k-q=9 c=(3,0) bits: a1 3, a2 2
+   k=6 2^k-q=41 c=(5,4) bits: a1 5, a2 4
+   k=8 2^k-q=233 c=(13,8) bits: a1 3, a2 2
+   k=11 2^k-q=2025 c=(45,0) bits: a1 3, a2 2
+   k=11 2^k-q=2025 c=(27,36) bits: a1 6, a2 4
+e=12 q=47 (a1, a2)=(55, 32) v2(a2)=5 e/2=6: REJECTED
+   k=6 2^k-q=17 c=(1,4) bits: a1 3, a2 2
+   k=7 2^k-q=81 c=(9,0) bits: a1 6, a2 5
+   k=10 2^k-q=977 c=(31,4) bits: a1 3, a2 2
+e=12 q=83 (a1, a2)=(13, 62) v2(a2)=1 e/2=6: accepted
+   k=7 2^k-q=45 c=(3,6) bits: a1 4, a2 3
+   k=8 2^k-q=173 c=(13,2) bits: a1 8, a2 6
+   k=10 2^k-q=941 c=(29,10) bits: a1 4, a2 3
+e=14 q=3 (a1, a2)=(91, 90) v2(a2)=1 e/2=7: REJECTED
+   k=2 2^k-q=1 c=(1,0) bits: a1 2, a2 1
+   k=3 2^k-q=5 c=(1,2) bits: a1 2, a2 3
+   k=4 2^k-q=13 c=(3,2) bits: a1 3, a2 3
+   k=5 2^k-q=29 c=(5,2) bits: a1 5, a2 3
+   k=6 2^k-q=61 c=(5,6) bits: a1 5, a2 5
+   k=7 2^k-q=125 c=(11,2) bits: a1 4, a2 3
+   k=7 2^k-q=125 c=(5,10) bits: a1 5, a2 4
+   k=9 2^k-q=509 c=(5,22) bits: a1 5, a2 4
+   k=10 2^k-q=1021 c=(11,30) bits: a1 4, a2 3
+   k=11 2^k-q=2045 c=(43,14) bits: a1 4, a2 3
+   k=11 2^k-q=2045 c=(37,26) bits: a1 7, a2 6
+   k=12 2^k-q=4093 c=(27,58) bits: a1 6, a2 5
+e=14 q=23 (a1, a2)=(115, 56) v2(a2)=3 e/2=7: REJECTED
+   k=5 2^k-q=9 c=(3,0) bits: a1 4, a2 3
+   k=6 2^k-q=41 c=(5,4) bits: a1 3, a2 2
+   k=8 2^k-q=233 c=(13,8) bits: a1 7, a2 6
+   k=11 2^k-q=2025 c=(45,0) bits: a1 5, a2 3
+   k=11 2^k-q=2025 c=(27,36) bits: a1 3, a2 2
+   k=12 2^k-q=4073 c=(37,52) bits: a1 3, a2 2
+e=14 q=83 (a1, a2)=(125, 26) v2(a2)=1 e/2=7: accepted
+   k=7 2^k-q=45 c=(3,6) bits: a1 7, a2 5
+   k=8 2^k-q=173 c=(13,2) bits: a1 4, a2 3
+   k=10 2^k-q=941 c=(29,10) bits: a1 5, a2 4
+   k=12 2^k-q=4013 c=(13,62) bits: a1 4, a2 3
+   k=13 2^k-q=8109 c=(3,90) bits: a1 7, a2 6
+   k=13 2^k-q=8109 c=(45,78) bits: a1 4, a2 3
+e=18 q=23 (a1, a2)=(485, 164) v2(a2)=2 e/2=9: REJECTED
+   k=5 2^k-q=9 c=(3,0) bits: a1 3, a2 2
+   k=6 2^k-q=41 c=(5,4) bits: a1 5, a2 5
+   k=8 2^k-q=233 c=(13,8) bits: a1 3, a2 2
+   k=11 2^k-q=2025 c=(45,0) bits: a1 3, a2 2
+   k=11 2^k-q=2025 c=(27,36) bits: a1 9, a2 7
+   k=12 2^k-q=4073 c=(37,52) bits: a1 6, a2 4
+   k=14 2^k-q=16361 c=(115,56) bits: a1 3, a2 2
+   k=17 2^k-q=131049 c=(357,60) bits: a1 7, a2 5
+e=20 q=3 (a1, a2)=(933, 422) v2(a2)=1 e/2=10: REJECTED
+   k=2 2^k-q=1 c=(1,0) bits: a1 2, a2 1
+   k=3 2^k-q=5 c=(1,2) bits: a1 2, a2 3
+   k=4 2^k-q=13 c=(3,2) bits: a1 3, a2 3
+   k=5 2^k-q=29 c=(5,2) bits: a1 5, a2 3
+   k=6 2^k-q=61 c=(5,6) bits: a1 5, a2 5
+   k=7 2^k-q=125 c=(11,2) bits: a1 4, a2 3
+   k=7 2^k-q=125 c=(5,10) bits: a1 5, a2 4
+   k=9 2^k-q=509 c=(5,22) bits: a1 5, a2 4
+   k=10 2^k-q=1021 c=(11,30) bits: a1 4, a2 3
+   k=11 2^k-q=2045 c=(43,14) bits: a1 4, a2 3
+   k=11 2^k-q=2045 c=(37,26) bits: a1 7, a2 6
+   k=12 2^k-q=4093 c=(27,58) bits: a1 6, a2 5
+   k=14 2^k-q=16381 c=(91,90) bits: a1 10, a2 9
+   k=15 2^k-q=32765 c=(181,2) bits: a1 4, a2 3
+   k=15 2^k-q=32765 c=(107,146) bits: a1 4, a2 3
+   k=16 2^k-q=65533 c=(213,142) bits: a1 4, a2 3
+   k=17 2^k-q=131069 c=(5,362) bits: a1 5, a2 4
+   k=17 2^k-q=131069 c=(187,310) bits: a1 5, a2 4
+e=20 q=59 (a1, a2)=(191, 1006) v2(a2)=1 e/2=10: REJECTED
+   k=6 2^k-q=5 c=(1,2) bits: a1 6, a2 4
+   k=8 2^k-q=197 c=(1,14) bits: a1 6, a2 5
+   k=10 2^k-q=965 c=(31,2) bits: a1 5, a2 4
+   k=10 2^k-q=965 c=(17,26) bits: a1 4, a2 3
+   k=11 2^k-q=1989 c=(15,42) bits: a1 4, a2 3
+   k=11 2^k-q=1989 c=(33,30) bits: a1 5, a2 4
+   k=14 2^k-q=16325 c=(127,14) bits: a1 6, a2 5
+   k=14 2^k-q=16325 c=(49,118) bits: a1 4, a2 3
+   k=14 2^k-q=16325 c=(65,110) bits: a1 8, a2 7
+   k=16 2^k-q=65477 c=(31,254) bits: a1 5, a2 4
+   k=16 2^k-q=65477 c=(241,86) bits: a1 4, a2 3
+   k=17 2^k-q=131013 c=(303,198) bits: a1 4, a2 3
+e=22 q=3 (a1, a2)=(1915, 726) v2(a2)=1 e/2=11: REJECTED
+   k=2 2^k-q=1 c=(1,0) bits: a1 2, a2 1
+   k=3 2^k-q=5 c=(1,2) bits: a1 2, a2 3
+   k=4 2^k-q=13 c=(3,2) bits: a1 3, a2 3
+   k=5 2^k-q=29 c=(5,2) bits: a1 5, a2 3
+   k=6 2^k-q=61 c=(5,6) bits: a1 6, a2 4
+   k=7 2^k-q=125 c=(11,2) bits: a1 4, a2 3
+   k=7 2^k-q=125 c=(5,10) bits: a1 7, a2 5
+   k=9 2^k-q=509 c=(5,22) bits: a1 7, a2 6
+   k=10 2^k-q=1021 c=(11,30) bits: a1 4, a2 3
+   k=11 2^k-q=2045 c=(43,14) bits: a1 4, a2 3
+   k=11 2^k-q=2045 c=(37,26) bits: a1 5, a2 4
+   k=12 2^k-q=4093 c=(27,58) bits: a1 5, a2 4
+   k=14 2^k-q=16381 c=(91,90) bits: a1 5, a2 4
+   k=15 2^k-q=32765 c=(181,2) bits: a1 4, a2 3
+   k=15 2^k-q=32765 c=(107,146) bits: a1 4, a2 3
+   k=16 2^k-q=65533 c=(213,142) bits: a1 4, a2 3
+   k=17 2^k-q=131069 c=(5,362) bits: a1 7, a2 6
+   k=17 2^k-q=131069 c=(187,310) bits: a1 6, a2 5
+   k=20 2^k-q=1048573 c=(933,422) bits: a1 5, a2 4
+   k=21 2^k-q=2097149 c=(1195,818) bits: a1 4, a2 3
+   k=21 2^k-q=2097149 c=(1093,950) bits: a1 6, a2 5
+e=24 q=3 (a1, a2)=(3957, 1058) v2(a2)=1 e/2=12: REJECTED
+   k=2 2^k-q=1 c=(1,0) bits: a1 2, a2 1
+   k=3 2^k-q=5 c=(1,2) bits: a1 2, a2 3
+   k=4 2^k-q=13 c=(3,2) bits: a1 3, a2 4
+   k=5 2^k-q=29 c=(5,2) bits: a1 4, a2 5
+   k=6 2^k-q=61 c=(5,6) bits: a1 4, a2 3
+   k=7 2^k-q=125 c=(11,2) bits: a1 7, a2 5
+   k=7 2^k-q=125 c=(5,10) bits: a1 4, a2 3
+   k=9 2^k-q=509 c=(5,22) bits: a1 4, a2 3
+   k=10 2^k-q=1021 c=(11,30) bits: a1 7, a2 6
+   k=11 2^k-q=2045 c=(43,14) bits: a1 5, a2 4
+   k=11 2^k-q=2045 c=(37,26) bits: a1 4, a2 3
+   k=12 2^k-q=4093 c=(27,58) bits: a1 4, a2 3
+   k=14 2^k-q=16381 c=(91,90) bits: a1 4, a2 3
+   k=15 2^k-q=32765 c=(181,2) bits: a1 6, a2 5
+   k=15 2^k-q=32765 c=(107,146) bits: a1 5, a2 4
+   k=16 2^k-q=65533 c=(213,142) bits: a1 5, a2 4
+   k=17 2^k-q=131069 c=(5,362) bits: a1 4, a2 3
+   k=17 2^k-q=131069 c=(187,310) bits: a1 4, a2 3
+   k=20 2^k-q=1048573 c=(933,422) bits: a1 4, a2 3
+   k=21 2^k-q=2097149 c=(1195,818) bits: a1 5, a2 4
+   k=21 2^k-q=2097149 c=(1093,950) bits: a1 4, a2 3
+   k=22 2^k-q=4194301 c=(1915,726) bits: a1 4, a2 3
+   k=23 2^k-q=8388605 c=(763,2794) bits: a1 4, a2 3
+   k=23 2^k-q=8388605 c=(2693,1066) bits: a1 4, a2 3
+
+5. CANDIDATE RULES ON THOSE NUMBERS, AND WHAT BREAKS EACH
+
+Each rule is read as 'rejected if and only if'. The rows with no plain step are left out of the count (they are rejected for the reason of section 3).
+  C1         the lead read strictly: some k < e and (c1, c2) with a1 = +-c1 and a2 = +-c2 modulo 2^k.
+  C2         the lead read as in its example: some k < e with a1 = +-c1 modulo 2^k. Then a2 = +-c2 modulo 2^(k-2) at least, the 'modulo 64 and 16' of (191, 1006).
+  C2h        C2 with k < e/2, so that the step k falls inside a half-chain.
+  C3         the earlier lead: some k < e with 2^k - q a square (c2 = 0). Nothing is asked of (a1, a2).
+  C3h        C3 with k < e/2.
+  C2h-or-C3  either of the two.
+  L          the lattice rule of section 6 (its special steps j with the number of isometries are in the last column).
+'list' rows are the 23 cases of the sweep; 'extra' rows are degrees that are products of three or five listed primes (section 6), 1 to 3 seeds with four verifiers,
+and 20 seeds with all eight for e <= 18.
+
+source e q (a1,a2) v2(a2) plain | measured | C1 | C2 | C2h | C3 | C3h | C2h-or-C3 | L, special steps j:isometries
+list  e=6 q=3 (5,6) v2=1 plain=1 | rejected | accept | reject  | reject | reject  | reject | reject  | reject 2:288 3:288
+list  e=6 q=23 (5,4) v2=2 plain=0 | rejected (no plain step) | accept | accept | accept | reject  | accept | reject  | reject 3:24
+list  e=6 q=47 (1,4) v2=2 plain=0 | rejected (no plain step) | accept | accept | accept | accept | accept | accept | reject  3:24
+list  e=6 q=59 (1,2) v2=1 plain=1 | accepted | accept | accept | accept | accept | accept | accept | accept
+list  e=8 q=23 (13,8) v2=3 plain=0 | rejected (no plain step) | accept | accept | accept | reject  | accept | reject  | reject 4:24
+list  e=8 q=59 (1,14) v2=1 plain=2 | accepted | accept | reject  | accept | accept | accept | accept | accept
+list  e=8 q=83 (13,2) v2=1 plain=2 | accepted | accept | accept | accept | accept | accept | accept | accept
+list  e=8 q=239 (1,4) v2=2 plain=1 | accepted | accept | accept | accept | accept | accept | accept | accept
+list  e=10 q=3 (11,30) v2=1 plain=3 | rejected | accept | reject  | reject | reject  | reject | reject  | reject 2:288 3:288 4:288 5:288
+list  e=10 q=47 (31,4) v2=2 plain=2 | rejected | accept | accept | accept | reject  | accept | reject  | reject 3:24 5:32
+list  e=10 q=83 (29,10) v2=1 plain=3 | accepted | accept | accept | accept | accept | accept | accept | accept
+list  e=12 q=3 (27,58) v2=1 plain=4 | rejected | accept | reject  | reject | reject  | reject | reject  | reject 2:288 3:288 4:288 5:288 6:288
+list  e=12 q=23 (37,52) v2=2 plain=3 | rejected | accept | accept | accept | reject  | reject | reject  | reject 3:24 6:32
+list  e=12 q=47 (55,32) v2=5 plain=0 | rejected (no plain step) | accept | accept | accept | reject  | accept | reject  | reject 6:24
+list  e=12 q=83 (13,62) v2=1 plain=4 | accepted | accept | reject  | accept | accept | accept | accept | accept
+list  e=14 q=3 (91,90) v2=1 plain=5 | rejected | accept | reject  | reject | reject  | reject | reject  | reject 2:288 3:288 4:288 5:288 6:288 7:288
+list  e=14 q=23 (115,56) v2=3 plain=3 | rejected | accept | accept | accept | reject  | reject | reject  | reject 4:24 7:24
+list  e=14 q=83 (125,26) v2=1 plain=5 | accepted | accept | reject  | accept | accept | accept | accept | accept
+list  e=18 q=23 (485,164) v2=2 plain=6 | rejected | accept | accept | accept | reject  | reject | reject  | reject 3:24 5:32 6:32 9:32
+list  e=20 q=3 (933,422) v2=1 plain=8 | rejected | accept | reject  | reject | reject  | reject | reject  | reject 2:288 3:288 4:288 5:288 6:288 7:288 8:288 9:288 10:288
+list  e=20 q=59 (191,1006) v2=1 plain=8 | rejected | accept | reject  | reject | accept | accept | reject  | reject 7:24
+list  e=22 q=3 (1915,726) v2=1 plain=9 | rejected | accept | reject  | reject | reject  | reject | reject  | reject 2:288 3:288 4:288 5:288 6:288 7:288 8:288 9:288 10:288 11:288
+list  e=24 q=3 (3957,1058) v2=1 plain=10 | rejected | accept | reject  | reject | reject  | reject | reject  | reject 2:288 3:288 4:288 5:288 6:288 7:288 8:288 9:288 10:288 11:288 12:288
+extra e=12 q=3243 (23,18) v2=1 plain=4 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=14 q=5727 (81,64) v2=6 plain=0 | rejected (no plain step) | accept | accept | accept | accept | accept | accept | reject  7:24
+extra e=14 q=14691 (37,18) v2=1 plain=5 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=16 q=5727 (47,240) v2=4 plain=3 | accepted | accept | reject  | accept | accept | accept | accept | accept
+extra e=18 q=11703 (21,500) v2=2 plain=6 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=18 q=16491 (393,302) v2=1 plain=7 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=18 q=89723 (415,14) v2=1 plain=7 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=20 q=5727 (207,1000) v2=3 plain=6 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=20 q=11703 (747,692) v2=2 plain=7 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=20 q=33699 (501,874) v2=1 plain=8 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=22 q=5727 (1071,1744) v2=4 plain=6 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=22 q=1170383 (505,1664) v2=7 plain=3 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=24 q=8319 (1959,3596) v2=2 plain=9 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=24 q=89723 (737,4018) v2=1 plain=10 | accepted | accept | accept | accept | accept | accept | accept | accept
+extra e=24 q=258359 (3779,1496) v2=3 plain=8 | accepted | accept | accept | accept | accept | accept | accept | accept
+
+C1: wrong on 12 of the cases with a plain step: e=6 q=3 (rejected), e=10 q=3 (rejected), e=10 q=47 (rejected), e=12 q=3 (rejected), e=12 q=23 (rejected), e=14 q=3 (rejected), e=14 q=23 (rejected), e=18 q=23 (rejected), e=20 q=3 (rejected), e=20 q=59 (rejected), e=22 q=3 (rejected), e=24 q=3 (rejected)
+C2: wrong on 8 of the cases with a plain step: e=8 q=59 (accepted), e=10 q=47 (rejected), e=12 q=23 (rejected), e=12 q=83 (accepted), e=14 q=23 (rejected), e=14 q=83 (accepted), e=18 q=23 (rejected), e=16 q=5727 (accepted)
+C2h: wrong on 4 of the cases with a plain step: e=10 q=47 (rejected), e=12 q=23 (rejected), e=14 q=23 (rejected), e=18 q=23 (rejected)
+C3: wrong on 1 of the cases with a plain step: e=20 q=59 (rejected)
+C3h: wrong on 2 of the cases with a plain step: e=10 q=47 (rejected), e=20 q=59 (rejected)
+C2h-or-C3: wrong on 0 of the cases with a plain step.
+L: wrong on 0 of the cases with a plain step.
+
+Reading:
+- C1 never holds in the table: no pair agrees with (a1, a2) on k bits in both squares for a k < e. It explains nothing.
+- The same numbers give both verdicts: q = 59 has k = 6, (c1, c2) = (1, 2), bits (6, 4) at e = 8 (accepted) and at e = 20 (rejected). So no rule on (k, c1, c2, bits)
+  alone can separate the cases; e has to enter. q = 83 at e = 14 has k = 7 = e/2 with bits (7, 5) and is accepted, so the bound has to be k < e/2 and not k <= e/2.
+- C2h (the lead with that bound) explains q = 3 everywhere (k = 2, the pair (1, 0)) and q = 59 at e = 20. It misses q = 23 at e = 12, 14, 18 and q = 47 at e = 10:
+  their only pairs below e/2 are (3, 0) at k = 5 with 3 or 4 agreeing bits, and for q = 47 at e = 10 there is none (k = 6 and 7 are above e/2 = 5).
+- C3 (one square) explains q = 3, 23 and 47 and misses q = 59 at e = 20, as already known.
+- C2h-or-C3 fits every case. I do not give it as the rule: it is two conditions of different shape; C3 asks nothing of (a1, a2) and puts k anywhere below e, which I cannot
+  justify (for q = 47 at e = 10 the square is at k = 7 and the chain stops after 3 steps); and section 6 gives another cause for the same rows. On these cases it cannot be
+  told apart from the rule of section 6: both fit all of them.
+So: no single rule on those numbers. Either 'one square' or 'the odd square agrees modulo 2^k with k < e/2' covers the table, and neither alone does.
+
+6. A RULE THAT DOES SEPARATE: THE LATTICE OF THE INTERMEDIATE VARIETY
+
+After j steps the chain is at B_j, the quotient of E1^2 x E2^2 by the 2^j-torsion of the kernel. With a = a1 + a2 i, the maps E1 -> B_j and their degrees are the lattice
+    L_j = {(w, w') in Z[i]^2 : w = conj(a) w' modulo 2^j},   Q(w, w') = (N(w) + q N(w')) / 2^j,
+of rank 4 over Z and determinant q^2. It depends on (a1, a2) modulo 2^j, on q and on j only. An automorphism of B_j that keeps the polarization is an isometry of it.
+File lattice.gp computes the number of isometries (PARI qfauto) and the minimum.
+  Rule L: rejected if and only if v2(a2) = e/2 - 1 (no plain step), or some L_j with v2(a2) + 1 <= j <= e/2 has more than 8 isometries.
+
+Isometries of L_j for j = 0, 1, ..., e/2 (0 printed where the search was skipped: 4^j < q and q > 20000, where the bound of section 7 gives at most 8 for j >= 2):
+  e=6 q=3 (5, 6) v2=1: 64 288 288 288   minima 1 2 2 2
+  e=6 q=23 (5, 4) v2=2: 64 32 8 24   minima 1 2 4 6
+  e=6 q=47 (1, 4) v2=2: 64 32 8 24   minima 1 2 4 8
+  e=6 q=59 (1, 2) v2=1: 64 32 8 8
+  e=8 q=23 (13, 8) v2=3: 64 32 8 8 24   minima 1 2 4 4 6
+  e=8 q=59 (1, 14) v2=1: 64 32 8 8 8
+  e=8 q=83 (13, 2) v2=1: 64 32 8 4 8
+  e=8 q=239 (1, 4) v2=2: 64 32 8 8 8
+  e=10 q=3 (11, 30) v2=1: 64 288 288 288 288 288   minima 1 2 2 2 2 2
+  e=10 q=47 (31, 4) v2=2: 64 32 8 24 8 32   minima 1 2 4 8 4 2
+  e=10 q=83 (29, 10) v2=1: 64 32 8 4 4 8
+  e=12 q=3 (27, 58) v2=1: 64 288 288 288 288 288 288   minima 1 2 2 2 2 2 2
+  e=12 q=23 (37, 52) v2=2: 64 32 8 24 8 8 32   minima 1 2 4 6 4 4 2
+  e=12 q=47 (55, 32) v2=5: 64 32 8 8 8 8 24   minima 1 2 4 6 6 4 8
+  e=12 q=83 (13, 62) v2=1: 64 32 8 4 8 4 8
+  e=12 q=3243 (23, 18) v2=1: 64 32 8 4 4 4 8
+  e=14 q=3 (91, 90) v2=1: 64 288 288 288 288 288 288 288   minima 1 2 2 2 2 2 2 2
+  e=14 q=23 (115, 56) v2=3: 64 32 8 8 24 8 8 24   minima 1 2 4 4 6 4 4 6
+  e=14 q=83 (125, 26) v2=1: 64 32 8 4 4 8 4 8
+  e=14 q=5727 (81, 64) v2=6: 64 32 8 8 8 8 8 24   minima 1 2 4 8 16 32 64 94
+  e=14 q=14691 (37, 18) v2=1: 64 32 8 4 4 4 4 8
+  e=16 q=5727 (47, 240) v2=4: 64 32 8 8 8 8 4 4 8
+  e=18 q=23 (485, 164) v2=2: 64 32 8 24 8 32 32 8 8 32   minima 1 2 4 6 4 2 2 4 4 2
+  e=18 q=11703 (21, 500) v2=2: 64 32 8 8 4 4 4 4 4 8
+  e=18 q=16491 (393, 302) v2=1: 64 32 8 4 4 4 4 4 4 8
+  e=18 q=89723 (415, 14) v2=1: 0 0 0 0 0 0 0 0 0 8
+  e=20 q=3 (933, 422) v2=1: 64 288 288 288 288 288 288 288 288 288 288   minima 1 2 2 2 2 2 2 2 2 2 2
+  e=20 q=59 (191, 1006) v2=1: 64 32 8 8 8 8 8 24 8 8 8   minima 1 2 4 8 4 8 6 10 6 6 6
+  e=20 q=5727 (207, 1000) v2=3: 64 32 8 8 8 4 4 4 4 4 8
+  e=20 q=11703 (747, 692) v2=2: 64 32 8 8 4 4 4 4 4 4 8
+  e=20 q=33699 (501, 874) v2=1: 0 0 0 0 0 0 0 0 4 4 8
+  e=22 q=3 (1915, 726) v2=1: 64 288 288 288 288 288 288 288 288 288 288 288   minima 1 2 2 2 2 2 2 2 2 2 2 2
+  e=22 q=5727 (1071, 1744) v2=4: 64 32 8 8 8 8 4 4 4 4 4 8
+  e=22 q=1170383 (505, 1664) v2=7: 0 0 0 0 0 0 0 0 0 0 0 8
+  e=24 q=3 (3957, 1058) v2=1: 64 288 288 288 288 288 288 288 288 288 288 288 288   minima 1 2 2 2 2 2 2 2 2 2 2 2 2
+  e=24 q=8319 (1959, 3596) v2=2: 64 32 8 8 4 4 4 8 4 4 4 4 8
+  e=24 q=89723 (737, 4018) v2=1: 0 0 0 0 0 0 0 0 0 4 4 4 8
+  e=24 q=258359 (3779, 1496) v2=3: 0 0 0 0 0 0 0 0 0 4 4 4 8
+
+What the numbers show:
+- 64 at j = 0 (the product E1^2 x E2^2) and 32 at j = 1 always; after that 8 or 4 in every accepted row.
+- Every rejected row has a step with 24 or 288 in the range of the rule. 24 is an automorphism of order 3: the lattice is [[n, n/2 + t i], [n/2 - t i, n]] with
+  q = 3 (n/2)^2 - t^2, which is q = 3 (n = 2, t = 0; then every step from j = 1 has 288), 23 (n = 6, t = 2), 47 (n = 8, t = 1), 59 (n = 10, t = 4).
+- The step agrees with where the chain stops. q = 23 and 47: the special step is j = v2(a2) + 1, the codomain of the gluing, which is the variety the chain cannot
+  double on. q = 3: every variety is special and the chain stops at the first doubling. q = 59 at e = 20: the special step is j = 7 and the chain stops when it must
+  double on the variety after 6 steps. That is consistent if the squared dual of a null point is the dual null point of the next variety, as in the usual formula of
+  a step; I did not check it on the numbers inside the verifier.
+- The five rows with no plain step have 24 at j = e/2: a2 = 2^(e/2 - 1) is the condition 'one coordinate is half of n' at the middle, where n = 2^(e/2).
+- Link with the lead. In the rejected rows the special step j has a pair with k = 2j that agrees with (a1, a2) on at least j bits, half of k:
+  q = 47, e = 10: j = 3, k = 6, (1, 4), bits (5, 6).   q = 23, e = 12 and 18: j = 3, k = 6, (5, 4), bits (5, 4) and (5, 5).   q = 23, e = 14: j = 4, k = 8, (13, 8), bits (7, 6).
+  q = 59, e = 20: j = 7, k = 14, (65, 110), bits (8, 7).   q = 3: j = 1, 2, 3 with k = 2, 4, 6; at j = 4 there is none (2^8 - 3 = 253 is not a sum of two squares).
+  Then L_j is [[2^j, c], [conj(c), 2^j]] with c = c1 + c2 i. The converse fails: q = 59 at e = 8 and e = 20 has j = 3, k = 6, (1, 2), bits (6, 4), and L_3 has 8 isometries;
+  the chain passes that step in both. So half agreement at k = 2j is not enough; the lattice must also have the extra symmetry.
+  By this reading the pair (1, 2) at k = 6 of the reported case is not its cause; the pair (65, 110) at k = 14 is.
+
+Extra cases. To test the rule on degrees it was not fitted on, q was taken among the products of three or five listed primes (toy_transcript accepts any odd divisor
+of the cofactor; 2^e - q must still be good). The rule's verdicts were written down before the runs: all 'accepted' except e = 14, q = 5727 (no plain step).
+Measured: the same, 15 of 15 (rows 'extra' of section 5). One of them, q = 5727 at e = 16 with v2(a2) = 4, and q = 11703 with v2(a2) = 2, also rule out the
+explanation 'a long part in dimension 2 is the cause'. None of the extra cases tests a rejection: a small q is needed for that and the six primes are all there are.
+One seed in twenty of a composite q gives 'no transcript: Velu' (the kernel point does not have full order); those seeds are not counted.
+
+Status. The rule was found by fitting 23 cases and confirmed on 15 that could only confirm the 'accepted' side. The mechanism (an extra automorphism forces a zero
+among the coordinates the doubling divides by) is an explanation, not a proof, and the threshold 'more than 8' rests on the values seen: 4 and 8 in accepted rows,
+24 and 288 at the first special step of rejected rows, 32 only at later steps of rows already rejected.
+
+7. WHAT THE RULE PREDICTS AT LEVELS I, III AND V. AN ESTIMATE, NOT A PROOF
+
+Sizes: e = 174, 264, 346 and half-chains of e/2 = 87, 132, 173 steps. The signer issues a response only if 9q >= 2^e, 2^e - q passes the verifier's own
+primality test, and v2(a2) <= 40 (compact.rs, the sampling loop). So the rows 'no plain step' do not exist there.
+
+(a) A bound. For j >= 2, if no vector of L_j outside the line of v = (2^j, 0) has Q <= 2^j = Q(v), every isometry sends v to a unit multiple of v; one that fixes v
+    acts on the orthogonal line as a unit u, or as a unit after conjugation, and must respect the gluing of the two lines, which is Z[i]/2^j: u = 1 modulo 2^j forces
+    u = 1, and at most one unit works after conjugation. So there are at most 4 * 2 = 8 isometries. A vector outside the line with Q = C <= 2^j spans with v a
+    sublattice of determinant 2^j C - |h|^2 >= q, so 4^j >= 2^j C >= q.
+    Hence: more than 8 isometries at step j >= 2 needs 4^j >= q.
+    With 9q >= 2^e: 4^j >= 2^e / 9, so j >= e/2 - log2(3) = e/2 - 1.58, so j = e/2 - 1 or j = e/2. And j = e/2 - 1 needs q <= 2^e / 4.
+    Every variety before the last step of a half-chain is therefore ordinary. Toy cases are rejected because q is small against 2^e: for q = 59 the bound allows j >= 3.
+(b) The last two steps, by Monte Carlo (lattice.gp, mc(E, N)): q uniform in [2^E/9, 2^E) with q = 3 modulo 4 and 2^E - q prime, (a1, a2) from the two squares of
+    2^E - q, and the number of isometries at j = E/2 - 2, E/2 - 1, E/2.
+       E  samples  q <= 2^E/4  special at E/2-2  at E/2-1  at E/2   (24, 32)  rate * 2^(E/2)
+      12    20000        2681                 0         0    1037 (698, 339)            3.32
+      16    20000        2948                 0         0     240  (183, 57)            3.07
+      20   100000       14585                 0         0     321  (237, 84)            3.29
+      24   100000       14705                 0         0      78   (57, 21)            3.19
+      28   100000       14947                 0         0      29    (20, 9)            4.75
+      32   100000       14708                 0         0       5     (3, 2)            3.28
+      36   100000       15144                 0         0       1     (1, 0)            2.62
+      40   100000       15231                 0         0       0     (0, 0)            0.00
+      48   100000       15150                 0         0       0     (0, 0)            0.00
+    740000 samples in all. Nothing at E/2 - 2 (as the bound says) and nothing at E/2 - 1. At the middle step the rate is about 3.2 / 2^(E/2), steady from E = 12 to 32
+    (E = 28 has 29 events, E = 32 five, E = 36 one). At the middle L_j is [[2^(e/2), a], [conj(a), 2^(e/2)]] for every signature, and the extra symmetry is one
+    more condition on a, which is why the rate is of the order of 1 / 2^(e/2). At e/2 - 1 two conditions are needed (4^(e/2 - 1) - q a sum of two squares
+    that agrees with a, and the symmetry), so the rate there should be of the order of 1 / 2^e.
+(c) The arithmetic at real sizes, if a special middle variety is rejected (see the limits):
+    level I,   e = 174:  3.2 / 2^87  = 2.1e-26 = 2^-85.3
+    level III, e = 264:  3.2 / 2^132 = 5.9e-40 = 2^-130.3
+    level V,   e = 346:  3.2 / 2^173 = 2.7e-52 = 2^-171.3
+    Part of that set is a2 = 2^(e/2 - 1), which the signer never issues (v2(a2) <= 40), so these are upper values.
+(d) The same question for the rules of section 5. C2h cannot fire: a pair needs 2^k > q >= 2^e / 9, so k >= e - 3, far above e/2. C3 needs 2^k - q = x^2 with
+    k = e - 1, e - 2 or e - 3: x odd and x <= 0.624, 0.373, 0.118 times 2^(e/2), that is 0.557 * 2^(e/2) values of q among the 0.222 * 2^e values of q that are
+    3 modulo 4 in [2^e/9, 2^e): a rate of 2.5 / 2^(e/2), the same order as (c).
+So whichever rule is right, the prediction is the same: about 2^-85, 2^-130 and 2^-171 per honest signature at levels I, III and V, or less. A campaign of
+10^6 signatures per level should see no rejection; one rejection there would contradict this estimate and point to a cause the toy levels do not show.
+
+8. LIMITS
+
+- 23 cases from six values of q, of which 12 are rejections with a plain step; the rules were fitted to them. L and C2h-or-C3 fit equally and cannot be told apart here.
+- No case isolates a special middle variety (j = e/2) with a plain step before it, so I do not know whether the verifiers reject it. The estimate assumes they do.
+- 'More than 8 isometries' is a threshold read from the data. A lattice with 32 isometries never occurs as the first special step.
+- The bound (a) is about the lattice. That an ordinary lattice means an accepted chain is observed (21 accepted cases), not proved.
+- The Monte Carlo takes q uniform, not from the signer, and sizes E <= 48; the rate at real sizes is an extrapolation of a 1 / 2^(E/2) law seen over E = 12 to 32.
+- 'stops' in section 3 is read from profiler slot counts, not from a trace inside the verifier.
+- Seeds: 200 per listed case, the same verdict every time. The verdict depends on (e, q) only, through (a1, a2), never on the curves.
+
+9. FILES
+
+TOY.txt     this file.
+lattice.gp  the lattice, its isometries and the Monte Carlo (PARI/GP 2.15 or later).
+closings.py the list of section 4 (python3, no dependency).
+Reproduce a row: cd paper-dim4/bench && cargo run --release --features toy,instrument --bin toy -- <e> sweep 200   (and: -- <e> stage 3 [q ...]).

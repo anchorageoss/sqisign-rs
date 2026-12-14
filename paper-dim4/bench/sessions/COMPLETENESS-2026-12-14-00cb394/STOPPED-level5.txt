@@ -1,0 +1,23 @@
+COMPLETENESS, job 2, level V: stopped by choice, not by a failure.
+
+The campaign was stopped on request at 2026-12-14 09:16:59 UTC (the tmux session was killed): level V was judged not needed.
+No rejection, no sign error and no disagreement had occurred. The run was healthy when it was stopped.
+
+State at the stop, from the last line of level5.log, written in the same second:
+  signatures checked:               150,000 of the 1,000,000 asked
+  sign calls that returned an error: 0
+  commitments given up:              0
+  signatures rejected by a verifier: 0   (no directory rejected-level5 exists; the tool writes one file per rejected signature)
+  disagreements between verifiers:   0
+  elapsed:                           2521 s on 28 threads, 59.5 signatures per second
+
+What that covers. Each of the 150,000 signatures went through the compact verifier and through the strict and the fast verifier of its aggressive form;
+about one in a hundred also went through the four-point verifier with two half-chains. The tool writes its SUMMARY, with the runs per verifier, only at
+the end of a level, so there is no SUMMARY-level5.txt and the exact count per verifier is not recorded. The signatures are those of the first keys:
+28 threads take the keys in order, 1,000 messages each, so about 120 keys were complete and 28 were in progress. Anything signed between the last
+progress line and the stop (less than a second) is not counted.
+
+With no rejection in 150,000 signatures the rate is below 3 / 150,000 = 2e-5 with 95 percent confidence. A measurement, not a proof, and on fewer
+signatures than the 10^6 of levels I and III.
+
+Files: level5.log (as the tool left it), runner.log (the runner's own lines; it has no end line for level V because the session was killed).
