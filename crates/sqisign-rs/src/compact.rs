@@ -127,6 +127,10 @@ const MAX_RESPONSE_TRIES: usize = 4096;
 /// is rare (a commitment whose response class has no good degree), so this
 /// bound is reached only on a broken entropy source or key.
 const MAX_COMMITMENTS: usize = 64;
+/// How many times the auxiliary ideal of the response is drawn before its
+/// norm is coprime to that of the commitment ideal; one draw suffices but
+/// for an event of probability of the order of p^(-1/2).
+const MAX_AUX_DRAWS: usize = 16;
 
 fn seeded(entropy: &mut impl Rng, dom: &[u8; 3]) -> Option<ShakeRng> {
     let mut seed = Zeroizing::new([0u8; 48]);
@@ -558,16 +562,27 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
         &sk.secret_ideal,
         Some(&*chall_split),
     ));
+    // K' is drawn again until its norm, a prime, is coprime to that of the
+    // commitment ideal. The class of K' and the commitment are unchanged,
+    // and so is the lattice conj(K') J up to the scalar that the Gram
+    // matrix divides out; so no commitment is given up here. A failure
+    // after MAX_AUX_DRAWS draws has a probability of the order of
+    // p^(-MAX_AUX_DRAWS / 2).
     let (beta_bar, k_ideal) = {
-        let (beta, k_ideal) = inter
-            .small_equivalent_coprime(Some(&Ibz::zero()), alg, &mut DefaultDomain(&mut *rng))
-            .ok_or(E::NoGoodResponse)?;
-        let beta = Zeroizing::new(beta);
-        (Zeroizing::new(beta.conj()), Zeroizing::new(k_ideal))
+        let mut drawn = None;
+        for _ in 0..MAX_AUX_DRAWS {
+            let (beta, k_ideal) = inter
+                .small_equivalent_coprime(Some(&Ibz::zero()), alg, &mut DefaultDomain(&mut *rng))
+                .ok_or(E::NoGoodResponse)?;
+            let beta = Zeroizing::new(beta);
+            let k_ideal = Zeroizing::new(k_ideal);
+            if k_ideal.norm.gcd(&ideal_commit.norm).is_one() {
+                drawn = Some((Zeroizing::new(beta.conj()), k_ideal));
+                break;
+            }
+        }
+        drawn.ok_or(E::NoGoodResponse)?
     };
-    if !k_ideal.norm.gcd(&ideal_commit.norm).is_one() {
-        return Err(E::NoGoodResponse);
-    }
     let prod = Zeroizing::new(QuatIdeal::mul_o0(&k_ideal, &ideal_commit));
     profile::add(profile::HD_RESPONSE_LATTICE, t);
     #[cfg(feature = "instrument")]
@@ -584,7 +599,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
     // what `ResponseLoop::PerSample` still does (identity test, SECENG-2852).
     let t_loop = profile::now();
     let sampler = match response_loop {
-        ResponseLoop::Once => prod.ball_sampler(&bound, alg).map(Zeroizing::new),
+        ResponseLoop::Once => prod.ball_sampler_strict(&bound, alg).map(Zeroizing::new),
         ResponseLoop::PerSample => None,
     };
     let mut found = None;
@@ -596,7 +611,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
                 Some((Response::Coefficients(Zeroizing::new(y)), q))
             }),
             ResponseLoop::PerSample => prod
-                .sample_from_ball(&bound, alg, rng)
+                .sample_from_ball_strict(&bound, alg, rng)
                 .map(|(g, q)| (Response::Element(Zeroizing::new(g)), q)),
         };
         let Some((gamma, mut q)) = sample else {

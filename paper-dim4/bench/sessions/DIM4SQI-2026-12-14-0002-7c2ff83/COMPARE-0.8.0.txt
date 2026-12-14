@@ -1,0 +1,115 @@
+Session DIM4SQI-2026-12-14-0002-7c2ff83 (version 0.8.1, the strict sampler)
+against DIM4SQI-2026-12-13-0011-0a9264e (version 0.8.0).
+Same machine, core 13, same settings and compiler, three passes each; values are megacycles,
+the median of the three passes. Change is new against old in percent.
+Noise bound: 1.5 percent.
+
+1. Verification rows (the verifier is the same code in both)
+
+row                                                0.8.0     0.8.1   change
+c-I-verify                                         10.96     10.94   -0.16%
+c-III-verify                                       28.89     28.91   +0.07%
+c-V-verify                                         74.54     74.40   -0.18%
+dim2-I-verify                                      11.09     11.14   +0.52%
+dim2-I-verify-compressed                           13.18     13.22   +0.34%
+dim2-III-verify                                    29.80     29.74   -0.20%
+dim2-III-verify-compressed                         35.22     35.13   -0.25%
+dim2-V-verify                                      79.61     79.83   +0.28%
+dim2-V-verify-compressed                           93.30     93.32   +0.02%
+dim4-I-verify-four                                 75.22     74.95   -0.35%
+dim4-I-verify-four-onehalf                         42.95     43.01   +0.14%
+dim4-I-verify-two                                  46.74     46.73   -0.02%
+dim4-I-verify-two-nocheck                          45.69     46.07   +0.83%
+dim4-I-verify-two-onehalf                          28.85     28.93   +0.28%
+dim4-I-verify-two-onehalf-light                    26.20     26.37   +0.68%
+dim4-I-verify-two-onehalf-light-noprime            25.26     25.24   -0.05%
+dim4-III-verify-four                              192.18    192.59   +0.21%
+dim4-III-verify-four-onehalf                      110.31    110.51   +0.18%
+dim4-III-verify-two                               117.61    117.49   -0.10%
+dim4-III-verify-two-nocheck                       116.39    115.92   -0.41%
+dim4-III-verify-two-onehalf                        73.29     73.45   +0.22%
+dim4-III-verify-two-onehalf-light                  66.58     66.86   +0.43%
+dim4-III-verify-two-onehalf-light-noprime          64.21     64.33   +0.19%
+dim4-V-verify-four                                479.24    478.86   -0.08%
+dim4-V-verify-four-onehalf                        273.75    273.78   +0.01%
+dim4-V-verify-two                                 289.10    288.24   -0.30%
+dim4-V-verify-two-nocheck                         286.43    285.36   -0.38%
+dim4-V-verify-two-onehalf                         178.68    178.57   -0.06%
+dim4-V-verify-two-onehalf-light                   162.53    161.94   -0.36%
+dim4-V-verify-two-onehalf-light-noprime           158.84    158.41   -0.27%
+
+Rows outside the noise bound: none.
+
+2. Signing rows
+
+row                                                0.8.0     0.8.1   change
+c-I-sign                                           91.58     91.11   -0.52%  (code not changed)
+c-III-sign                                        319.51    325.09   +1.74%  (code not changed)
+c-V-sign                                          676.32    694.00   +2.61%  (code not changed)
+dim2-I-sign                                        90.33     90.41   +0.08%  (code not changed)
+dim2-III-sign                                     323.93    322.11   -0.56%  (code not changed)
+dim2-V-sign                                       631.58    629.71   -0.30%  (code not changed)
+dim4-I-sign                                        45.15     45.80   +1.44%
+dim4-III-sign                                     136.61    133.10   -2.57%
+dim4-V-sign                                       274.20    277.64   +1.26%
+
+Only the dim4 sign rows measure changed code. The dimension-2 signer and the C reference
+are the same code in both sessions. The C reference signs fresh random messages in every
+pass, and its sign rows differ by 3 to 5 percent between the passes of one session.
+
+The dim4 sign row is the median over the signatures of one pass. The mean over all
+signatures of the three passes:
+
+row                                                0.8.0     0.8.1   change
+dim4-I-sign, mean                                  46.97     46.94   -0.05%
+dim4-III-sign, mean                               153.87    151.40   -1.61%
+dim4-V-sign, mean                                 286.60    285.14   -0.51%
+
+The two versions sign the same messages with different randomness, so the number of samples
+per signature differs (section 3) and the sign rows move with it. No clear change in the
+cost of signing shows at any level.
+
+3. Signer counts in the two sessions (the signatures of the sign rows, pass 1)
+
+level  version  signatures  samples per signature  goodness tests per signature  commitments per signature
+I      0.8.0           100                 118.92                         58.05                      1.000
+I      0.8.1           100                 109.34                         53.60                      1.000
+III    0.8.0            52                 187.33                         91.90                      1.000
+III    0.8.1            52                 139.67                         67.94                      1.000
+V      0.8.0            52                 282.19                        135.46                      1.000
+V      0.8.1            52                 260.96                        128.83                      1.000
+
+A commitment is given up only when no good degree is found within the signer's budget of
+4096 samples, or when the response cannot be built on it. The sessions sign few messages at
+levels III and V, so their means are rough; section 4 has larger runs.
+
+4. Signer counts on larger runs, outside the session (tool multiples, same build feature,
+   one seed, not timed)
+
+level  version  signatures  samples per signature  left out, of in-range samples  left out, of all samples
+I      0.8.0          1000                 113.20                          2.71%                     1.35%
+I      0.8.1          1000                 110.92                          2.71%                     1.34%
+III    0.8.0           300                 175.74                          2.75%                     1.38%
+III    0.8.1           300                 173.83                          2.74%                     1.37%
+V      0.8.0           300                 242.54                          2.63%                     1.32%
+V      0.8.1           300                 246.95                          2.64%                     1.32%
+
+Left out: samples of odd degree 3 mod 4 below 2^e that the two uniqueness rules refuse
+(the response is not primitive, or 9q < 2^e). In-range samples are those plus the samples
+that reached the goodness test. No rational multiple of a signature was accepted in these runs.
+
+5. Aggressive format (aggressive_run.sh; medians, megacycles; in parentheses, percent against
+   the compact main verifier of the same run)
+
+level  row                                     0.8.0              0.8.1
+I      compact, main verifier          25.72 (+0.0%)      25.73 (+0.0%)
+I      aggressive, fast               21.96 (-14.6%)     22.00 (-14.5%)
+I      aggressive, strict              25.69 (-0.1%)      25.70 (-0.1%)
+III    compact, main verifier          65.01 (+0.0%)      65.34 (+0.0%)
+III    aggressive, fast               56.21 (-13.5%)     56.44 (-13.6%)
+III    aggressive, strict              65.47 (+0.7%)      65.70 (+0.6%)
+V      compact, main verifier         161.12 (+0.0%)     160.61 (+0.0%)
+V      aggressive, fast              139.94 (-13.1%)    139.43 (-13.2%)
+V      aggressive, strict             162.75 (+1.0%)     162.28 (+1.0%)
+
+Files: AGGRESSIVE-2026-12-13-0040-0a9264e.txt and AGGRESSIVE-2026-12-14-0031-7c2ff83.txt.

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.8.1
+
+The dimension-4 signer (feature `compact`) samples its response more
+strictly. Signatures for a given seed differ from 0.8.0. The verifier, the
+formats, the sizes and the dimension-2 signer are unchanged.
+
+From pbarreto-crypto/sqisign-rs at 80b0c5d, by Paulo Barreto.
+
+### Changed
+
+- The signer draws each coordinate of a response with 128 bits of slack
+  (it was 64).
+- It computes its sampling box exactly from the quadratic form, so the box
+  contains the ball whatever basis the lattice reduction returned.
+- When the norm of the auxiliary ideal is not coprime to that of the
+  commitment ideal, it draws the auxiliary ideal again instead of giving
+  up the commitment.
+- The compact vectors under `sqisignhd-harness/round3/Data` are
+  regenerated: the signer consumes its randomness differently.
+
+No constant-time review was done on the new code.
+
 ## 0.8.0
 
 The compact wire format changed. A compact signature is now the canonical
