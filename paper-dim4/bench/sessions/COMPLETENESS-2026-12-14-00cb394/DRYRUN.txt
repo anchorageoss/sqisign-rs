@@ -1,0 +1,15 @@
+COMPLETENESS, job 2: dry run of honest_campaign. sqisign-rs 0.8.1, commit 127440e (main 00cb394 plus the tool), 2026-12-14 UTC.
+2,000 signatures per level over 1,000 keys, 28 threads of 32. No sign error, no commitment given up, no rejection, no disagreement at any level.
+The tool needed no fix after the first run.
+
+level  signatures  wall   thread-seconds  of which key generation  per signature (sign + verify)  10^6 signatures on 28 threads
+I            2000   6.3 s           174.7                       23                       0.076 s  about 47 minutes
+III          2000  19.3 s           533.4                       93                       0.220 s  about 2 hours 15 minutes
+V            2000  40.0 s          1106.4                      171                       0.468 s  about 4 hours 40 minutes
+
+Signatures per second on 28 threads once the keys exist: about 356 at level I (measured over 21,500 signatures), about 127 at level III and about 60 at
+level V (from the thread-seconds above). The three levels together: about 7 hours 40 minutes.
+Verifiers per signature: compact (2000 runs), aggressive-strict (2000), aggressive-fast (2000), four-point with two half-chains (20, one in a hundred).
+Every signature had an aggressive form. Response samples per signature: mean 112.6, 170.4, 226.4; max 1124, 1395, 1475.
+A second run of 21,500 signatures at level I checked the progress lines (one every 10,000 signatures) and the replay mode gave the same bytes twice.
+Commands: honest_campaign <level> 2000 28 <dir>;  honest_campaign 1 21500 28 <dir>;  honest_campaign 1 replay 7 3.
