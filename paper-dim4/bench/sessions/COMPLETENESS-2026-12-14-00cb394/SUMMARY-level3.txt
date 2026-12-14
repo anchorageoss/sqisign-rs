@@ -1,0 +1,19 @@
+honest_campaign, level III: 1000000 signatures asked over 1000 keys, 28 threads
+commit: 127440e
+started 2026-12-14 06:24:48 UTC, finished 2026-12-14 08:34:57 UTC
+elapsed 7809 s; key generation 92 thread-seconds; 128.1 signatures per second over the whole run
+keys: 1000 generated, 0 failures of key generation
+sign calls: 1000000
+signatures: 1000000
+sign calls that returned an error: 0
+commitments given up: 2 (in 2 signatures)
+response samples per signature: mean 175.1, max 2499
+verifiers: compact = compact format, two kernel points with the check at the gluing, one half-chain, lighter computations, no primality test; aggressive-strict and aggressive-fast = the aggressive form of the same signature; four-point = compact format, four kernel points, two half-chains, primality test, on one signature in a hundred and on every rejected one
+  compact: 1000000 runs, 0 rejections
+  aggressive-strict: 1000000 runs, 0 rejections
+  aggressive-fast: 1000000 runs, 0 rejections
+  four-point: 10000 runs, 0 rejections
+signatures with no aggressive form: 0
+signatures rejected by at least one verifier: 0
+disagreements between verifiers: 0
+no rejection in 1000000 signatures: the rejection rate is below 3 / 1000000 = 3.00e-6 with 95 percent confidence. This is a measurement, not a proof.
