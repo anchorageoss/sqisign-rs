@@ -2,7 +2,8 @@
 //! [`crate::fp::toy`], small enough to try every response (feature `toy`;
 //! tests only, nothing here is a parameter set).
 //!
-//! A toy level has `e = 6`, `8` or `10`, so `r = 5`, `6` or `7`, and
+//! A toy level has an even `e` from 6 to 26, so `r = e/2 + 2` from 5 to 15
+//! (the challenge needs `λ + r ≤ 23`, the 2-power of the toy prime), and
 //! `λ = 8`. No signer exists at these sizes. [`toy_transcript`] builds an
 //! honest transcript of the identification protocol directly: a public
 //! curve far from the curve with `j = 1728`, the challenge curve of a given
@@ -15,7 +16,9 @@ use alloc::vec::Vec;
 use crate::ec::basis::is_on_curve;
 use crate::ec::jacobian::jac_add;
 use crate::ec::{EcCurve, JacPoint};
-use crate::fp::toy::{Toy10, Toy6, Toy8, COFACTOR, TWO_ADIC};
+use crate::fp::toy::{
+    Toy10, Toy12, Toy14, Toy16, Toy18, Toy20, Toy22, Toy24, Toy26, Toy6, Toy8, COFACTOR, TWO_ADIC,
+};
 use crate::fp::Fp2;
 
 use super::basis::{canonical_hints, hd_torsion_basis, jac_to_affine};
@@ -78,6 +81,14 @@ macro_rules! toy_level {
 toy_level!(Toy6, 6);
 toy_level!(Toy8, 8);
 toy_level!(Toy10, 10);
+toy_level!(Toy12, 12);
+toy_level!(Toy14, 14);
+toy_level!(Toy16, 16);
+toy_level!(Toy18, 18);
+toy_level!(Toy20, 20);
+toy_level!(Toy22, 22);
+toy_level!(Toy24, 24);
+toy_level!(Toy26, 26);
 
 struct Xs(u64);
 impl Xs {

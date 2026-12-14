@@ -3,15 +3,20 @@
 //! scalars.
 //!
 //!   toy <e> check <q> <seeds>            honest transcripts, all verifiers
+//!   toy <e> sweep <seeds> [part parts]   honest transcripts of every good degree, one line each
+//!   toy <e> stage <seeds> [q ...]        how far each chain goes, from the profiler's slots
 //!   toy <e> all <q> <seed> [part parts]  every input of the aggressive format
 //!   toy <e> compact <q> <seed>           every input of the compact format
 //!   toy <e> both <q> <seed> [part parts] one half-chain against two, every input
-use sqisign_verify::fp::toy::{Toy10, Toy6, Toy8};
+use sqisign_verify::fp::toy::{
+    Toy10, Toy12, Toy14, Toy16, Toy18, Toy20, Toy22, Toy24, Toy26, Toy6, Toy8,
+};
 use sqisign_verify::hd::{
     aggressive_verify_strict_transcript_with, aggressive_verify_transcript_with, canonical_label,
-    canonical_scalars, compact_to_aggressive, hd_verify_transcript_with, label_is_canonical,
-    scalars_are_canonical, toy_transcript, HalfChains, HdLevel, HdReject, HdVerifyOptions,
-    KernelPoints, ParsedAggressive, ParsedSignature, ToyTranscript, U6, W,
+    canonical_scalars, compact_to_aggressive, hd_verify_profiled, hd_verify_transcript_with,
+    is_good_degree, label_is_canonical, norm_equation_2f_minus_q, scalars_are_canonical,
+    toy_transcript, HalfChains, HdLevel, HdReject, HdSignature, HdVerifyOptions, KernelPoints,
+    ParsedAggressive, ParsedSignature, ToyTranscript, U6, W,
 };
 use std::collections::BTreeMap;
 
@@ -77,6 +82,187 @@ fn check<L: HdLevel>(q: u64, seeds: u64) {
     }
     for (k, n) in &t {
         println!("{n:5}  {k}");
+    }
+}
+
+/// The response degrees of the toy transcripts: the odd primes that divide
+/// the cofactor of the toy prime.
+const DEGREES: [u64; 6] = [3, 23, 47, 59, 83, 239];
+
+/// Where one verification stopped, from the counters of
+/// `sqisign_verify::hd::zero_trace` (feature `instrument`): how many
+/// codomains it computed of each kind, and the sites that met an all-zero
+/// vector. A half-chain has `m = v_2(a_2)` steps in dimension 2, the gluing
+/// and `e/2 - m - 1` plain steps; a verifier with two half-chains runs the
+/// second only when the first is computed, and the counts add up.
+#[cfg(feature = "instrument")]
+fn traced<T>(f: impl FnOnce() -> T) -> (T, String) {
+    use sqisign_verify::hd::zero_trace::{
+        reset, snapshot, D2_GLUING_NULL, D2_PLAIN_NULL, D4_GLUING_NULL, D4_PLAIN_NULL, SITES,
+    };
+    reset();
+    let out = f();
+    let s = snapshot();
+    let zeros: Vec<String> = SITES
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| s[*i].1 > 0)
+        .map(|(i, name)| format!("{name} x{}", s[i].1))
+        .collect();
+    let trace = format!(
+        "dim-2 gluings {} dim-2 plain {} gluings {} plain {} zero [{}]",
+        s[D2_GLUING_NULL].0,
+        s[D2_PLAIN_NULL].0,
+        s[D4_GLUING_NULL].0,
+        s[D4_PLAIN_NULL].0,
+        zeros.join("; ")
+    );
+    (out, trace)
+}
+
+#[cfg(not(feature = "instrument"))]
+fn traced<T>(f: impl FnOnce() -> T) -> (T, String) {
+    (f(), "not traced (build with the feature instrument)".into())
+}
+
+/// Honest transcripts of every degree of [`DEGREES`] that is good at the
+/// level, `seeds` of them each (those with `seed % parts == part`), through
+/// every verifier: one line per transcript, with the two squares the
+/// verifier uses and, for the verifier with one half-chain and for the one
+/// with two half-chains and four points, where the chain stopped.
+fn sweep<L: HdLevel>(seeds: u64, part: u64, parts: u64) {
+    let e = L::E_EMBED;
+    for q in DEGREES {
+        let qu = U6::from_u64(q);
+        if q >> e != 0 || !is_good_degree(e, &qu) {
+            continue;
+        }
+        let (a1, a2) = norm_equation_2f_minus_q(e, &qu).expect("two squares of a good degree");
+        let (a1, a2) = (a1.low_w().0[0], a2.low_w().0[0]);
+        let m = a2.trailing_zeros();
+        let head = format!(
+            "e={e} q={q} a1={a1} a2={a2} m={m} plain-steps={}",
+            (e / 2).saturating_sub(m + 1)
+        );
+        for seed in (1..=seeds).filter(|s| s % parts == part % parts) {
+            let tr = match toy_transcript::<L>(seed, q) {
+                Err(why) => {
+                    println!("{head} seed={seed} | no transcript: {why}");
+                    continue;
+                }
+                Ok(tr) => tr,
+            };
+            let c = |o: &HdVerifyOptions| {
+                traced(|| word(&hd_verify_transcript_with::<L>(&tr.compact, &tr.pk, &tr.chal, o).0))
+            };
+            let (four, four_trace) = c(&FOUR);
+            let (one, one_trace) = c(&ONE);
+            let agg = match compact_to_aggressive::<L>(&tr.compact) {
+                None => "no aggressive form".to_string(),
+                Some(g) => format!(
+                    "fast-1 {} | fast-2 {} | strict-1 {} | strict-2 {}",
+                    word(&aggressive_verify_transcript_with::<L>(
+                        &g, &tr.pk, &tr.chal, &ONE
+                    )),
+                    word(&aggressive_verify_transcript_with::<L>(
+                        &g, &tr.pk, &tr.chal, &TWO
+                    )),
+                    word(&aggressive_verify_strict_transcript_with::<L>(
+                        &g, &tr.pk, &tr.chal, &ONE
+                    )),
+                    word(&aggressive_verify_strict_transcript_with::<L>(
+                        &g, &tr.pk, &tr.chal, &TWO
+                    )),
+                ),
+            };
+            println!(
+                "{head} seed={seed} | four {four} | two {} | one {one} | one4 {} | {agg} | trace one: {one_trace} | trace four: {four_trace}",
+                c(&TWO).0,
+                c(&ONE4).0,
+            );
+        }
+    }
+}
+
+/// How far the verifier goes on honest transcripts, without a change to it:
+/// the profiled entry under a clock that counts its own calls, so that a
+/// slot holds the number of clock readings charged to it. One half-chain
+/// that runs to its end charges 3 to the gluing (before the dimension-2
+/// steps, after the gluing codomain, after the gluing images of the kernel),
+/// and 2 to the pushes and 2 to the codomains for each plain step. A chain
+/// that stops shows where by what is missing: a gluing count of 1 is a
+/// failed dimension-2 chain, of 2 failed gluing images, and with 3 an odd
+/// push count is a plain codomain that could not be computed, an even one a
+/// codomain on which the next step cannot double.
+///
+/// Without a list, the degrees are those of the sweep; with one, the given
+/// degrees (an odd divisor of the cofactor of the toy prime).
+fn stage<L: HdLevel>(seeds: u64, degrees: &[u64]) {
+    let e = L::E_EMBED;
+    let degrees = if degrees.is_empty() {
+        &DEGREES[..]
+    } else {
+        degrees
+    };
+    for &q in degrees {
+        let qu = U6::from_u64(q);
+        if q >> e != 0 || !is_good_degree(e, &qu) {
+            continue;
+        }
+        let (a1, a2) = norm_equation_2f_minus_q(e, &qu).expect("two squares of a good degree");
+        let (a1, a2) = (a1.low_w().0[0], a2.low_w().0[0]);
+        let m = a2.trailing_zeros();
+        let head = format!(
+            "e={e} q={q} a1={a1} a2={a2} m={m} plain-steps={}",
+            (e / 2).saturating_sub(m + 1)
+        );
+        for seed in 1..=seeds {
+            let tr = match toy_transcript::<L>(seed, q) {
+                Err(why) => {
+                    println!("{head} seed={seed} | no transcript: {why}");
+                    continue;
+                }
+                Ok(tr) => tr,
+            };
+            let sig = HdSignature {
+                a_pk: tr.pk.a_pk.clone(),
+                a_com: tr.compact.a_com.clone(),
+                hint_pk_p: tr.pk.hint_pk_p,
+                hint_pk_q: tr.pk.hint_pk_q,
+                hint_com_p: tr.compact.hint_com_p,
+                hint_com_q: tr.compact.hint_com_q,
+                chal_limbs: &tr.chal,
+                resp_a: tr.compact.a,
+                resp_b: tr.compact.b,
+                resp_c_or_d: tr.compact.c_or_d,
+                q: tr.compact.q,
+            };
+            let run = |name: &str, o: &HdVerifyOptions| {
+                let n = std::cell::Cell::new(0u64);
+                let clock = || {
+                    n.set(n.get() + 1);
+                    n.get()
+                };
+                let (verdict, _, s) = hd_verify_profiled::<L>(&sig, o, &clock);
+                format!(
+                    "{name} {}: dim-2 {} gluing {} pushes {} codomains {} compare {} image {}",
+                    word(&verdict),
+                    s[2],
+                    s[3],
+                    s[4],
+                    s[5],
+                    s[6],
+                    s[7]
+                )
+            };
+            println!(
+                "{head} seed={seed} | {} | {} | {} | {}",
+                run("one4", &ONE4),
+                run("one", &ONE),
+                run("four", &FOUR),
+                run("two", &TWO)
+            );
+        }
     }
 }
 
@@ -286,6 +472,16 @@ fn compact<L: HdLevel>(q: u64, seed: u64) {
 }
 
 fn run<L: HdLevel>(a: &[String]) {
+    if a[2] == "sweep" {
+        let seeds: u64 = a[3].parse().unwrap();
+        let part = a.get(4).map(|x| x.parse().unwrap()).unwrap_or(0);
+        let parts = a.get(5).map(|x| x.parse().unwrap()).unwrap_or(1);
+        return sweep::<L>(seeds, part, parts);
+    }
+    if a[2] == "stage" {
+        let degrees: Vec<u64> = a[4..].iter().map(|x| x.parse().unwrap()).collect();
+        return stage::<L>(a[3].parse().unwrap(), &degrees);
+    }
     let q: u64 = a[3].parse().unwrap();
     let s: u64 = a[4].parse().unwrap();
     match a[2].as_str() {
@@ -309,6 +505,15 @@ fn main() {
     match a[1].as_str() {
         "6" => run::<Toy6>(&a),
         "8" => run::<Toy8>(&a),
-        _ => run::<Toy10>(&a),
+        "10" => run::<Toy10>(&a),
+        "12" => run::<Toy12>(&a),
+        "14" => run::<Toy14>(&a),
+        "16" => run::<Toy16>(&a),
+        "18" => run::<Toy18>(&a),
+        "20" => run::<Toy20>(&a),
+        "22" => run::<Toy22>(&a),
+        "24" => run::<Toy24>(&a),
+        "26" => run::<Toy26>(&a),
+        e => panic!("no toy level with e = {e}"),
     }
 }

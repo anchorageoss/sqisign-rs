@@ -174,3 +174,35 @@ toy_prime!(
     /// The toy prime with `e = 10`.
     Toy10
 );
+toy_prime!(
+    /// The toy prime with `e = 12`.
+    Toy12
+);
+toy_prime!(
+    /// The toy prime with `e = 14`.
+    Toy14
+);
+toy_prime!(
+    /// The toy prime with `e = 16`.
+    Toy16
+);
+toy_prime!(
+    /// The toy prime with `e = 18`.
+    Toy18
+);
+toy_prime!(
+    /// The toy prime with `e = 20`.
+    Toy20
+);
+toy_prime!(
+    /// The toy prime with `e = 22`.
+    Toy22
+);
+toy_prime!(
+    /// The toy prime with `e = 24`.
+    Toy24
+);
+toy_prime!(
+    /// The toy prime with `e = 26`.
+    Toy26
+);
