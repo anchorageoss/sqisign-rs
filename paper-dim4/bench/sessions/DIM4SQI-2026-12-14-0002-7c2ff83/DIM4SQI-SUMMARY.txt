@@ -1,0 +1,35 @@
+[DIM4SQI] ========================================================================
+[DIM4SQI] SUMMARY: Improving the Efficiency of 4-Dimensional SQIsign (Ray, Barreto; ePrint 2026/2906)
+[DIM4SQI] What was measured: the dimension-4 (compact) scheme with the lighter verifier.
+[DIM4SQI] NOT measured here: the uncompressed format, the explicit entry.
+[DIM4SQI] commit: 7c2ff832bc9c3d7afd6e9ce7f24d11db3deb69d8
+[DIM4SQI] uncommitted paths: 4
+[DIM4SQI] started: 2026-12-14T00:02:34Z
+[DIM4SQI] pinned core: 13; builds: C
+[DIM4SQI] ========================================================================
+[DIM4SQI]
+[DIM4SQI] BUILD C-light-primes
+[DIM4SQI]   This folder: one session of paper_session.sh, compact format, build C-light-primes.
+[DIM4SQI]   bench features: 'light-primes'; signers with the lighter primality (lab feature light-primes)
+[DIM4SQI]   commit: 7c2ff832bc9c3d7afd6e9ce7f24d11db3deb69d8; pinned core: 13
+[DIM4SQI]   passes: 3; value: median of the three passes' values
+[DIM4SQI]   megacycles; in parentheses, times the dimension-2 verifier of the same build
+[DIM4SQI]                                                               I              III                V
+[DIM4SQI]   C reference, verify                              10.9             28.9             74.4
+[DIM4SQI]   Rust dimension 2, verify                         11.1             29.7             79.8
+[DIM4SQI]   dimension 4, verify:
+[DIM4SQI]     four points, two half-chains (SQIsignHD)       75.0 (6.73x)    192.6 (6.48x)    478.9 (6.00x)
+[DIM4SQI]     two points, two half-chains                    46.7 (4.19x)    117.5 (3.95x)    288.2 (3.61x)
+[DIM4SQI]     four points, one half-chain                    43.0 (3.86x)    110.5 (3.72x)    273.8 (3.43x)
+[DIM4SQI]     two points, one half-chain (as published)      28.9 (2.60x)     73.4 (2.47x)    178.6 (2.24x)
+[DIM4SQI]       + lighter fixed part                         26.4 (2.37x)     66.9 (2.25x)    161.9 (2.03x)
+[DIM4SQI]       + lighter, no primality test                 25.2 (2.27x)     64.3 (2.16x)    158.4 (1.98x)
+[DIM4SQI]   dimension 4, sign                                45.8            133.1            277.6
+[DIM4SQI]   dimension 2, sign                                90.4            322.1            629.7
+[DIM4SQI]   C reference, sign                                91.1            325.1            694.0
+[DIM4SQI]   rows that moved by more than the noise bound between passes 1 and 2: 4
+[DIM4SQI]
+[DIM4SQI] tests: C-light-primes: PASSED (dimension-4 suites and known-answer tests)
+[DIM4SQI]
+[DIM4SQI] RESULT: CLEAN. All rows present, all tests passed, signing and verification in the expected order.
+[DIM4SQI] ========================================================================

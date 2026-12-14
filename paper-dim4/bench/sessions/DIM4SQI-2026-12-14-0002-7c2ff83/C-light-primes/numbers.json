@@ -1,0 +1,1149 @@
+{
+ "passes": 3,
+ "rule": "median of the three passes' values",
+ "noisy_rows_between_pass_1_and_2": [
+  {
+   "row": "c-III-keygen",
+   "pass1": 112.31,
+   "pass2": 107.639
+  },
+  {
+   "row": "c-V-sign",
+   "pass1": 694.002,
+   "pass2": 675.85
+  },
+  {
+   "row": "dim2-I-keygen",
+   "pass1": 32.373838,
+   "pass2": 31.8493835
+  },
+  {
+   "row": "dim4-III-keygen",
+   "pass1": 123.6371495,
+   "pass2": 121.614184
+  }
+ ],
+ "rows": {
+  "c-I-keygen": {
+   "mc": 31.537,
+   "ms": null,
+   "passes_mc": [
+    31.537,
+    31.133,
+    31.954
+   ],
+   "passes_ms": []
+  },
+  "c-I-sign": {
+   "mc": 91.107,
+   "ms": null,
+   "passes_mc": [
+    91.107,
+    90.331,
+    91.428
+   ],
+   "passes_ms": []
+  },
+  "c-I-verify": {
+   "mc": 10.944,
+   "ms": null,
+   "passes_mc": [
+    10.944,
+    10.942,
+    10.951
+   ],
+   "passes_ms": []
+  },
+  "c-III-keygen": {
+   "mc": 107.639,
+   "ms": null,
+   "passes_mc": [
+    112.31,
+    107.639,
+    102.176
+   ],
+   "passes_ms": []
+  },
+  "c-III-sign": {
+   "mc": 325.087,
+   "ms": null,
+   "passes_mc": [
+    325.087,
+    326.192,
+    307.685
+   ],
+   "passes_ms": []
+  },
+  "c-III-verify": {
+   "mc": 28.912,
+   "ms": null,
+   "passes_mc": [
+    28.891,
+    29.024,
+    28.912
+   ],
+   "passes_ms": []
+  },
+  "c-V-keygen": {
+   "mc": 219.396,
+   "ms": null,
+   "passes_mc": [
+    219.396,
+    220.341,
+    218.012
+   ],
+   "passes_ms": []
+  },
+  "c-V-sign": {
+   "mc": 694.002,
+   "ms": null,
+   "passes_mc": [
+    694.002,
+    675.85,
+    709.854
+   ],
+   "passes_ms": []
+  },
+  "c-V-verify": {
+   "mc": 74.404,
+   "ms": null,
+   "passes_mc": [
+    74.363,
+    74.404,
+    74.881
+   ],
+   "passes_ms": []
+  },
+  "dim2-I-keygen": {
+   "mc": 32.057954,
+   "ms": 11.4495345,
+   "passes_mc": [
+    32.373838,
+    31.8493835,
+    32.057954
+   ],
+   "passes_ms": [
+    11.5625965,
+    11.374981,
+    11.4495345
+   ]
+  },
+  "dim2-I-sign": {
+   "mc": 90.4055265,
+   "ms": 32.2883685,
+   "passes_mc": [
+    90.875834,
+    90.4055265,
+    90.1057935
+   ],
+   "passes_ms": [
+    32.456614,
+    32.2883685,
+    32.181116
+   ]
+  },
+  "dim2-I-verify": {
+   "mc": 11.143156,
+   "ms": 3.9798225,
+   "passes_mc": [
+    11.143156,
+    11.1628785,
+    11.1199225
+   ],
+   "passes_ms": [
+    3.9798225,
+    3.986837,
+    3.971477
+   ]
+  },
+  "dim2-I-verify-compressed": {
+   "mc": 13.2205445,
+   "ms": 4.7217975,
+   "passes_mc": [
+    13.2816915,
+    13.2086135,
+    13.2205445
+   ],
+   "passes_ms": [
+    4.743654,
+    4.7174495,
+    4.7217975
+   ]
+  },
+  "dim2-III-keygen": {
+   "mc": 103.2140545,
+   "ms": 36.86273,
+   "passes_mc": [
+    103.2140545,
+    103.0023305,
+    103.6770875
+   ],
+   "passes_ms": [
+    36.86273,
+    36.7869575,
+    37.0280625
+   ]
+  },
+  "dim2-III-sign": {
+   "mc": 322.112682,
+   "ms": 115.0418495,
+   "passes_mc": [
+    323.120349,
+    321.5359805,
+    322.112682
+   ],
+   "passes_ms": [
+    115.4018075,
+    114.8356705,
+    115.0418495
+   ]
+  },
+  "dim2-III-verify": {
+   "mc": 29.7374715,
+   "ms": 10.6207645,
+   "passes_mc": [
+    29.7374715,
+    29.736456,
+    29.775268
+   ],
+   "passes_ms": [
+    10.6207645,
+    10.620325,
+    10.6341855
+   ]
+  },
+  "dim2-III-verify-compressed": {
+   "mc": 35.128421,
+   "ms": 12.546061,
+   "passes_mc": [
+    35.189496,
+    35.128421,
+    35.1125065
+   ],
+   "passes_ms": [
+    12.5679095,
+    12.546061,
+    12.540346
+   ]
+  },
+  "dim2-V-keygen": {
+   "mc": 237.159851,
+   "ms": 84.7011565,
+   "passes_mc": [
+    237.159851,
+    239.008076,
+    237.0123615
+   ],
+   "passes_ms": [
+    84.7011565,
+    85.3617355,
+    84.648296
+   ]
+  },
+  "dim2-V-sign": {
+   "mc": 629.711203,
+   "ms": 224.8994485,
+   "passes_mc": [
+    629.5884715,
+    639.0045245,
+    629.711203
+   ],
+   "passes_ms": [
+    224.855674,
+    228.218851,
+    224.8994485
+   ]
+  },
+  "dim2-V-verify": {
+   "mc": 79.831219,
+   "ms": 28.511618,
+   "passes_mc": [
+    79.831219,
+    79.5838225,
+    79.956969
+   ],
+   "passes_ms": [
+    28.511618,
+    28.423188,
+    28.5564405
+   ]
+  },
+  "dim2-V-verify-compressed": {
+   "mc": 93.3174545,
+   "ms": 33.3281075,
+   "passes_mc": [
+    93.316026,
+    93.3174545,
+    93.374327
+   ],
+   "passes_ms": [
+    33.3275735,
+    33.3281075,
+    33.348507
+   ]
+  },
+  "dim4-I-keygen": {
+   "mc": 34.227423,
+   "ms": 12.2247235,
+   "passes_mc": [
+    34.380811,
+    34.227423,
+    34.114518
+   ],
+   "passes_ms": [
+    12.2790975,
+    12.2247235,
+    12.1840545
+   ]
+  },
+  "dim4-I-sign": {
+   "mc": 45.8046735,
+   "ms": 16.359083,
+   "passes_mc": [
+    46.1095215,
+    45.8046735,
+    45.7414825
+   ],
+   "passes_ms": [
+    16.4680025,
+    16.359083,
+    16.336543
+   ]
+  },
+  "dim4-I-verify-four": {
+   "mc": 74.9545705,
+   "ms": 26.7703625,
+   "passes_mc": [
+    74.74896,
+    75.132484,
+    74.9545705
+   ],
+   "passes_ms": [
+    26.696689,
+    26.8343295,
+    26.7703625
+   ]
+  },
+  "dim4-I-verify-four-onehalf": {
+   "mc": 43.0114015,
+   "ms": 15.3616685,
+   "passes_mc": [
+    43.186991,
+    42.8769915,
+    43.0114015
+   ],
+   "passes_ms": [
+    15.4243855,
+    15.3135025,
+    15.3616685
+   ]
+  },
+  "dim4-I-verify-two": {
+   "mc": 46.728544,
+   "ms": 16.6894925,
+   "passes_mc": [
+    46.5793095,
+    47.1782745,
+    46.728544
+   ],
+   "passes_ms": [
+    16.6360315,
+    16.8507235,
+    16.6894925
+   ]
+  },
+  "dim4-I-verify-two-nocheck": {
+   "mc": 46.071219,
+   "ms": 16.4549275,
+   "passes_mc": [
+    46.1940345,
+    45.9479525,
+    46.071219
+   ],
+   "passes_ms": [
+    16.4988975,
+    16.4107795,
+    16.4549275
+   ]
+  },
+  "dim4-I-verify-two-onehalf": {
+   "mc": 28.9298125,
+   "ms": 10.3323,
+   "passes_mc": [
+    29.010298,
+    28.792638,
+    28.9298125
+   ],
+   "passes_ms": [
+    10.361185,
+    10.283345,
+    10.3323
+   ]
+  },
+  "dim4-I-verify-two-onehalf-light": {
+   "mc": 26.373756,
+   "ms": 9.419437,
+   "passes_mc": [
+    26.373756,
+    26.179423,
+    26.432055
+   ],
+   "passes_ms": [
+    9.419437,
+    9.3500775,
+    9.4403215
+   ]
+  },
+  "dim4-I-verify-two-onehalf-light-noprime": {
+   "mc": 25.2446645,
+   "ms": 9.0162375,
+   "passes_mc": [
+    25.3725435,
+    25.2436865,
+    25.2446645
+   ],
+   "passes_ms": [
+    9.061873,
+    9.015872,
+    9.0162375
+   ]
+  },
+  "dim4-III-keygen": {
+   "mc": 122.497334,
+   "ms": 43.749569,
+   "passes_mc": [
+    123.6371495,
+    121.614184,
+    122.497334
+   ],
+   "passes_ms": [
+    44.1577415,
+    43.4341105,
+    43.749569
+   ]
+  },
+  "dim4-III-sign": {
+   "mc": 133.1007505,
+   "ms": 47.5368295,
+   "passes_mc": [
+    133.3479415,
+    132.5694055,
+    133.1007505
+   ],
+   "passes_ms": [
+    47.624912,
+    47.3467635,
+    47.5368295
+   ]
+  },
+  "dim4-III-verify-four": {
+   "mc": 192.587834,
+   "ms": 68.78284,
+   "passes_mc": [
+    193.21586416666665,
+    192.587834,
+    192.00846833333335
+   ],
+   "passes_ms": [
+    69.00714583333333,
+    68.78284,
+    68.57581666666667
+   ]
+  },
+  "dim4-III-verify-four-onehalf": {
+   "mc": 110.51063333333333,
+   "ms": 39.469002,
+   "passes_mc": [
+    110.93469083333333,
+    110.38341233333333,
+    110.51063333333333
+   ],
+   "passes_ms": [
+    39.62057216666666,
+    39.423343,
+    39.469002
+   ]
+  },
+  "dim4-III-verify-two": {
+   "mc": 117.4864315,
+   "ms": 41.96041733333334,
+   "passes_mc": [
+    118.02897866666667,
+    117.23734666666667,
+    117.4864315
+   ],
+   "passes_ms": [
+    42.15449516666666,
+    41.87165983333333,
+    41.96041733333334
+   ]
+  },
+  "dim4-III-verify-two-nocheck": {
+   "mc": 115.918364,
+   "ms": 41.400367,
+   "passes_mc": [
+    116.5436935,
+    115.85258383333333,
+    115.918364
+   ],
+   "passes_ms": [
+    41.623847,
+    41.37695933333334,
+    41.400367
+   ]
+  },
+  "dim4-III-verify-two-onehalf": {
+   "mc": 73.44739916666667,
+   "ms": 26.2320415,
+   "passes_mc": [
+    73.44739916666667,
+    73.007377,
+    73.46903866666668
+   ],
+   "passes_ms": [
+    26.2320415,
+    26.074497833333332,
+    26.239662
+   ]
+  },
+  "dim4-III-verify-two-onehalf-light": {
+   "mc": 66.8634955,
+   "ms": 23.880669,
+   "passes_mc": [
+    66.86497966666667,
+    66.16238616666666,
+    66.8634955
+   ],
+   "passes_ms": [
+    23.881098,
+    23.629842333333333,
+    23.880669
+   ]
+  },
+  "dim4-III-verify-two-onehalf-light-noprime": {
+   "mc": 64.32707083333334,
+   "ms": 22.97456083333333,
+   "passes_mc": [
+    64.32707083333334,
+    64.05171183333334,
+    64.33418783333333
+   ],
+   "passes_ms": [
+    22.97456083333333,
+    22.87599833333333,
+    22.977252166666666
+   ]
+  },
+  "dim4-V-keygen": {
+   "mc": 238.4925735,
+   "ms": 85.177038,
+   "passes_mc": [
+    238.010294,
+    238.67814,
+    238.4925735
+   ],
+   "passes_ms": [
+    85.004702,
+    85.243489,
+    85.177038
+   ]
+  },
+  "dim4-V-sign": {
+   "mc": 277.642732,
+   "ms": 99.1597055,
+   "passes_mc": [
+    277.7798925,
+    277.4499425,
+    277.642732
+   ],
+   "passes_ms": [
+    99.208217,
+    99.090347,
+    99.1597055
+   ]
+  },
+  "dim4-V-verify-four": {
+   "mc": 478.86460066666666,
+   "ms": 171.025166,
+   "passes_mc": [
+    479.6515245,
+    478.86460066666666,
+    478.76231233333334
+   ],
+   "passes_ms": [
+    171.3063385,
+    171.025166,
+    170.98870716666664
+   ]
+  },
+  "dim4-V-verify-four-onehalf": {
+   "mc": 273.7773738333333,
+   "ms": 97.779291,
+   "passes_mc": [
+    274.4826256666667,
+    273.67322416666667,
+    273.7773738333333
+   ],
+   "passes_ms": [
+    98.03139266666668,
+    97.74206716666667,
+    97.779291
+   ]
+  },
+  "dim4-V-verify-two": {
+   "mc": 288.2409141666667,
+   "ms": 102.944996,
+   "passes_mc": [
+    288.2409141666667,
+    287.6892668333333,
+    288.2420446666667
+   ],
+   "passes_ms": [
+    102.944996,
+    102.747736,
+    102.94525116666667
+   ]
+  },
+  "dim4-V-verify-two-nocheck": {
+   "mc": 285.3554723333333,
+   "ms": 101.91419433333333,
+   "passes_mc": [
+    285.1268826666667,
+    285.3554723333333,
+    286.499569
+   ],
+   "passes_ms": [
+    101.83271266666667,
+    101.91419433333333,
+    102.322887
+   ]
+  },
+  "dim4-V-verify-two-onehalf": {
+   "mc": 178.569982,
+   "ms": 63.776074,
+   "passes_mc": [
+    178.823721,
+    178.39726316666665,
+    178.569982
+   ],
+   "passes_ms": [
+    63.86697816666666,
+    63.71472283333333,
+    63.776074
+   ]
+  },
+  "dim4-V-verify-two-onehalf-light": {
+   "mc": 161.93508283333335,
+   "ms": 57.83522883333334,
+   "passes_mc": [
+    161.93508283333335,
+    161.715548,
+    162.43352433333334
+   ],
+   "passes_ms": [
+    57.83522883333334,
+    57.756690666666664,
+    58.01342616666666
+   ]
+  },
+  "dim4-V-verify-two-onehalf-light-noprime": {
+   "mc": 158.41376,
+   "ms": 56.578066166666666,
+   "passes_mc": [
+    158.41376,
+    158.224044,
+    158.7240265
+   ],
+   "passes_ms": [
+    56.578066166666666,
+    56.51014516666667,
+    56.6884825
+   ]
+  }
+ },
+ "loop": {
+  "sign_ms_median": 16.4680025,
+  "sign_ms_min": 12.94857,
+  "sign_ms_max": 25.969922,
+  "signatures": 100,
+  "samples_mean": 109.34,
+  "samples_median": 67.0,
+  "samples_min": 1,
+  "samples_max": 586,
+  "primality_tests_mean": 53.6,
+  "restarts": 0,
+  "sign_mc_median": 46.1095215,
+  "sign_mc_min": 36.255054,
+  "sign_mc_max": 72.714799
+ },
+ "sign_quartiles": {
+  "I": {
+   "unit": "mc",
+   "q1": 41.20524075,
+   "q3": 50.53704200000001,
+   "min": 36.255054,
+   "max": 72.714799
+  },
+  "III": {
+   "unit": "mc",
+   "q1": 113.72644374999999,
+   "q3": 181.448183,
+   "min": 95.151022,
+   "max": 294.376875
+  },
+  "V": {
+   "unit": "mc",
+   "q1": 258.418445,
+   "q3": 302.3408975,
+   "min": 240.819225,
+   "max": 381.988047
+  }
+ },
+ "profile": {
+  "I-four": {
+   "total_mc": 75.3452745,
+   "decode_share": 0.00020948228146676936,
+   "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.09061582223049702,
+   "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.06079332818675974,
+   "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.00717707916771874,
+   "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.04354324835594036,
+   "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5953869144109363,
+   "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.15043106651632146,
+   "final comparisons: middle_codomain_matches": 0.00016921432809963418,
+   "image check: hd_image_check": 0.045953638406347565,
+   "decode_mc": 0.0157835,
+   "checks_hints_pairing_mc": 0.2794695,
+   "checks_goodness_mc": 0.939939
+  },
+  "I-two": {
+   "total_mc": 47.172997,
+   "decode_share": 0.0002870498136889628,
+   "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.1443399705980097,
+   "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.09660249061555279,
+   "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.0110157618351024,
+   "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.0686856402191279,
+   "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5154462096186088,
+   "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08225871254268623,
+   "final comparisons: middle_codomain_matches": 0.0002345727578004001,
+   "image check: hd_image_check": 0.07267161762056373,
+   "decode_mc": 0.013541,
+   "checks_hints_pairing_mc": 0.2668025,
+   "checks_goodness_mc": 0.938092
+  },
+  "III-four": {
+   "total_mc": 193.397782,
+   "decode_share": 9.690907416921668e-05,
+   "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.09077526545780137,
+   "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.058027658766014185,
+   "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.006582422956639699,
+   "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.027250299592370714,
+   "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.6192438416899735,
+   "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.14861465422597245,
+   "final comparisons: middle_codomain_matches": 0.00010968843479290781,
+   "image check: hd_image_check": 0.044681774065020045,
+   "decode_mc": 0.018742,
+   "checks_hints_pairing_mc": 0.7682375,
+   "checks_goodness_mc": 2.38666
+  },
+  "III-two": {
+   "total_mc": 117.5815685,
+   "decode_share": 0.00013289497834858362,
+   "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.14905068220790063,
+   "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.09501513836328863,
+   "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.010311016560388884,
+   "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.04395083401188002,
+   "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5430916283447945,
+   "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08005656515799923,
+   "final comparisons: middle_codomain_matches": 0.0001515416083261383,
+   "image check: hd_image_check": 0.07251921035566046,
+   "decode_mc": 0.015626,
+   "checks_hints_pairing_mc": 0.7778515,
+   "checks_goodness_mc": 2.3800445
+  },
+  "V-four": {
+   "total_mc": 478.7541945,
+   "decode_share": 4.635990714019739e-05,
+   "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.0899503335839703,
+   "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.05208484706027991,
+   "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.004309464070920009,
+   "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.019338642055490126,
+   "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.6350896576844508,
+   "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.1529780435166506,
+   "final comparisons: middle_codomain_matches": 7.623223027448588e-05,
+   "image check: hd_image_check": 0.043630167087758014,
+   "decode_mc": 0.022195,
+   "checks_hints_pairing_mc": 1.7116545,
+   "checks_goodness_mc": 3.7408435
+  },
+  "V-two": {
+   "total_mc": 288.642185,
+   "decode_share": 7.32169485205359e-05,
+   "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.14922922649023046,
+   "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.08636473043605875,
+   "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.007061982294791733,
+   "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.031972991058115775,
+   "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5657996474077411,
+   "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08291566078603514,
+   "final comparisons: middle_codomain_matches": 0.00011707055224793285,
+   "image check: hd_image_check": 0.07227732148715546,
+   "decode_mc": 0.0211335,
+   "checks_hints_pairing_mc": 1.7162105,
+   "checks_goodness_mc": 3.7364925
+  }
+ },
+ "profile_per_pass": [
+  {
+   "I-four": {
+    "total_mc": 75.3452745,
+    "decode_share": 0.00020948228146676936,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.09061582223049702,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.06079332818675974,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.00717707916771874,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.04354324835594036,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5953869144109363,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.15043106651632146,
+    "final comparisons: middle_codomain_matches": 0.00016921432809963418,
+    "image check: hd_image_check": 0.045953638406347565,
+    "decode_mc": 0.0157835,
+    "checks_hints_pairing_mc": 0.2794695,
+    "checks_goodness_mc": 0.939939
+   },
+   "I-two": {
+    "total_mc": 47.172997,
+    "decode_share": 0.0002870498136889628,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.1443399705980097,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.09660249061555279,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.0110157618351024,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.0686856402191279,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5154462096186088,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08225871254268623,
+    "final comparisons: middle_codomain_matches": 0.0002345727578004001,
+    "image check: hd_image_check": 0.07267161762056373,
+    "decode_mc": 0.013541,
+    "checks_hints_pairing_mc": 0.2668025,
+    "checks_goodness_mc": 0.938092
+   },
+   "III-four": {
+    "total_mc": 193.397782,
+    "decode_share": 9.690907416921668e-05,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.09077526545780137,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.058027658766014185,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.006582422956639699,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.027250299592370714,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.6192438416899735,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.14861465422597245,
+    "final comparisons: middle_codomain_matches": 0.00010968843479290781,
+    "image check: hd_image_check": 0.044681774065020045,
+    "decode_mc": 0.018742,
+    "checks_hints_pairing_mc": 0.7682375,
+    "checks_goodness_mc": 2.38666
+   },
+   "III-two": {
+    "total_mc": 117.5815685,
+    "decode_share": 0.00013289497834858362,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.14905068220790063,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.09501513836328863,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.010311016560388884,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.04395083401188002,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5430916283447945,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08005656515799923,
+    "final comparisons: middle_codomain_matches": 0.0001515416083261383,
+    "image check: hd_image_check": 0.07251921035566046,
+    "decode_mc": 0.015626,
+    "checks_hints_pairing_mc": 0.7778515,
+    "checks_goodness_mc": 2.3800445
+   },
+   "V-four": {
+    "total_mc": 478.7541945,
+    "decode_share": 4.635990714019739e-05,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.0899503335839703,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.05208484706027991,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.004309464070920009,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.019338642055490126,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.6350896576844508,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.1529780435166506,
+    "final comparisons: middle_codomain_matches": 7.623223027448588e-05,
+    "image check: hd_image_check": 0.043630167087758014,
+    "decode_mc": 0.022195,
+    "checks_hints_pairing_mc": 1.7116545,
+    "checks_goodness_mc": 3.7408435
+   },
+   "V-two": {
+    "total_mc": 288.642185,
+    "decode_share": 7.32169485205359e-05,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.14922922649023046,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.08636473043605875,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.007061982294791733,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.031972991058115775,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5657996474077411,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08291566078603514,
+    "final comparisons: middle_codomain_matches": 0.00011707055224793285,
+    "image check: hd_image_check": 0.07227732148715546,
+    "decode_mc": 0.0211335,
+    "checks_hints_pairing_mc": 1.7162105,
+    "checks_goodness_mc": 3.7364925
+   }
+  },
+  {
+   "I-four": {
+    "total_mc": 74.4380975,
+    "decode_share": 0.00013678479625302083,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.09090456671061482,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.060874748981863756,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.006698565878849872,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.04318649465752399,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5976098260705817,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.1522050318387033,
+    "final comparisons: middle_codomain_matches": 0.00014833802005753842,
+    "image check: hd_image_check": 0.045596335935372344,
+    "decode_mc": 0.010182,
+    "checks_hints_pairing_mc": 0.263208,
+    "checks_goodness_mc": 0.937643
+   },
+   "I-two": {
+    "total_mc": 46.482662,
+    "decode_share": 0.00019411538865824854,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.14525586981227537,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.09738635450783778,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.010571683695740144,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.06909790364415876,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5152100690790902,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08367117614735577,
+    "final comparisons: middle_codomain_matches": 0.00022671894307602262,
+    "image check: hd_image_check": 0.07302623933199007,
+    "decode_mc": 0.009023,
+    "checks_hints_pairing_mc": 0.269272,
+    "checks_goodness_mc": 0.935874
+   },
+   "III-four": {
+    "total_mc": 192.7066525,
+    "decode_share": 9.281205276501807e-05,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.09092120989440154,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.05824385590424804,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.006606396216653704,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.02707856439984603,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.6185239712988113,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.14897025934275931,
+    "final comparisons: middle_codomain_matches": 0.00011001177035131156,
+    "image check: hd_image_check": 0.044591735098506786,
+    "decode_mc": 0.0178855,
+    "checks_hints_pairing_mc": 0.776423,
+    "checks_goodness_mc": 2.402455
+   },
+   "III-two": {
+    "total_mc": 117.733856,
+    "decode_share": 0.0001435058748097064,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.1488069455569348,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.09481992588436074,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.010482999894270005,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.043910525618051616,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5423475852179682,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.0798460172747591,
+    "final comparisons: middle_codomain_matches": 0.00016383562600718693,
+    "image check: hd_image_check": 0.0726851756218704,
+    "decode_mc": 0.0168955,
+    "checks_hints_pairing_mc": 0.7831205,
+    "checks_goodness_mc": 2.3971125
+   },
+   "V-four": {
+    "total_mc": 478.539335,
+    "decode_share": 4.61383179712907e-05,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.08998227805035086,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.05203255130531746,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.004285239164299837,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.01932965970289569,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.633294379029469,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.15292458142442983,
+    "final comparisons: middle_codomain_matches": 7.570224086176741e-05,
+    "image check: hd_image_check": 0.04368882863098391,
+    "decode_mc": 0.022079,
+    "checks_hints_pairing_mc": 1.7153075,
+    "checks_goodness_mc": 3.7479995
+   },
+   "V-two": {
+    "total_mc": 288.408689,
+    "decode_share": 7.871642175107976e-05,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.14927952118668658,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.08645740385443103,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.007336732840250871,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.03211773727108478,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5632880828358122,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08338752408392246,
+    "final comparisons: middle_codomain_matches": 0.0001250361080487419,
+    "image check: hd_image_check": 0.07250629331767462,
+    "decode_mc": 0.0227025,
+    "checks_hints_pairing_mc": 1.6980135,
+    "checks_goodness_mc": 3.747132
+   }
+  },
+  {
+   "I-four": {
+    "total_mc": 74.6368135,
+    "decode_share": 0.00016032972790297378,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.09061551776992731,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.06092925577536881,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.0067351883933255,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.0432720576957643,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5970489750342839,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.15204477479467957,
+    "final comparisons: middle_codomain_matches": 0.0001524515780674372,
+    "image check: hd_image_check": 0.045791692326200395,
+    "decode_mc": 0.0119665,
+    "checks_hints_pairing_mc": 0.2727655,
+    "checks_goodness_mc": 0.9406775
+   },
+   "I-two": {
+    "total_mc": 46.555029,
+    "decode_share": 0.000206529782206773,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.14502408536787723,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.09737115618594072,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.010664078847421618,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.06856507381834087,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5153229847628277,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08319308532704384,
+    "final comparisons: middle_codomain_matches": 0.00023250978965129633,
+    "image check: hd_image_check": 0.07313266843846236,
+    "decode_mc": 0.009615,
+    "checks_hints_pairing_mc": 0.272712,
+    "checks_goodness_mc": 0.937993
+   },
+   "III-four": {
+    "total_mc": 192.4239225,
+    "decode_share": 8.936518794849949e-05,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.09112552000908307,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.05801343645304809,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.006514499256193055,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.027056222700168685,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.6189608960912851,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.14923728363348376,
+    "final comparisons: middle_codomain_matches": 0.00010960435545637523,
+    "image check: hd_image_check": 0.04457374056492378,
+    "decode_mc": 0.017196,
+    "checks_hints_pairing_mc": 0.7691115,
+    "checks_goodness_mc": 2.3828365
+   },
+   "III-two": {
+    "total_mc": 117.931757,
+    "decode_share": 0.00014395189584091416,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.14880512210125046,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.09459614427689736,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.010512223607420688,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.04389635270167305,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5413982935910978,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08175994104794013,
+    "final comparisons: middle_codomain_matches": 0.0001627169855529245,
+    "image check: hd_image_check": 0.07260763103868621,
+    "decode_mc": 0.0169765,
+    "checks_hints_pairing_mc": 0.7669905,
+    "checks_goodness_mc": 2.3823435
+   },
+   "V-four": {
+    "total_mc": 479.1647745,
+    "decode_share": 4.568157169491598e-05,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.08992733980698742,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.052108362986519996,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.0042924513851132435,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.019238104490504445,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.6344196781101237,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.1533172426471846,
+    "final comparisons: middle_codomain_matches": 7.553560262806839e-05,
+    "image check: hd_image_check": 0.04353743140189868,
+    "decode_mc": 0.021889,
+    "checks_hints_pairing_mc": 1.716258,
+    "checks_goodness_mc": 3.7365715
+   },
+   "V-two": {
+    "total_mc": 288.0578515,
+    "decode_share": 7.249238266293186e-05,
+    "basis generation: recover_challenge, recover_response, hd_torsion_basis": 0.1495508602722464,
+    "Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp": 0.08658830464129877,
+    "dimension-2 steps: IsogenyChainDim2::new, both halves": 0.007249099405297758,
+    "gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves": 0.03198207739183947,
+    "plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves": 0.5645325900793924,
+    "plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves": 0.08262178196521056,
+    "final comparisons: middle_codomain_matches": 0.00012045497048359398,
+    "image check: hd_image_check": 0.07241435840536359,
+    "decode_mc": 0.020882,
+    "checks_hints_pairing_mc": 1.7117805,
+    "checks_goodness_mc": 3.7305605
+   }
+  }
+ ],
+ "heap": {
+  "dim4-I-four": {
+   "peak_kib_mean": 1664.05859375,
+   "peak_kib_max": 1679.609375,
+   "signatures": 5
+  },
+  "dim4-I-two": {
+   "peak_kib_mean": 1640.05859375,
+   "peak_kib_max": 1655.609375,
+   "signatures": 5
+  },
+  "dim4-I-four-onehalf": {
+   "peak_kib_mean": 906.83203125,
+   "peak_kib_max": 914.609375,
+   "signatures": 5
+  },
+  "dim4-I-two-onehalf": {
+   "peak_kib_mean": 882.83203125,
+   "peak_kib_max": 890.609375,
+   "signatures": 5
+  },
+  "dim4-III-four": {
+   "peak_kib_mean": 3434.47578125,
+   "peak_kib_max": 3451.06640625,
+   "signatures": 5
+  },
+  "dim4-III-two": {
+   "peak_kib_mean": 3370.47578125,
+   "peak_kib_max": 3387.06640625,
+   "signatures": 5
+  },
+  "dim4-III-four-onehalf": {
+   "peak_kib_mean": 1882.76953125,
+   "peak_kib_max": 1891.06640625,
+   "signatures": 5
+  },
+  "dim4-III-two-onehalf": {
+   "peak_kib_mean": 1818.76953125,
+   "peak_kib_max": 1827.06640625,
+   "signatures": 5
+  },
+  "dim4-V-four": {
+   "peak_kib_mean": 6154.20703125,
+   "peak_kib_max": 6182.7265625,
+   "signatures": 5
+  },
+  "dim4-V-two": {
+   "peak_kib_mean": 6066.20703125,
+   "peak_kib_max": 6094.7265625,
+   "signatures": 5
+  },
+  "dim4-V-four-onehalf": {
+   "peak_kib_mean": 3346.96484375,
+   "peak_kib_max": 3361.2265625,
+   "signatures": 5
+  },
+  "dim4-V-two-onehalf": {
+   "peak_kib_mean": 3258.96484375,
+   "peak_kib_max": 3273.2265625,
+   "signatures": 5
+  },
+  "dim2-I-verify": {
+   "peak_kib_mean": 0.0,
+   "peak_kib_max": 0.0,
+   "signatures": 1
+  },
+  "dim2-III-verify": {
+   "peak_kib_mean": 0.0,
+   "peak_kib_max": 0.0,
+   "signatures": 1
+  },
+  "dim2-V-verify": {
+   "peak_kib_mean": 0.0,
+   "peak_kib_max": 0.0,
+   "signatures": 1
+  }
+ }
+}
