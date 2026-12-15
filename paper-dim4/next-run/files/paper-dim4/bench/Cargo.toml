@@ -1,0 +1,151 @@
+# The one-session benchmark of the dimension-4 paper (paper-dim4/main.tex,
+# W05). A standalone package, excluded from the workspace: it depends on two
+# versions of sqisign-rs at once, the current crate (round 3, dimension 2 and
+# the compact dimension-4 format) and the last round-2 release, tag v0.4.31
+# from GitHub (round 2, dimension 2 and the 108-byte compact format), so both
+# are measured by the same code in one process. Run with session.sh.
+[package]
+name = "dim4-session"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The session binary of the earlier sessions (blocks, rounds) and the two
+# binaries of the paper's own protocol (paper_session.sh): `paper` times,
+# `paper_heap` measures heap peaks with a counting allocator.
+[[bin]]
+name = "dim4-session"
+path = "src/main.rs"
+
+[[bin]]
+name = "paper"
+path = "src/paper.rs"
+
+[[bin]]
+name = "paper_heap"
+path = "src/paper_heap.rs"
+
+# The two measurements of the paper that need instrumented code (the Gram
+# matrices of the response lattices, the hint pairs that re-encode a
+# signature when the hint check is off): feature `instrument`, never in a
+# session build.
+[[bin]]
+name = "paper_instrument"
+path = "src/paper_instrument.rs"
+required-features = ["instrument"]
+
+# The response lattices of many keys, at each level (gram_keys.rs): feature
+# `instrument`, never in a session build.
+[[bin]]
+name = "gram_keys"
+path = "src/gram_keys.rs"
+required-features = ["instrument"]
+
+# All-zero vectors in the verifier under tampering (zero_trace.rs): feature
+# `instrument`, never in a session build.
+[[bin]]
+name = "zero_trace"
+path = "src/zero_trace.rs"
+required-features = ["instrument"]
+
+# The verifier with one half-chain against the verifier with two on the
+# tampered inputs of tamper.rs (half_chains.rs): feature `instrument`, never
+# in a session build.
+[[bin]]
+name = "half_chains"
+path = "src/half_chains.rs"
+required-features = ["instrument"]
+
+# The verifier as first measured against the verifier with `light`, and
+# with `light` and `skip_primality`, on the tampered inputs of tamper.rs and
+# on honest signatures (light_equal.rs): feature `instrument`, never in a
+# session build.
+[[bin]]
+name = "light_equal"
+path = "src/light_equal.rs"
+required-features = ["instrument"]
+
+# Counts for the review of `skip_primality` and of the inversion by
+# division steps (light_checks.rs); never in a timing session.
+[[bin]]
+name = "light_checks"
+path = "src/light_checks.rs"
+
+# Where signing time goes, stage by stage, for both signers
+# (sign_profile.rs, SECENG-2852): feature `instrument`, never in a session
+# build.
+[[bin]]
+name = "sign_profile"
+path = "src/sign_profile.rs"
+required-features = ["instrument"]
+
+# The bench-only verifier on an uncompressed signature against the compact
+# verifier (uncompressed_check.rs): feature `uncompressed`, never in a
+# timing session.
+[[bin]]
+name = "uncompressed_check"
+path = "src/uncompressed_check.rs"
+required-features = ["uncompressed"]
+
+# The aggressive format (a label in place of the degree, no image check):
+# round trips, tampering campaigns and timings.
+[[bin]]
+name = "aggressive"
+path = "src/aggressive.rs"
+
+# Exhaustive tests at toy levels (feature `toy`).
+[[bin]]
+name = "toy"
+path = "src/toy.rs"
+required-features = ["toy"]
+
+# Honest signatures in bulk through the verifiers (honest_campaign.rs): a
+# completeness measurement, never in a timing session.
+[[bin]]
+name = "honest_campaign"
+path = "src/honest_campaign.rs"
+
+[dependencies]
+sqisign-rs = { path = "../../crates/sqisign-rs", features = ["compact"] }
+sqisign-verify = { path = "../../crates/verify", features = ["compact"] }
+# The round-2 crate of the 2026-09-26 session's legacy run; needs the network to fetch.
+sqisign-rs-r2 = { package = "sqisign-rs", git = "https://github.com/anchorageoss/sqisign-rs", tag = "v0.4.31", optional = true }
+rand = "0.8"
+
+[features]
+default = []
+round2 = ["dep:sqisign-rs-r2"]
+# The Fp2 operation counts per phase (SECENG-2434); never in a session build.
+op-counters = ["sqisign-verify/op-counters"]
+instrument = [
+    "sqisign-rs/instrument",
+    "sqisign-rs/reference-loop",
+    "sqisign-verify/instrument",
+]
+# The compact signer's good-degree loop as it was before SECENG-2852, as
+# extra rows of `paper` (dim4-<level>-sign-reference) and a switch of
+# sign_profile: PAPER_FEATURES=reference-loop for paper_session.sh.
+reference-loop = ["sqisign-rs/reference-loop"]
+# The dimension-4 verifier on an uncompressed signature (E_com, q, R1, R2),
+# the format of ePrint 2026/2983, as extra rows of `paper`
+# (dim4-<level>-verify-uncompressed and the stage profiles, see
+# uncompressed_rows.rs) and the binary uncompressed_check:
+# PAPER_FEATURES=uncompressed for paper_session.sh.
+uncompressed = ["sqisign-verify/uncompressed"]
+# The toy prime and the toy levels of the verifier crate.
+toy = ["sqisign-verify/toy"]
+# Every field inversion by constant-time division steps (Bernstein-Yang):
+# it changes every row, dimension 2 and signing included, so a session uses
+# it for all rows or for none.
+divstep-inv = ["sqisign-verify/divstep-inv"]
+# Lab: the signers' lighter primality (see sqisign-rs): PAPER_FEATURES=light-primes.
+light-primes = ["sqisign-rs/light-primes"]
+
+[profile.release]
+lto = "fat"
+codegen-units = 1
+
+# Rational multiples of a response, given to every verifier.
+[[bin]]
+name = "multiples"
+path = "src/multiples.rs"

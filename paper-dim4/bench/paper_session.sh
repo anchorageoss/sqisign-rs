@@ -6,8 +6,8 @@
 #
 # Records the machine, builds the two binaries from clean (release, fat
 # LTO, no target-cpu flag), then runs passes: the Rust binary (`paper`),
-# the C reference's own benchmark (the-sqisign, --iterations=300 at level
-# I, 100 at III and V) and, once, the heap binary. Two passes; a third
+# the C reference's own benchmark (the-sqisign, --iterations=300 at each
+# level) and, once, the heap binary. Two passes; a third
 # when a median of the first two differs by more than PAPER_NOISE (default
 # 0.03; paper_report.py decides and reports which). Raw files and the exact
 # commands go under <out-dir>.
@@ -117,8 +117,8 @@ pass() {
   fi
   say "pass $1: C reference"
   run taskset -c "$CORE" "$REF/build/apps/benchmark_p324_3" --iterations=300 > "$p/c-ref-I.txt" 2>&1
-  run taskset -c "$CORE" "$REF/build/apps/benchmark_p500_27" --iterations=100 > "$p/c-ref-III.txt" 2>&1
-  run taskset -c "$CORE" "$REF/build/apps/benchmark_p664_17" --iterations=100 > "$p/c-ref-V.txt" 2>&1
+  run taskset -c "$CORE" "$REF/build/apps/benchmark_p500_27" --iterations=300 > "$p/c-ref-III.txt" 2>&1
+  run taskset -c "$CORE" "$REF/build/apps/benchmark_p664_17" --iterations=300 > "$p/c-ref-V.txt" 2>&1
   echo "load after pass $1: $(cat /proc/loadavg)" >> "$OUT/machine.txt"
 }
 

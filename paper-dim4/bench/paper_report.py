@@ -4,8 +4,7 @@
     paper_report.py <session-dir> [--check-noise]
 
 Per pass and per row: the median of the cycles and of the nanoseconds over
-the runs the paper prescribes (for the compact verifier at levels III and
-V, the mean over the six signatures of the median of the 15 runs of each).
+the runs the paper prescribes, by the same rule at the three levels.
 The session's value of a row is the value of pass 1 when two passes agree
 within 3 percent on every row, and otherwise the median of the three
 passes' values. Writes numbers.json and table.md into the session
@@ -45,17 +44,8 @@ def med_cyc(xs):
 
 def row_stats(name, rows):
     """(megacycles, milliseconds) of a row by the paper's rule."""
-    m = re.match(r"dim4-(III|V)-verify-", name)
-    if m:
-        by_sig = {}
-        for cyc, ns, extra in rows:
-            by_sig.setdefault(extra.split(";")[0], []).append((cyc, ns))
-        mcs = [med_cyc([c for c, _ in v]) for v in by_sig.values()]
-        mc = None if any(x is None for x in mcs) else statistics.mean(mcs)
-        ms = statistics.mean(med([n for _, n in v]) for v in by_sig.values())
-    else:
-        mc = med_cyc([c for c, _, _ in rows])
-        ms = med([n for _, n, _ in rows])
+    mc = med_cyc([c for c, _, _ in rows])
+    ms = med([n for _, n, _ in rows])
     return (None if mc is None else mc / 1e6), ms / 1e6
 
 
@@ -90,8 +80,8 @@ def load_pass(pdir):
     return vals
 
 
-def loop_stats(pdir):
-    rows = read(os.path.join(pdir, "raw", "dim4-I-sign.csv"))
+def loop_stats(pdir, lvl="I"):
+    rows = read(os.path.join(pdir, "raw", f"dim4-{lvl}-sign.csv"))
     samples = [int(e.split(";")[0]) for _, _, e in rows]
     tests = [int(e.split(";")[1]) for _, _, e in rows]
     restarts = sum(int(e.split(";")[2]) for _, _, e in rows)
@@ -195,6 +185,7 @@ def main():
         "noisy_rows_between_pass_1_and_2": [{"row": n, "pass1": a, "pass2": b} for n, a, b in noisy],
         "rows": session,
         "loop": loop_stats(passes[0]),
+        "loops": {lvl: loop_stats(passes[0], lvl) for lvl in ("I", "III", "V")},
         "sign_quartiles": {lvl: quartiles(passes[0], lvl) for lvl in ("I", "III", "V")},
         "profile": {lvl + "-" + m: profile(passes[0], f"dim4-{lvl}-profile-{m}") for lvl in ("I", "III", "V") for m in ("four", "two")},
         "profile_per_pass": [{lvl + "-" + m: profile(p, f"dim4-{lvl}-profile-{m}") for lvl in ("I", "III", "V") for m in ("four", "two")} for p in passes],

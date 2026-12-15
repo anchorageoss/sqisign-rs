@@ -462,6 +462,11 @@ fn time<L: HdLevel>(vs: &[Vector<L>], reps: usize) {
         ("aggressive, strict", vec![]),
         ("aggressive, fast, two half-chains", vec![]),
         ("compact, two half-chains", vec![]),
+        // the strict verifier followed by the two-squares test on
+        // b1^2 + b2^2 (the paper's test (Ttest)) and by the conversion of
+        // the scalars: what a verifier that claims strong unforgeability
+        // for the aggressive format runs
+        ("aggressive, strict, with test", vec![]),
     ];
     for _ in 0..reps {
         for v in vs {
@@ -480,7 +485,14 @@ fn time<L: HdLevel>(vs: &[Vector<L>], reps: usize) {
             let t = tsc();
             let e = hd_verify_bytes_with::<L>(&v.compact, &v.pk, &v.msg, &TWO).0;
             rows[4].1.push(tsc() - t);
+            let t = tsc();
+            let f = parse_aggressive::<L>(&v.agg).and_then(|pa| {
+                let ppk = parse_public_key::<L>(&v.pk)?;
+                aggressive_to_compact::<L>(&pa, &ppk, &v.msg, &ONE)
+            });
+            rows[5].1.push(tsc() - t);
             assert!(a.is_ok() && b.is_ok() && c.is_ok() && d.is_ok() && e.is_ok());
+            assert!(f.is_ok());
         }
     }
     let base = {

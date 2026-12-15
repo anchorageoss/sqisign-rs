@@ -286,6 +286,9 @@ pub struct CompactSignStats {
     /// Commitments abandoned for a fresh one: no good degree within the
     /// sampling budget, or a commitment the response could not be built on.
     pub restarts: u32,
+    /// Of `restarts`, the commitments abandoned because their curve has no
+    /// hinted basis (the others exhausted the sampling budget).
+    pub restarts_no_basis: u32,
 }
 
 /// What a signing call records for the paper's measurements. Empty unless
@@ -464,6 +467,9 @@ fn sign_with_budget<L: HdLevel, const N: usize>(
             // failures of this commitment: try another
             Err(e @ (E::NoGoodResponse | E::CommitmentBasis)) => {
                 stats.restarts += 1;
+                if matches!(e, E::CommitmentBasis) {
+                    stats.restarts_no_basis += 1;
+                }
                 last = e;
             }
             Err(e) => return Err(e),

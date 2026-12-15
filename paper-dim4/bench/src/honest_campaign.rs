@@ -251,6 +251,7 @@ struct Tally {
     key_failures: u64,
     keys: u64,
     given_up: u64,
+    given_up_no_basis: u64,
     with_given_up: u64,
     samples: u64,
     max_samples: u32,
@@ -272,6 +273,7 @@ impl Tally {
             Ok((_, st)) => {
                 self.signatures += 1;
                 self.given_up += st.restarts as u64;
+                self.given_up_no_basis += st.restarts_no_basis as u64;
                 self.with_given_up += (st.restarts > 0) as u64;
                 self.samples += st.response_samples as u64;
                 self.max_samples = self.max_samples.max(st.response_samples);
@@ -377,8 +379,11 @@ fn summary(
     }
     writeln!(
         w,
-        "commitments given up: {} (in {} signatures)",
-        t.given_up, t.with_given_up
+        "commitments given up: {} (in {} signatures), of which {} for a curve with no hinted basis and {} for an exhausted search",
+        t.given_up,
+        t.with_given_up,
+        t.given_up_no_basis,
+        t.given_up - t.given_up_no_basis
     )
     .unwrap();
     writeln!(

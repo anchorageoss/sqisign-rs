@@ -34,6 +34,13 @@ name = "paper_instrument"
 path = "src/paper_instrument.rs"
 required-features = ["instrument"]
 
+# The response lattices of many keys, at each level (gram_keys.rs): feature
+# `instrument`, never in a session build.
+[[bin]]
+name = "gram_keys"
+path = "src/gram_keys.rs"
+required-features = ["instrument"]
+
 # All-zero vectors in the verifier under tampering (zero_trace.rs): feature
 # `instrument`, never in a session build.
 [[bin]]
