@@ -1,0 +1,526 @@
+[DIM4SQI] ========================================================================
+[DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[DIM4SQI] START  commit 208f88e  core 13  builds: A C
+[DIM4SQI] ========================================================================
+[DIM4SQI]   commit: 208f88e5080b0d11552dffc0164d0b74359a026c
+[DIM4SQI]   uncommitted paths: 2
+[DIM4SQI]   started: 2026-12-15T05:48:18Z
+[DIM4SQI]   pinned core: 13; builds: A C
+[DIM4SQI] code check: lighter verifier, current signer, light-primes, tests and benchmark rows are present
+[DIM4SQI] ========================================================================
+[DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[DIM4SQI] STEP 1 of 3: TESTS, build A-default
+[DIM4SQI] ========================================================================
+[DIM4SQI]   warning: unused workspace dependency `sha2`
+[DIM4SQI]     --> Cargo.toml:52:1
+[DIM4SQI]      |
+[DIM4SQI]   52 | sha2 = { version = "0.10", default-features = false }
+[DIM4SQI]      | ^^^^
+[DIM4SQI]      |
+[DIM4SQI]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[DIM4SQI]   help: consider removing the workspace dependency `sha2`
+[DIM4SQI]   warning: unused workspace dependency `sqisign-rs`
+[DIM4SQI]     --> Cargo.toml:65:1
+[DIM4SQI]      |
+[DIM4SQI]   65 | sqisign-rs = { path = "crates/sqisign-rs" }
+[DIM4SQI]      | ^^^^^^^^^^
+[DIM4SQI]      |
+[DIM4SQI]   help: consider removing the workspace dependency `sqisign-rs`
+[DIM4SQI]   warning: unused workspace dependency `sqisign-verify`
+[DIM4SQI]     --> Cargo.toml:64:1
+[DIM4SQI]      |
+[DIM4SQI]   64 | sqisign-verify = { path = "crates/verify" }
+[DIM4SQI]      | ^^^^^^^^^^^^^^
+[DIM4SQI]      |
+[DIM4SQI]   help: consider removing the workspace dependency `sqisign-verify`
+[DIM4SQI]   warning: workspace (manifest) generated 3 warnings
+[DIM4SQI]      Compiling sqisign-verify v0.8.2 (/home/user/sqisign-rs/crates/verify)
+[DIM4SQI]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[DIM4SQI]       Finished `release` profile [optimized] target(s) in 47.80s
+[DIM4SQI]        Running tests/compact_rejections.rs (target/release/build/sqisign-rs/c2bf8f650a2362fd/out/compact_rejections-c2bf8f650a2362fd)
+[DIM4SQI]   
+[DIM4SQI]   running 7 tests
+[DIM4SQI]   test pairing_of_small_order_is_reported ... ok
+[DIM4SQI]   test rejections_level1 ... ok
+[DIM4SQI]   test rejections_level3 ... ok
+[DIM4SQI]   test restart_on_a_fresh_commitment ... ok
+[DIM4SQI]   test rejections_level5 ... ok
+[DIM4SQI]   test top_bit_of_a_scalar_level1 ... ok
+[DIM4SQI]   test issued_responses_have_no_multiples_level1 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.89s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/compact_roundtrip.rs (target/release/build/sqisign-rs/1b291ed84bc4b0c9/out/compact_roundtrip-1b291ed84bc4b0c9)
+[DIM4SQI]   
+[DIM4SQI]   running 5 tests
+[DIM4SQI]   test sizes ... ok
+[DIM4SQI]   test keygen_sign_verify_level1 ... ok
+[DIM4SQI]   test keygen_sign_verify_level3 ... ok
+[DIM4SQI]   test typed_api ... ok
+[DIM4SQI]   test keygen_sign_verify_level5 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/compact_vectors.rs (target/release/build/sqisign-rs/bf1994843cbe8179/out/compact_vectors-bf1994843cbe8179)
+[DIM4SQI]   
+[DIM4SQI]   running 1 test
+[DIM4SQI]   test vectors_level1 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/light.rs (target/release/build/sqisign-rs/61fc50b436409ae6/out/light-61fc50b436409ae6)
+[DIM4SQI]   
+[DIM4SQI]   running 3 tests
+[DIM4SQI]   test light_level3 ... ok
+[DIM4SQI]   test light_level1 ... ok
+[DIM4SQI]   test light_level5 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.19s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/one_half.rs (target/release/build/sqisign-rs/e399b3c9d1cbaa2c/out/one_half-e399b3c9d1cbaa2c)
+[DIM4SQI]   
+[DIM4SQI]   running 4 tests
+[DIM4SQI]   test one_half_top_bit_flips_level1 ... ok
+[DIM4SQI]   test one_half_level1 ... ok
+[DIM4SQI]   test one_half_level3 ... ok
+[DIM4SQI]   test one_half_level5 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.81s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/response_loop.rs (target/release/build/sqisign-rs/75ea57dc52a54940/out/response_loop-75ea57dc52a54940)
+[DIM4SQI]   
+[DIM4SQI]   running 4 tests
+[DIM4SQI]   test level3_200_messages ... ok
+[DIM4SQI]   test level1_1000_messages ... ok
+[DIM4SQI]   test level5_200_messages ... ok
+[DIM4SQI]   test small_budget_restarts has been running for over 60 seconds
+[DIM4SQI]   test small_budget_restarts ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 152.41s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/two_point.rs (target/release/build/sqisign-rs/ef3baa78097784b1/out/two_point-ef3baa78097784b1)
+[DIM4SQI]   
+[DIM4SQI]   running 7 tests
+[DIM4SQI]   test fall_back_flags_through_rejections ... ok
+[DIM4SQI]   test fall_back_on_unpaired_inputs ... ok
+[DIM4SQI]   test conformance_level1 ... ok
+[DIM4SQI]   test conformance_level3 ... ok
+[DIM4SQI]   test twenty_four_signatures_level1 ... ok
+[DIM4SQI]   test conformance_level5 ... ok
+[DIM4SQI]   test one_half_chain_on_the_tampered_variants has been running for over 60 seconds
+[DIM4SQI]   test one_half_chain_on_the_tampered_variants ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 72.14s
+[DIM4SQI]   
+[DIM4SQI]   warning: unused workspace dependency `sha2`
+[DIM4SQI]     --> Cargo.toml:52:1
+[DIM4SQI]      |
+[DIM4SQI]   52 | sha2 = { version = "0.10", default-features = false }
+[DIM4SQI]      | ^^^^
+[DIM4SQI]      |
+[DIM4SQI]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[DIM4SQI]   help: consider removing the workspace dependency `sha2`
+[DIM4SQI]   warning: unused workspace dependency `sqisign-rs`
+[DIM4SQI]     --> Cargo.toml:65:1
+[DIM4SQI]      |
+[DIM4SQI]   65 | sqisign-rs = { path = "crates/sqisign-rs" }
+[DIM4SQI]      | ^^^^^^^^^^
+[DIM4SQI]      |
+[DIM4SQI]   help: consider removing the workspace dependency `sqisign-rs`
+[DIM4SQI]   warning: unused workspace dependency `sqisign-verify`
+[DIM4SQI]     --> Cargo.toml:64:1
+[DIM4SQI]      |
+[DIM4SQI]   64 | sqisign-verify = { path = "crates/verify" }
+[DIM4SQI]      | ^^^^^^^^^^^^^^
+[DIM4SQI]      |
+[DIM4SQI]   help: consider removing the workspace dependency `sqisign-verify`
+[DIM4SQI]   warning: workspace (manifest) generated 3 warnings
+[DIM4SQI]      Compiling sqisign-verify v0.8.2 (/home/user/sqisign-rs/crates/verify)
+[DIM4SQI]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[DIM4SQI]      Compiling sqisign-kat v0.8.2 (/home/user/sqisign-rs/crates/kat)
+[DIM4SQI]       Finished `release` profile [optimized] target(s) in 32.44s
+[DIM4SQI]        Running tests/kat.rs (target/release/build/sqisign-kat/4871e4be4c9e20d6/out/kat-4871e4be4c9e20d6)
+[DIM4SQI]   
+[DIM4SQI]   running 3 tests
+[DIM4SQI]   test kat_v3_level3 ... ok
+[DIM4SQI]   test kat_v3_level5 ... ok
+[DIM4SQI]   test kat_v3_level1 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.03s
+[DIM4SQI]   
+[DIM4SQI] TESTS PASSED, build A-default
+[DIM4SQI] ========================================================================
+[DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[DIM4SQI] STEP 1 of 3: TESTS, build C-light-primes
+[DIM4SQI] ========================================================================
+[DIM4SQI]   warning: unused workspace dependency `sha2`
+[DIM4SQI]     --> Cargo.toml:52:1
+[DIM4SQI]      |
+[DIM4SQI]   52 | sha2 = { version = "0.10", default-features = false }
+[DIM4SQI]      | ^^^^
+[DIM4SQI]      |
+[DIM4SQI]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[DIM4SQI]   help: consider removing the workspace dependency `sha2`
+[DIM4SQI]   warning: unused workspace dependency `sqisign-rs`
+[DIM4SQI]     --> Cargo.toml:65:1
+[DIM4SQI]      |
+[DIM4SQI]   65 | sqisign-rs = { path = "crates/sqisign-rs" }
+[DIM4SQI]      | ^^^^^^^^^^
+[DIM4SQI]      |
+[DIM4SQI]   help: consider removing the workspace dependency `sqisign-rs`
+[DIM4SQI]   warning: unused workspace dependency `sqisign-verify`
+[DIM4SQI]     --> Cargo.toml:64:1
+[DIM4SQI]      |
+[DIM4SQI]   64 | sqisign-verify = { path = "crates/verify" }
+[DIM4SQI]      | ^^^^^^^^^^^^^^
+[DIM4SQI]      |
+[DIM4SQI]   help: consider removing the workspace dependency `sqisign-verify`
+[DIM4SQI]   warning: workspace (manifest) generated 3 warnings
+[DIM4SQI]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[DIM4SQI]       Finished `release` profile [optimized] target(s) in 45.00s
+[DIM4SQI]        Running tests/compact_rejections.rs (target/release/build/sqisign-rs/9a75d196dee264d5/out/compact_rejections-9a75d196dee264d5)
+[DIM4SQI]   
+[DIM4SQI]   running 7 tests
+[DIM4SQI]   test pairing_of_small_order_is_reported ... ok
+[DIM4SQI]   test rejections_level1 ... ok
+[DIM4SQI]   test rejections_level3 ... ok
+[DIM4SQI]   test restart_on_a_fresh_commitment ... ok
+[DIM4SQI]   test rejections_level5 ... ok
+[DIM4SQI]   test top_bit_of_a_scalar_level1 ... ok
+[DIM4SQI]   test issued_responses_have_no_multiples_level1 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.61s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/compact_roundtrip.rs (target/release/build/sqisign-rs/f8288ab224b54e56/out/compact_roundtrip-f8288ab224b54e56)
+[DIM4SQI]   
+[DIM4SQI]   running 5 tests
+[DIM4SQI]   test sizes ... ok
+[DIM4SQI]   test keygen_sign_verify_level1 ... ok
+[DIM4SQI]   test keygen_sign_verify_level3 ... ok
+[DIM4SQI]   test typed_api ... ok
+[DIM4SQI]   test keygen_sign_verify_level5 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/compact_vectors.rs (target/release/build/sqisign-rs/391577df5141d996/out/compact_vectors-391577df5141d996)
+[DIM4SQI]   
+[DIM4SQI]   running 1 test
+[DIM4SQI]   test vectors_level1 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/light.rs (target/release/build/sqisign-rs/2254f0133a5c206e/out/light-2254f0133a5c206e)
+[DIM4SQI]   
+[DIM4SQI]   running 3 tests
+[DIM4SQI]   test light_level3 ... ok
+[DIM4SQI]   test light_level1 ... ok
+[DIM4SQI]   test light_level5 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.03s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/one_half.rs (target/release/build/sqisign-rs/efad49ee6ae7d6ea/out/one_half-efad49ee6ae7d6ea)
+[DIM4SQI]   
+[DIM4SQI]   running 4 tests
+[DIM4SQI]   test one_half_top_bit_flips_level1 ... ok
+[DIM4SQI]   test one_half_level1 ... ok
+[DIM4SQI]   test one_half_level3 ... ok
+[DIM4SQI]   test one_half_level5 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.57s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/response_loop.rs (target/release/build/sqisign-rs/ec608cf6917e9d92/out/response_loop-ec608cf6917e9d92)
+[DIM4SQI]   
+[DIM4SQI]   running 4 tests
+[DIM4SQI]   test level3_200_messages ... ok
+[DIM4SQI]   test level1_1000_messages ... ok
+[DIM4SQI]   test level5_200_messages ... ok
+[DIM4SQI]   test small_budget_restarts has been running for over 60 seconds
+[DIM4SQI]   test small_budget_restarts ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 151.20s
+[DIM4SQI]   
+[DIM4SQI]        Running tests/two_point.rs (target/release/build/sqisign-rs/fdaf850207984900/out/two_point-fdaf850207984900)
+[DIM4SQI]   
+[DIM4SQI]   running 7 tests
+[DIM4SQI]   test fall_back_flags_through_rejections ... ok
+[DIM4SQI]   test fall_back_on_unpaired_inputs ... ok
+[DIM4SQI]   test conformance_level1 ... ok
+[DIM4SQI]   test conformance_level3 ... ok
+[DIM4SQI]   test twenty_four_signatures_level1 ... ok
+[DIM4SQI]   test conformance_level5 ... ok
+[DIM4SQI]   test one_half_chain_on_the_tampered_variants has been running for over 60 seconds
+[DIM4SQI]   test one_half_chain_on_the_tampered_variants ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 72.15s
+[DIM4SQI]   
+[DIM4SQI]   warning: unused workspace dependency `sha2`
+[DIM4SQI]     --> Cargo.toml:52:1
+[DIM4SQI]      |
+[DIM4SQI]   52 | sha2 = { version = "0.10", default-features = false }
+[DIM4SQI]      | ^^^^
+[DIM4SQI]      |
+[DIM4SQI]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[DIM4SQI]   help: consider removing the workspace dependency `sha2`
+[DIM4SQI]   warning: unused workspace dependency `sqisign-rs`
+[DIM4SQI]     --> Cargo.toml:65:1
+[DIM4SQI]      |
+[DIM4SQI]   65 | sqisign-rs = { path = "crates/sqisign-rs" }
+[DIM4SQI]      | ^^^^^^^^^^
+[DIM4SQI]      |
+[DIM4SQI]   help: consider removing the workspace dependency `sqisign-rs`
+[DIM4SQI]   warning: unused workspace dependency `sqisign-verify`
+[DIM4SQI]     --> Cargo.toml:64:1
+[DIM4SQI]      |
+[DIM4SQI]   64 | sqisign-verify = { path = "crates/verify" }
+[DIM4SQI]      | ^^^^^^^^^^^^^^
+[DIM4SQI]      |
+[DIM4SQI]   help: consider removing the workspace dependency `sqisign-verify`
+[DIM4SQI]   warning: workspace (manifest) generated 3 warnings
+[DIM4SQI]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[DIM4SQI]      Compiling sqisign-kat v0.8.2 (/home/user/sqisign-rs/crates/kat)
+[DIM4SQI]       Finished `release` profile [optimized] target(s) in 31.08s
+[DIM4SQI]        Running tests/kat.rs (target/release/build/sqisign-kat/534873a783d08e6d/out/kat-534873a783d08e6d)
+[DIM4SQI]   
+[DIM4SQI]   running 3 tests
+[DIM4SQI]   test kat_v3_level5 ... ok
+[DIM4SQI]   test kat_v3_level3 ... ok
+[DIM4SQI]   test kat_v3_level1 ... ok
+[DIM4SQI]   
+[DIM4SQI]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.51s
+[DIM4SQI]   
+[DIM4SQI] TESTS PASSED, build C-light-primes
+[DIM4SQI] ========================================================================
+[DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[DIM4SQI] STEP 2 of 3: BENCHMARK SESSION, build A-default
+[DIM4SQI] ========================================================================
+[DIM4SQI A-default] 2026-12-15T06:01:57Z build from clean: release, lto fat, codegen-units 1 (Cargo.toml), no target-cpu
+[DIM4SQI A-default] 2026-12-15T06:02:51Z session start
+[DIM4SQI A-default] 2026-12-15T06:02:51Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[DIM4SQI A-default] 2026-12-15T06:10:41Z quiet: load 0.02 0.88 2.33 2/1390 300415 after 470 s
+[DIM4SQI A-default] 2026-12-15T06:10:41Z pass 1: Rust
+[DIM4SQI A-default] 2026-12-15T06:10:41Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/A-default/pass1
+[DIM4SQI A-default] 2026-12-15T06:15:49Z pass 1: C reference
+[DIM4SQI A-default] 2026-12-15T06:18:47Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[DIM4SQI A-default] 2026-12-15T06:19:27Z quiet: load 0.54 0.88 1.71 3/1388 302644 after 40 s
+[DIM4SQI A-default] 2026-12-15T06:19:27Z pass 2: Rust
+[DIM4SQI A-default] 2026-12-15T06:19:27Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/A-default/pass2
+[DIM4SQI A-default] 2026-12-15T06:24:34Z pass 2: C reference
+[DIM4SQI A-default] 2026-12-15T06:27:31Z third pass (PASSES=3)
+[DIM4SQI A-default] 2026-12-15T06:27:31Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[DIM4SQI A-default] 2026-12-15T06:28:11Z quiet: load 0.56 0.89 1.36 1/1394 304884 after 40 s
+[DIM4SQI A-default] 2026-12-15T06:28:11Z pass 3: Rust
+[DIM4SQI A-default] 2026-12-15T06:28:11Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/A-default/pass3
+[DIM4SQI A-default] 2026-12-15T06:33:19Z pass 3: C reference
+[DIM4SQI A-default] 2026-12-15T06:36:16Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[DIM4SQI A-default] 2026-12-15T06:36:56Z quiet: load 0.48 0.87 1.16 1/1393 307075 after 40 s
+[DIM4SQI A-default] 2026-12-15T06:36:56Z heap
+[DIM4SQI A-default] 2026-12-15T06:36:56Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper_heap --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/A-default
+[DIM4SQI A-default] 2026-12-15T06:37:01Z session end
+[DIM4SQI A-default] passes: 3; session value: median of the three passes' values
+[DIM4SQI A-default] 
+[DIM4SQI A-default] | row | megacycles | ms | per pass (megacycles, or ms where there are no cycles) |
+[DIM4SQI A-default] |---|---:|---:|---|
+[DIM4SQI A-default] | c-I-keygen | 31.32 |  | 31.32, 31.18, 31.83 |
+[DIM4SQI A-default] | c-I-sign | 91.62 |  | 91.62, 91.58, 92.23 |
+[DIM4SQI A-default] | c-I-verify | 10.98 |  | 10.96, 10.98, 11.00 |
+[DIM4SQI A-default] | c-III-keygen | 102.30 |  | 102.30, 100.75, 102.89 |
+[DIM4SQI A-default] | c-III-sign | 320.47 |  | 321.49, 318.30, 320.47 |
+[DIM4SQI A-default] | c-III-verify | 28.92 |  | 28.97, 28.89, 28.92 |
+[DIM4SQI A-default] | c-V-keygen | 218.03 |  | 218.03, 214.61, 218.90 |
+[DIM4SQI A-default] | c-V-sign | 678.12 |  | 690.64, 678.12, 665.02 |
+[DIM4SQI A-default] | c-V-verify | 74.49 |  | 74.47, 74.56, 74.49 |
+[DIM4SQI A-default] | dim2-I-keygen | 32.72 | 11.69 | 32.72, 32.82, 32.63 |
+[DIM4SQI A-default] | dim2-I-sign | 99.30 | 35.46 | 99.30, 99.03, 99.33 |
+[DIM4SQI A-default] | dim2-I-verify | 11.12 | 3.97 | 11.12, 11.13, 11.12 |
+[DIM4SQI A-default] | dim2-I-verify-compressed | 13.22 | 4.72 | 13.22, 13.26, 13.19 |
+[DIM4SQI A-default] | dim2-III-keygen | 107.82 | 38.51 | 107.82, 108.33, 107.47 |
+[DIM4SQI A-default] | dim2-III-sign | 379.80 | 135.64 | 379.80, 381.90, 375.97 |
+[DIM4SQI A-default] | dim2-III-verify | 29.81 | 10.65 | 29.81, 29.83, 29.76 |
+[DIM4SQI A-default] | dim2-III-verify-compressed | 35.24 | 12.59 | 35.24, 35.32, 35.15 |
+[DIM4SQI A-default] | dim2-V-keygen | 248.00 | 88.57 | 249.42, 248.00, 246.84 |
+[DIM4SQI A-default] | dim2-V-sign | 766.66 | 273.81 | 765.76, 766.66, 771.60 |
+[DIM4SQI A-default] | dim2-V-verify | 79.75 | 28.48 | 79.75, 79.73, 79.80 |
+[DIM4SQI A-default] | dim2-V-verify-compressed | 93.45 | 33.38 | 93.45, 93.31, 93.49 |
+[DIM4SQI A-default] | dim4-I-keygen | 35.15 | 12.55 | 35.15, 34.93, 35.18 |
+[DIM4SQI A-default] | dim4-I-sign | 47.49 | 16.96 | 47.60, 47.40, 47.49 |
+[DIM4SQI A-default] | dim4-I-verify-four | 75.07 | 26.81 | 75.57, 74.26, 75.07 |
+[DIM4SQI A-default] | dim4-I-verify-four-onehalf | 43.03 | 15.37 | 43.03, 42.76, 43.29 |
+[DIM4SQI A-default] | dim4-I-verify-two | 47.21 | 16.86 | 47.44, 46.48, 47.21 |
+[DIM4SQI A-default] | dim4-I-verify-two-nocheck | 46.46 | 16.59 | 46.46, 45.88, 46.64 |
+[DIM4SQI A-default] | dim4-I-verify-two-onehalf | 28.75 | 10.27 | 28.71, 28.75, 29.25 |
+[DIM4SQI A-default] | dim4-I-verify-two-onehalf-light | 26.21 | 9.36 | 26.21, 26.05, 26.58 |
+[DIM4SQI A-default] | dim4-I-verify-two-onehalf-light-noprime | 25.29 | 9.03 | 25.29, 25.20, 25.64 |
+[DIM4SQI A-default] | dim4-III-keygen | 133.25 | 47.59 | 133.25, 132.71, 133.82 |
+[DIM4SQI A-default] | dim4-III-sign | 143.35 | 51.20 | 145.30, 143.27, 143.35 |
+[DIM4SQI A-default] | dim4-III-verify-four | 193.44 | 69.09 | 193.71, 193.44, 193.32 |
+[DIM4SQI A-default] | dim4-III-verify-four-onehalf | 110.97 | 39.63 | 110.98, 110.97, 110.89 |
+[DIM4SQI A-default] | dim4-III-verify-two | 118.35 | 42.27 | 118.31, 118.35, 118.53 |
+[DIM4SQI A-default] | dim4-III-verify-two-nocheck | 116.82 | 41.72 | 116.82, 116.77, 117.00 |
+[DIM4SQI A-default] | dim4-III-verify-two-onehalf | 73.39 | 26.21 | 73.39, 73.28, 73.54 |
+[DIM4SQI A-default] | dim4-III-verify-two-onehalf-light | 66.73 | 23.83 | 66.49, 66.73, 66.81 |
+[DIM4SQI A-default] | dim4-III-verify-two-onehalf-light-noprime | 64.44 | 23.02 | 64.44, 64.73, 64.33 |
+[DIM4SQI A-default] | dim4-V-keygen | 250.67 | 89.53 | 250.70, 248.99, 250.67 |
+[DIM4SQI A-default] | dim4-V-sign | 295.86 | 105.66 | 295.86, 297.24, 295.76 |
+[DIM4SQI A-default] | dim4-V-verify-four | 480.89 | 171.75 | 481.12, 480.12, 480.89 |
+[DIM4SQI A-default] | dim4-V-verify-four-onehalf | 274.84 | 98.16 | 274.84, 274.81, 274.88 |
+[DIM4SQI A-default] | dim4-V-verify-two | 289.56 | 103.42 | 289.47, 289.56, 289.88 |
+[DIM4SQI A-default] | dim4-V-verify-two-nocheck | 287.16 | 102.56 | 287.23, 287.16, 287.07 |
+[DIM4SQI A-default] | dim4-V-verify-two-onehalf | 179.35 | 64.06 | 179.35, 179.56, 179.34 |
+[DIM4SQI A-default] | dim4-V-verify-two-onehalf-light | 162.67 | 58.10 | 162.67, 162.93, 162.60 |
+[DIM4SQI A-default] | dim4-V-verify-two-onehalf-light-noprime | 158.91 | 56.76 | 158.86, 158.98, 158.91 |
+[DIM4SQI] SESSION COMPLETE, build A-default
+[DIM4SQI] ========================================================================
+[DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[DIM4SQI] STEP 2 of 3: BENCHMARK SESSION, build C-light-primes
+[DIM4SQI] ========================================================================
+[DIM4SQI C-light-primes] 2026-12-15T06:37:01Z build from clean: release, lto fat, codegen-units 1 (Cargo.toml), no target-cpu
+[DIM4SQI C-light-primes] 2026-12-15T06:37:55Z session start
+[DIM4SQI C-light-primes] 2026-12-15T06:37:55Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[DIM4SQI C-light-primes] 2026-12-15T06:38:55Z quiet: load 0.55 0.87 1.13 1/1389 308217 after 60 s
+[DIM4SQI C-light-primes] 2026-12-15T06:38:55Z pass 1: Rust
+[DIM4SQI C-light-primes] 2026-12-15T06:38:55Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes/pass1
+[DIM4SQI C-light-primes] 2026-12-15T06:43:57Z pass 1: C reference
+[DIM4SQI C-light-primes] 2026-12-15T06:46:52Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[DIM4SQI C-light-primes] 2026-12-15T06:47:22Z quiet: load 0.61 0.89 1.03 1/1391 310349 after 30 s
+[DIM4SQI C-light-primes] 2026-12-15T06:47:22Z pass 2: Rust
+[DIM4SQI C-light-primes] 2026-12-15T06:47:22Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes/pass2
+[DIM4SQI C-light-primes] 2026-12-15T06:52:24Z pass 2: C reference
+[DIM4SQI C-light-primes] 2026-12-15T06:55:22Z third pass (PASSES=3)
+[DIM4SQI C-light-primes] 2026-12-15T06:55:22Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[DIM4SQI C-light-primes] 2026-12-15T06:56:12Z quiet: load 0.54 0.88 0.98 1/1391 312564 after 50 s
+[DIM4SQI C-light-primes] 2026-12-15T06:56:12Z pass 3: Rust
+[DIM4SQI C-light-primes] 2026-12-15T06:56:12Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes/pass3
+[DIM4SQI C-light-primes] 2026-12-15T07:01:14Z pass 3: C reference
+[DIM4SQI C-light-primes] 2026-12-15T07:04:10Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[DIM4SQI C-light-primes] 2026-12-15T07:05:10Z quiet: load 0.38 0.88 0.97 1/1389 314838 after 60 s
+[DIM4SQI C-light-primes] 2026-12-15T07:05:10Z heap
+[DIM4SQI C-light-primes] 2026-12-15T07:05:10Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper_heap --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes
+[DIM4SQI C-light-primes] 2026-12-15T07:05:15Z session end
+[DIM4SQI C-light-primes] passes: 3; session value: median of the three passes' values
+[DIM4SQI C-light-primes] 
+[DIM4SQI C-light-primes] | row | megacycles | ms | per pass (megacycles, or ms where there are no cycles) |
+[DIM4SQI C-light-primes] |---|---:|---:|---|
+[DIM4SQI C-light-primes] | c-I-keygen | 31.61 |  | 31.75, 31.59, 31.61 |
+[DIM4SQI C-light-primes] | c-I-sign | 91.81 |  | 90.96, 91.81, 92.03 |
+[DIM4SQI C-light-primes] | c-I-verify | 10.98 |  | 10.95, 10.98, 10.98 |
+[DIM4SQI C-light-primes] | c-III-keygen | 102.87 |  | 102.67, 102.87, 103.54 |
+[DIM4SQI C-light-primes] | c-III-sign | 320.81 |  | 317.70, 320.81, 325.17 |
+[DIM4SQI C-light-primes] | c-III-verify | 29.00 |  | 28.93, 29.01, 29.00 |
+[DIM4SQI C-light-primes] | c-V-keygen | 212.83 |  | 219.26, 212.83, 211.39 |
+[DIM4SQI C-light-primes] | c-V-sign | 678.09 |  | 678.09, 676.45, 679.64 |
+[DIM4SQI C-light-primes] | c-V-verify | 74.58 |  | 74.53, 74.60, 74.58 |
+[DIM4SQI C-light-primes] | dim2-I-keygen | 31.86 | 11.38 | 31.86, 31.80, 31.88 |
+[DIM4SQI C-light-primes] | dim2-I-sign | 90.47 | 32.31 | 90.47, 91.72, 90.21 |
+[DIM4SQI C-light-primes] | dim2-I-verify | 11.17 | 3.99 | 11.17, 11.17, 11.18 |
+[DIM4SQI C-light-primes] | dim2-I-verify-compressed | 13.26 | 4.74 | 13.24, 13.26, 13.26 |
+[DIM4SQI C-light-primes] | dim2-III-keygen | 103.34 | 36.91 | 103.34, 103.75, 103.33 |
+[DIM4SQI C-light-primes] | dim2-III-sign | 322.32 | 115.12 | 322.34, 322.32, 321.80 |
+[DIM4SQI C-light-primes] | dim2-III-verify | 29.73 | 10.62 | 29.72, 29.77, 29.73 |
+[DIM4SQI C-light-primes] | dim2-III-verify-compressed | 35.17 | 12.56 | 35.18, 35.17, 35.16 |
+[DIM4SQI C-light-primes] | dim2-V-keygen | 237.51 | 84.82 | 237.51, 239.64, 237.48 |
+[DIM4SQI C-light-primes] | dim2-V-sign | 632.89 | 226.04 | 630.97, 638.80, 632.89 |
+[DIM4SQI C-light-primes] | dim2-V-verify | 79.63 | 28.44 | 79.49, 79.63, 79.78 |
+[DIM4SQI C-light-primes] | dim2-V-verify-compressed | 93.46 | 33.38 | 93.46, 93.88, 93.40 |
+[DIM4SQI C-light-primes] | dim4-I-keygen | 34.17 | 12.20 | 34.17, 34.06, 34.18 |
+[DIM4SQI C-light-primes] | dim4-I-sign | 45.86 | 16.38 | 45.93, 45.86, 45.70 |
+[DIM4SQI C-light-primes] | dim4-I-verify-four | 75.18 | 26.85 | 74.65, 75.18, 75.45 |
+[DIM4SQI C-light-primes] | dim4-I-verify-four-onehalf | 43.00 | 15.36 | 42.80, 43.06, 43.00 |
+[DIM4SQI C-light-primes] | dim4-I-verify-two | 47.08 | 16.82 | 46.61, 47.08, 47.35 |
+[DIM4SQI C-light-primes] | dim4-I-verify-two-nocheck | 46.16 | 16.49 | 45.86, 46.16, 46.28 |
+[DIM4SQI C-light-primes] | dim4-I-verify-two-onehalf | 28.93 | 10.33 | 28.86, 29.05, 28.93 |
+[DIM4SQI C-light-primes] | dim4-I-verify-two-onehalf-light | 26.33 | 9.40 | 26.28, 26.48, 26.33 |
+[DIM4SQI C-light-primes] | dim4-I-verify-two-onehalf-light-noprime | 25.43 | 9.08 | 25.39, 25.53, 25.43 |
+[DIM4SQI C-light-primes] | dim4-III-keygen | 129.35 | 46.20 | 132.04, 129.35, 128.55 |
+[DIM4SQI C-light-primes] | dim4-III-sign | 137.51 | 49.11 | 136.97, 137.51, 137.76 |
+[DIM4SQI C-light-primes] | dim4-III-verify-four | 193.04 | 68.94 | 192.81, 193.04, 193.59 |
+[DIM4SQI C-light-primes] | dim4-III-verify-four-onehalf | 110.60 | 39.50 | 110.60, 110.48, 111.20 |
+[DIM4SQI C-light-primes] | dim4-III-verify-two | 118.36 | 42.27 | 118.36, 118.05, 118.53 |
+[DIM4SQI C-light-primes] | dim4-III-verify-two-nocheck | 116.75 | 41.70 | 116.75, 116.46, 117.19 |
+[DIM4SQI C-light-primes] | dim4-III-verify-two-onehalf | 73.51 | 26.25 | 73.51, 73.13, 73.96 |
+[DIM4SQI C-light-primes] | dim4-III-verify-two-onehalf-light | 66.80 | 23.86 | 66.56, 66.80, 67.16 |
+[DIM4SQI C-light-primes] | dim4-III-verify-two-onehalf-light-noprime | 64.39 | 23.00 | 64.23, 64.39, 64.64 |
+[DIM4SQI C-light-primes] | dim4-V-keygen | 239.66 | 85.59 | 240.15, 238.99, 239.66 |
+[DIM4SQI C-light-primes] | dim4-V-sign | 283.22 | 101.15 | 282.65, 283.22, 283.27 |
+[DIM4SQI C-light-primes] | dim4-V-verify-four | 480.77 | 171.71 | 480.77, 480.38, 480.88 |
+[DIM4SQI C-light-primes] | dim4-V-verify-four-onehalf | 274.76 | 98.13 | 274.76, 275.31, 274.70 |
+[DIM4SQI C-light-primes] | dim4-V-verify-two | 289.93 | 103.55 | 289.93, 290.03, 289.60 |
+[DIM4SQI C-light-primes] | dim4-V-verify-two-nocheck | 287.33 | 102.62 | 287.33, 288.19, 287.07 |
+[DIM4SQI C-light-primes] | dim4-V-verify-two-onehalf | 179.45 | 64.09 | 179.45, 179.95, 179.28 |
+[DIM4SQI C-light-primes] | dim4-V-verify-two-onehalf-light | 162.70 | 58.11 | 162.70, 162.98, 162.65 |
+[DIM4SQI C-light-primes] | dim4-V-verify-two-onehalf-light-noprime | 159.13 | 56.83 | 159.13, 159.14, 158.83 |
+[DIM4SQI] SESSION COMPLETE, build C-light-primes
+[DIM4SQI] ========================================================================
+[DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[DIM4SQI] STEP 3 of 3: SUMMARY
+[DIM4SQI] ========================================================================
+[DIM4SQI] ========================================================================
+[DIM4SQI] SUMMARY: Improving the Efficiency of 4-Dimensional SQIsign (Ray, Barreto; ePrint 2026/2906)
+[DIM4SQI] What was measured: the dimension-4 (compact) scheme with the lighter verifier.
+[DIM4SQI] NOT measured here: the uncompressed format, the explicit entry.
+[DIM4SQI] commit: 208f88e5080b0d11552dffc0164d0b74359a026c
+[DIM4SQI] uncommitted paths: 2
+[DIM4SQI] started: 2026-12-15T05:48:18Z
+[DIM4SQI] pinned core: 13; builds: A C
+[DIM4SQI] ========================================================================
+[DIM4SQI]
+[DIM4SQI] BUILD A-default
+[DIM4SQI]   This folder: one session of paper_session.sh, compact format, build A-default.
+[DIM4SQI]   bench features: ''; the crate as it is
+[DIM4SQI]   commit: 208f88e5080b0d11552dffc0164d0b74359a026c; pinned core: 13
+[DIM4SQI]   passes: 3; value: median of the three passes' values
+[DIM4SQI]   megacycles; in parentheses, times the dimension-2 verifier of the same build
+[DIM4SQI]                                                               I              III                V
+[DIM4SQI]   C reference, verify                              11.0             28.9             74.5
+[DIM4SQI]   Rust dimension 2, verify                         11.1             29.8             79.7
+[DIM4SQI]   dimension 4, verify:
+[DIM4SQI]     four points, two half-chains (SQIsignHD)       75.1 (6.75x)    193.4 (6.49x)    480.9 (6.03x)
+[DIM4SQI]     two points, two half-chains                    47.2 (4.24x)    118.4 (3.97x)    289.6 (3.63x)
+[DIM4SQI]     four points, one half-chain                    43.0 (3.87x)    111.0 (3.72x)    274.8 (3.45x)
+[DIM4SQI]     two points, one half-chain (as published)      28.8 (2.58x)     73.4 (2.46x)    179.4 (2.25x)
+[DIM4SQI]       + lighter fixed part                         26.2 (2.36x)     66.7 (2.24x)    162.7 (2.04x)
+[DIM4SQI]       + lighter, no primality test                 25.3 (2.27x)     64.4 (2.16x)    158.9 (1.99x)
+[DIM4SQI]   dimension 4, sign                                47.5            143.4            295.9
+[DIM4SQI]   dimension 2, sign                                99.3            379.8            766.7
+[DIM4SQI]   C reference, sign                                91.6            320.5            678.1
+[DIM4SQI]   rows that moved by more than the noise bound between passes 1 and 2: 5
+[DIM4SQI]
+[DIM4SQI] BUILD C-light-primes
+[DIM4SQI]   This folder: one session of paper_session.sh, compact format, build C-light-primes.
+[DIM4SQI]   bench features: 'light-primes'; signers with the lighter primality (lab feature light-primes)
+[DIM4SQI]   commit: 208f88e5080b0d11552dffc0164d0b74359a026c; pinned core: 13
+[DIM4SQI]   passes: 3; value: median of the three passes' values
+[DIM4SQI]   megacycles; in parentheses, times the dimension-2 verifier of the same build
+[DIM4SQI]                                                               I              III                V
+[DIM4SQI]   C reference, verify                              11.0             29.0             74.6
+[DIM4SQI]   Rust dimension 2, verify                         11.2             29.7             79.6
+[DIM4SQI]   dimension 4, verify:
+[DIM4SQI]     four points, two half-chains (SQIsignHD)       75.2 (6.73x)    193.0 (6.49x)    480.8 (6.04x)
+[DIM4SQI]     two points, two half-chains                    47.1 (4.22x)    118.4 (3.98x)    289.9 (3.64x)
+[DIM4SQI]     four points, one half-chain                    43.0 (3.85x)    110.6 (3.72x)    274.8 (3.45x)
+[DIM4SQI]     two points, one half-chain (as published)      28.9 (2.59x)     73.5 (2.47x)    179.4 (2.25x)
+[DIM4SQI]       + lighter fixed part                         26.3 (2.36x)     66.8 (2.25x)    162.7 (2.04x)
+[DIM4SQI]       + lighter, no primality test                 25.4 (2.28x)     64.4 (2.17x)    159.1 (2.00x)
+[DIM4SQI]   dimension 4, sign                                45.9            137.5            283.2
+[DIM4SQI]   dimension 2, sign                                90.5            322.3            632.9
+[DIM4SQI]   C reference, sign                                91.8            320.8            678.1
+[DIM4SQI]   rows that moved by more than the noise bound between passes 1 and 2: 2
+[DIM4SQI]
+[DIM4SQI] tests: A-default: PASSED (dimension-4 suites and known-answer tests)
+[DIM4SQI] tests: C-light-primes: PASSED (dimension-4 suites and known-answer tests)
+[DIM4SQI]
+[DIM4SQI] RESULT: CLEAN. All rows present, all tests passed, signing and verification in the expected order.
+[DIM4SQI] ========================================================================
+[DIM4SQI] ========================================================================
+[DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[DIM4SQI] DONE: CLEAN
+[DIM4SQI] ========================================================================
+[DIM4SQI] Send back the block printed above, from its BEGIN line to its END line (copy and paste),
+[DIM4SQI] or, if files can leave this machine, this one file: /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e.tar.gz
+[DIM4SQI] To print the block again, without running anything: python3 paper-dim4/bench/dim4_paste.py

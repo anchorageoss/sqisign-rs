@@ -1,0 +1,6 @@
+2026-12-15T06:24:34Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p324_3 --iterations=300
+Random seed: "--seed={ 0x5d1f8660, 0xedbf5bc4, 0xadf0208b, 0x142e2c12, 0x9ea036c0, 0x196618de, 0x78e01525, 0x7d090043, 0x228ded99, 0x9d708ce0, 0x1e616ae0, 0xb4383a59 }"
+SQIsign_p324_3 (300 iterations)
+  keypair    | average    32.162 | stddev     4.017 | median    31.175 | min    27.039 | max    50.614  (megacycles)
+  sign       | average    94.480 | stddev    11.201 | median    91.581 | min    77.874 | max   159.143  (megacycles)
+  verify     | average    11.099 | stddev     0.200 | median    10.985 | min    10.892 | max    11.753  (megacycles)

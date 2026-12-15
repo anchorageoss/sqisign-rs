@@ -1,0 +1,150 @@
+2026-12-15T06:37:01Z build from clean: release, lto fat, codegen-units 1 (Cargo.toml), no target-cpu
+2026-12-15T06:37:01Z + other cargo clean
+2026-12-15T06:37:01Z + other cargo clean
+     Removed 303 files, 122.1MiB total
+2026-12-15T06:37:01Z + other cargo build --release --features light-primes --bin paper --bin paper_heap
+2026-12-15T06:37:01Z + other cargo build --release --features light-primes --bin paper --bin paper_heap
+   Compiling proc-macro2 v1.0.107
+   Compiling version_check v0.9.5
+   Compiling libc v0.2.189
+   Compiling unicode-ident v1.0.26
+   Compiling typenum v1.20.1
+   Compiling quote v1.0.47
+   Compiling cfg-if v1.0.5
+   Compiling zerocopy v0.8.59
+   Compiling keccak v0.1.6
+   Compiling subtle v2.6.1
+   Compiling generic-array v0.14.7
+   Compiling syn v2.0.119
+   Compiling hybrid-array v0.4.15
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling signature v2.2.0
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling digest v0.10.7
+   Compiling ppv-lite86 v0.2.21
+   Compiling zeroize_derive v1.5.0
+   Compiling rand_chacha v0.3.1
+   Compiling zeroize v1.9.0
+   Compiling sha3 v0.10.9
+   Compiling rand v0.8.8
+   Compiling sqisign-verify v0.8.2 (/home/user/sqisign-rs/crates/verify)
+   Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+   Compiling dim4-session v0.1.0 (/home/user/sqisign-rs/paper-dim4/bench)
+    Finished `release` profile [optimized] target(s) in 53.71s
+96cc7b726b28d3b020822ab56b1f2424878ac1a752039074cb7dc38f2ac1d0fd  /home/user/sqisign-rs/paper-dim4/bench/target/release/paper
+c5fc7464ae2802ec7a154d052ab06a876d15847a03c525d853bcdf1ecbb4f358  /home/user/sqisign-rs/paper-dim4/bench/target/release/paper_heap
+005b1ffa468b86a46193f78853285740cfa2f25d937a4e39470dc2cac47146bb  /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p324_3
+47d4744847f3d1743458844dbb96d008111d32f3863a8a2d5ba9c90b6c040d15  /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p500_27
+3ef8fab156fc2898f9025235fe70fa1d5a6228b908f409bd05b1d0276d389db4  /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p664_17
+2026-12-15T06:37:55Z session start
+2026-12-15T06:37:55Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+2026-12-15T06:38:55Z quiet: load 0.55 0.87 1.13 1/1389 308217 after 60 s
+2026-12-15T06:38:55Z pass 1: Rust
+2026-12-15T06:38:55Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes/pass1
+field kernels: x86-64 assembly (mulx, adcx, adox)
+timer: rdtsc and the monotonic wall clock
+no QoS class on this system; pin the process with taskset (paper_session.sh does).
+dim2-I: 4.1 s
+dim2-III: 14.0 s
+dim2-V: 29.4 s
+dim4-I: 25.4 s
+dim4-III: 67.9 s
+dim4-V: 161.1 s
+2026-12-15T06:43:57Z pass 1: C reference
+2026-12-15T06:43:57Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p324_3 --iterations=300
+2026-12-15T06:44:12Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p500_27 --iterations=300
+2026-12-15T06:45:04Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p664_17 --iterations=300
+2026-12-15T06:46:52Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+2026-12-15T06:47:22Z quiet: load 0.61 0.89 1.03 1/1391 310349 after 30 s
+2026-12-15T06:47:22Z pass 2: Rust
+2026-12-15T06:47:22Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes/pass2
+field kernels: x86-64 assembly (mulx, adcx, adox)
+timer: rdtsc and the monotonic wall clock
+no QoS class on this system; pin the process with taskset (paper_session.sh does).
+dim2-I: 4.1 s
+dim2-III: 14.0 s
+dim2-V: 29.5 s
+dim4-I: 25.6 s
+dim4-III: 67.9 s
+dim4-V: 161.4 s
+2026-12-15T06:52:24Z pass 2: C reference
+2026-12-15T06:52:24Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p324_3 --iterations=300
+2026-12-15T06:52:39Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p500_27 --iterations=300
+2026-12-15T06:53:32Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p664_17 --iterations=300
+2026-12-15T06:55:22Z third pass (PASSES=3)
+2026-12-15T06:55:22Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+2026-12-15T06:56:12Z quiet: load 0.54 0.88 0.98 1/1391 312564 after 50 s
+2026-12-15T06:56:12Z pass 3: Rust
+2026-12-15T06:56:12Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes/pass3
+field kernels: x86-64 assembly (mulx, adcx, adox)
+timer: rdtsc and the monotonic wall clock
+no QoS class on this system; pin the process with taskset (paper_session.sh does).
+dim2-I: 4.1 s
+dim2-III: 14.0 s
+dim2-V: 29.4 s
+dim4-I: 25.6 s
+dim4-III: 68.2 s
+dim4-V: 161.1 s
+2026-12-15T07:01:14Z pass 3: C reference
+2026-12-15T07:01:14Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p324_3 --iterations=300
+2026-12-15T07:01:29Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p500_27 --iterations=300
+2026-12-15T07:02:22Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p664_17 --iterations=300
+2026-12-15T07:04:10Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+2026-12-15T07:05:10Z quiet: load 0.38 0.88 0.97 1/1389 314838 after 60 s
+2026-12-15T07:05:10Z heap
+2026-12-15T07:05:10Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper_heap --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes
+2026-12-15T07:05:15Z session end
+passes: 3; session value: median of the three passes' values
+
+| row | megacycles | ms | per pass (megacycles, or ms where there are no cycles) |
+|---|---:|---:|---|
+| c-I-keygen | 31.61 |  | 31.75, 31.59, 31.61 |
+| c-I-sign | 91.81 |  | 90.96, 91.81, 92.03 |
+| c-I-verify | 10.98 |  | 10.95, 10.98, 10.98 |
+| c-III-keygen | 102.87 |  | 102.67, 102.87, 103.54 |
+| c-III-sign | 320.81 |  | 317.70, 320.81, 325.17 |
+| c-III-verify | 29.00 |  | 28.93, 29.01, 29.00 |
+| c-V-keygen | 212.83 |  | 219.26, 212.83, 211.39 |
+| c-V-sign | 678.09 |  | 678.09, 676.45, 679.64 |
+| c-V-verify | 74.58 |  | 74.53, 74.60, 74.58 |
+| dim2-I-keygen | 31.86 | 11.38 | 31.86, 31.80, 31.88 |
+| dim2-I-sign | 90.47 | 32.31 | 90.47, 91.72, 90.21 |
+| dim2-I-verify | 11.17 | 3.99 | 11.17, 11.17, 11.18 |
+| dim2-I-verify-compressed | 13.26 | 4.74 | 13.24, 13.26, 13.26 |
+| dim2-III-keygen | 103.34 | 36.91 | 103.34, 103.75, 103.33 |
+| dim2-III-sign | 322.32 | 115.12 | 322.34, 322.32, 321.80 |
+| dim2-III-verify | 29.73 | 10.62 | 29.72, 29.77, 29.73 |
+| dim2-III-verify-compressed | 35.17 | 12.56 | 35.18, 35.17, 35.16 |
+| dim2-V-keygen | 237.51 | 84.82 | 237.51, 239.64, 237.48 |
+| dim2-V-sign | 632.89 | 226.04 | 630.97, 638.80, 632.89 |
+| dim2-V-verify | 79.63 | 28.44 | 79.49, 79.63, 79.78 |
+| dim2-V-verify-compressed | 93.46 | 33.38 | 93.46, 93.88, 93.40 |
+| dim4-I-keygen | 34.17 | 12.20 | 34.17, 34.06, 34.18 |
+| dim4-I-sign | 45.86 | 16.38 | 45.93, 45.86, 45.70 |
+| dim4-I-verify-four | 75.18 | 26.85 | 74.65, 75.18, 75.45 |
+| dim4-I-verify-four-onehalf | 43.00 | 15.36 | 42.80, 43.06, 43.00 |
+| dim4-I-verify-two | 47.08 | 16.82 | 46.61, 47.08, 47.35 |
+| dim4-I-verify-two-nocheck | 46.16 | 16.49 | 45.86, 46.16, 46.28 |
+| dim4-I-verify-two-onehalf | 28.93 | 10.33 | 28.86, 29.05, 28.93 |
+| dim4-I-verify-two-onehalf-light | 26.33 | 9.40 | 26.28, 26.48, 26.33 |
+| dim4-I-verify-two-onehalf-light-noprime | 25.43 | 9.08 | 25.39, 25.53, 25.43 |
+| dim4-III-keygen | 129.35 | 46.20 | 132.04, 129.35, 128.55 |
+| dim4-III-sign | 137.51 | 49.11 | 136.97, 137.51, 137.76 |
+| dim4-III-verify-four | 193.04 | 68.94 | 192.81, 193.04, 193.59 |
+| dim4-III-verify-four-onehalf | 110.60 | 39.50 | 110.60, 110.48, 111.20 |
+| dim4-III-verify-two | 118.36 | 42.27 | 118.36, 118.05, 118.53 |
+| dim4-III-verify-two-nocheck | 116.75 | 41.70 | 116.75, 116.46, 117.19 |
+| dim4-III-verify-two-onehalf | 73.51 | 26.25 | 73.51, 73.13, 73.96 |
+| dim4-III-verify-two-onehalf-light | 66.80 | 23.86 | 66.56, 66.80, 67.16 |
+| dim4-III-verify-two-onehalf-light-noprime | 64.39 | 23.00 | 64.23, 64.39, 64.64 |
+| dim4-V-keygen | 239.66 | 85.59 | 240.15, 238.99, 239.66 |
+| dim4-V-sign | 283.22 | 101.15 | 282.65, 283.22, 283.27 |
+| dim4-V-verify-four | 480.77 | 171.71 | 480.77, 480.38, 480.88 |
+| dim4-V-verify-four-onehalf | 274.76 | 98.13 | 274.76, 275.31, 274.70 |
+| dim4-V-verify-two | 289.93 | 103.55 | 289.93, 290.03, 289.60 |
+| dim4-V-verify-two-nocheck | 287.33 | 102.62 | 287.33, 288.19, 287.07 |
+| dim4-V-verify-two-onehalf | 179.45 | 64.09 | 179.45, 179.95, 179.28 |
+| dim4-V-verify-two-onehalf-light | 162.70 | 58.11 | 162.70, 162.98, 162.65 |
+| dim4-V-verify-two-onehalf-light-noprime | 159.13 | 56.83 | 159.13, 159.14, 158.83 |
