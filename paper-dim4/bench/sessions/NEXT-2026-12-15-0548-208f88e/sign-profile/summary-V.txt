@@ -1,0 +1,33 @@
+level V, compact signer, 100 signatures, timer units: rdtsc and the monotonic wall clock
+signing: median 284.28, mean 296.15, min 226.95, max 568.70 megacycles
+samples per signature: mean 252.09, median 172.0; samples 25209, of which 12398 reached the goodness test (49.18 percent); restarts 0
+least squares of the signing time on the sample count: 0.0673 megacycles per sample, 279.18 megacycles at zero samples
+the good-degree loop as a whole: 0.1142 megacycles per sample (28.80 per signature)
+
+the loop by stage (runs over all signatures, cycles per run, megacycles per sample, share of the loop):
+        200 runs         71998 cycles per run   0.00057 Mc per sample    0.50 %  loop: Gram matrix of the response lattice (product_gram_matrix)
+        100 runs       7230578 cycles per run   0.02868 Mc per sample   25.11 %  loop: dual lattice reduction and parallelogram (bound_parallelogram)
+     251745 runs          2971 cycles per run   0.02967 Mc per sample   25.97 %  loop: drawing the four coordinates of one attempt (Ibz::rand_interval)
+     251745 runs          3366 cycles per run   0.03361 Mc per sample   29.43 %  loop: coefficient vector and norm from the Gram matrix, ball test, one attempt
+        100 runs         46031 cycles per run   0.00018 Mc per sample    0.16 %  loop: building the quaternion of the sample (BallSampler::element)
+      25209 runs           302 cycles per run   0.00030 Mc per sample    0.26 %  loop: parity, mod-4 and range tests on q
+      12398 runs           767 cycles per run   0.00038 Mc per sample    0.33 %  loop: goodness test of the verifier (is_good_degree)
+       2773 runs        104485 cycles per run   0.01149 Mc per sample   10.06 %  loop: norm equation of a good degree and the gluing bound
+
+the compact signer by stage (megacycles per signature, median and mean):
+     10.84    10.99  compact: commitment ideal (random_given_prime_norm, small_equivalent_coprime)
+    170.53   191.03  compact: commitment isogeny (arbitrary_isogeny_evaluation)
+     43.12    43.25  compact: hinted basis of the commitment curve, change of basis (Tate)
+      0.16     0.16  compact: challenge hash and challenge ideal
+     18.99    21.48  compact: intersection with the secret ideal, small equivalent, response lattice
+     22.92    28.80  compact: the good-degree loop as a whole
+      0.38     0.39  compact: action matrix of the response, scalars, encoding
+
+level V, dimension-2 signer, 52 signatures: median 635.52, mean 642.47 megacycles
+the dimension-2 signer by stage (megacycles per signature, median and mean):
+    190.89   210.91  dimension 2: commitment
+      0.30     0.30  dimension 2: challenge and its ideal
+     27.22    28.71  dimension 2: response quaternion (response_element)
+    242.39   259.14  dimension 2: auxiliary ideal, ideal_to_isogeny_qlapoty of the intersection, response on the image basis
+     72.20    72.42  dimension 2: basis doublings, kernel scalars and theta_chain_compute_and_eval
+     70.92    70.98  dimension 2: canonical bases with hints, change of basis matrices

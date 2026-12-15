@@ -1,0 +1,6 @@
+2026-12-15T07:02:22Z + taskset -c 13 /home/user/sqisign-rs/target/light-session/the-sqisign/build/apps/benchmark_p664_17 --iterations=300
+Random seed: "--seed={ 0x874895e8, 0x2ffbcfef, 0xfe9c0de4, 0x459c2f3d, 0x22766249, 0x3949b9c7, 0x6e25c34f, 0x2a86a4fd, 0xeb16e176, 0xc92b3edd, 0x269c62df, 0x30c6987e }"
+SQIsign_p664_17 (300 iterations)
+  keypair    | average   226.754 | stddev    43.673 | median   211.392 | min   183.723 | max   458.503  (megacycles)
+  sign       | average   704.924 | stddev   120.863 | median   679.643 | min   532.655 | max  1190.208  (megacycles)
+  verify     | average    75.585 | stddev     1.653 | median    74.585 | min    74.019 | max    84.035  (megacycles)

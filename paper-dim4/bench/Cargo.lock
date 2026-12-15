@@ -68,8 +68,8 @@ version = "0.1.0"
 dependencies = [
  "rand",
  "sqisign-rs 0.4.31",
- "sqisign-rs 0.8.1",
- "sqisign-verify 0.8.1",
+ "sqisign-rs 0.8.2",
+ "sqisign-verify 0.8.2",
 ]
 
 [[package]]
@@ -258,13 +258,13 @@ dependencies = [
 
 [[package]]
 name = "sqisign-rs"
-version = "0.8.1"
+version = "0.8.2"
 dependencies = [
  "hybrid-array",
  "rand_core",
  "sha3",
  "signature",
- "sqisign-verify 0.8.1",
+ "sqisign-verify 0.8.2",
  "subtle",
  "zeroize",
 ]
@@ -286,7 +286,7 @@ dependencies = [
 
 [[package]]
 name = "sqisign-verify"
-version = "0.8.1"
+version = "0.8.2"
 dependencies = [
  "hybrid-array",
  "sha3",

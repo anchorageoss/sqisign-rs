@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.2
+
+For measurement only. Signatures are unchanged.
+
+- `CompactSignStats` has one more counter, `restarts_no_basis`: of the
+  commitments given up, those whose curve has no hinted basis.
+- Bench tools under `paper-dim4` updated: the session uses the same run
+  counts at the three levels, the aggressive run times the strict verifier
+  with its test, a new tool records the response lattices of many keys,
+  and `paper-dim4/next-run` holds the one command that runs them.
+
+From pbarreto-crypto/sqisign-rs at dd3e352, by Paulo Barreto.
+
 ## 0.8.1
 
 The dimension-4 signer (feature `compact`) samples its response more

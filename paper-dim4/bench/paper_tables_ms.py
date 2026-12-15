@@ -25,7 +25,7 @@ def cell(x):
 print("# Wall-clock milliseconds, medians (the paper's Table 3 layout)")
 print()
 print(f"Passes: {N['passes']}; session value of a row: {N['rule']}.")
-print("Compact verification at levels III and V: the mean over six signatures of the median of 15 runs.")
+print("Compact rows: the same run counts and the same rule at the three levels.")
 print()
 print("| implementation | level | keygen | sign | verify | x dim. 2 |")
 print("|---|---|---:|---:|---:|---:|")

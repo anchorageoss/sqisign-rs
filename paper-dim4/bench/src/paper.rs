@@ -12,12 +12,11 @@
 //!
 //! * dimension 2, each level: 52 key generations, 52 signatures, 200
 //!   verifications (standard and compressed), from bytes;
-//! * compact, level I: 52 key generations, 100 signatures (with the
-//!   good-degree loop's counts), 200 verifications of five signatures in
-//!   each mode (four points; two points with the check at the gluing; two
-//!   points without it, as an extra row);
-//! * compact, levels III and V: 20 key generations, 52 signatures, and for
-//!   verification six signatures, 15 runs each, in each mode;
+//! * compact, each level, the same counts at the three levels: 52 key
+//!   generations, 100 signatures (with the good-degree loop's counts), 200
+//!   verifications of five signatures in each mode (four points; two
+//!   points with the check at the gluing; two points without it, as an
+//!   extra row);
 //! * the phase profile of the four-point and two-point verifiers at each
 //!   level, with the pre-chain checks on their own: the decode, the hint
 //!   and pairing-order checks, the goodness test.
@@ -431,11 +430,11 @@ fn run_blocks<T: Timer>(raw: &Path, only: &Option<String>) {
         ),
         (
             "dim4-III",
-            Box::new(|| compact::<T, P500_27, N3>("III", &level3(), 20, 52, 6, 15, raw)),
+            Box::new(|| compact::<T, P500_27, N3>("III", &level3(), 52, 100, 5, 40, raw)),
         ),
         (
             "dim4-V",
-            Box::new(|| compact::<T, P664_17, N5>("V", &level5(), 20, 52, 6, 15, raw)),
+            Box::new(|| compact::<T, P664_17, N5>("V", &level5(), 52, 100, 5, 40, raw)),
         ),
     ];
     for (name, run) in blocks.iter() {

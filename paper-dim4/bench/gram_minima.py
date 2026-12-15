@@ -2,6 +2,11 @@
 """Successive minima of the response lattices recorded by paper_instrument.
 
     python3 gram_minima.py <dir with gram.csv> [--first N]
+                           [--level I|III|V] [--file <name>.csv]
+
+--level (default I) is the level of the lattices, and --file (default
+gram.csv) the file read in the directory: gram_keys writes gram-I.csv,
+gram-III.csv and gram-V.csv, with the index of the key in a last column.
 
 gram.csv has one Gram matrix G per commitment, with x^T G x equal to twice
 the degree of the response x. The norm form is q = G / 2, of determinant
@@ -20,6 +25,7 @@ import csv, itertools, math, sys
 from fractions import Fraction
 
 P = 3 * 2**324 - 1
+PRIMES = {"I": 3 * 2**324 - 1, "III": 27 * 2**500 - 1, "V": 17 * 2**664 - 1}
 E = {"I": 174, "III": 264, "V": 346}
 LOG2P = {"I": math.log2(3) + 324, "III": math.log2(27) + 500, "V": math.log2(17) + 664}
 BOX = 3  # coefficients of the reduced basis searched: -BOX..BOX
@@ -117,7 +123,10 @@ def det4(m):
 def main():
     d = sys.argv[1]
     first = int(sys.argv[sys.argv.index("--first") + 1]) if "--first" in sys.argv else None
-    rows = [r for r in csv.reader(l for l in open(f"{d}/gram.csv") if not l.startswith("#"))][1:]
+    level = sys.argv[sys.argv.index("--level") + 1] if "--level" in sys.argv else "I"
+    fname = sys.argv[sys.argv.index("--file") + 1] if "--file" in sys.argv else "gram.csv"
+    P = PRIMES[level]
+    rows = [r for r in csv.reader(l for l in open(f"{d}/{fname}") if not l.startswith("#"))][1:]
     if first is not None:
         rows = [r for r in rows if int(r[0]) < first]
     unit = math.sqrt(P) / 2  # the fourth root of the determinant
@@ -128,14 +137,16 @@ def main():
         m = minima(lll_gram(g))
         nus.append([v / 2 / unit for v in m])  # q = G/2
     n = len(nus)
-    print(f"commitments: {n} (signatures {rows[0][0]} to {rows[-1][0]})")
+    print(f"level {level}, {fname}: commitments: {n} (signatures {rows[0][0]} to {rows[-1][0]})")
+    if len(rows[0]) > 20:
+        print(f"keys: {len({r[20] for r in rows})}")
     for i in range(4):
         col = sorted(v[i] for v in nus)
         print(f"nu{i+1}: median 2^{math.log2(col[n//2]):.2f}, min 2^{math.log2(col[0]):.2f}, max 2^{math.log2(col[-1]):.2f}")
     nu3 = sorted(v[2] for v in nus)
     mx = nu3[-1]
-    e = E["I"]
-    y_x = e - LOG2P["I"] / 2  # log2 of X / sqrt(p)
+    e = E[level]
+    y_x = e - LOG2P[level] / 2  # log2 of X / sqrt(p)
     print(f"max nu3 = 2^{math.log2(mx):.2f}, that is N3 = 2^{math.log2(mx) - 1 - y_x:.1f} X")
     # tail: y^4 * Pr[nu3 > y] for y at each order statistic from 38 % of the sample down to 6 points
     lo_k, hi_k = 6, int(0.38 * n)
@@ -174,9 +185,9 @@ def main():
         yx = E[lvl] - LOG2P[lvl] / 2
         vals = [math.log2(c) - 4 * yx for c in (c_med, ps[0], ps[-1])]
         print(f"  level {lvl}: y = 2^{yx:.2f}; 2^{vals[0]:.1f} (2^{vals[1]:.1f} to 2^{vals[2]:.1f}); random-lattice bound 690 y^-4 = 2^{math.log2(690) - 4*yx:.1f}")
-    yx = E["I"] - LOG2P["I"] / 2
+    yx = E[level] - LOG2P[level] / 2
     p1 = c_med * 2 ** (-4 * yx)
-    print(f"level I: a signature restarts with probability about 2^{math.log2(p1):.1f}; 64 commitments in a row fail with probability 2^{64*math.log2(p1):.0f}")
+    print(f"level {level}: a signature restarts with probability about 2^{math.log2(p1):.1f}; 64 commitments in a row fail with probability 2^{64*math.log2(p1):.0f}")
 
 
 main()

@@ -1,0 +1,1373 @@
+[NEXT] commit 208f88e, core 13, 30 processors, 26 threads for the campaign, quick=0
+[NEXT] STEP 1 of 8: the session, builds A-default and C-light-primes
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[NEXT]   [DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[NEXT]   [DIM4SQI] START  commit 208f88e  core 13  builds: A C
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI]   commit: 208f88e5080b0d11552dffc0164d0b74359a026c
+[NEXT]   [DIM4SQI]   uncommitted paths: 2
+[NEXT]   [DIM4SQI]   started: 2026-12-15T05:48:18Z
+[NEXT]   [DIM4SQI]   pinned core: 13; builds: A C
+[NEXT]   [DIM4SQI] code check: lighter verifier, current signer, light-primes, tests and benchmark rows are present
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[NEXT]   [DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[NEXT]   [DIM4SQI] STEP 1 of 3: TESTS, build A-default
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sha2`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:52:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   52 | sha2 = { version = "0.10", default-features = false }
+[NEXT]   [DIM4SQI]      | ^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sha2`
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sqisign-rs`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:65:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   65 | sqisign-rs = { path = "crates/sqisign-rs" }
+[NEXT]   [DIM4SQI]      | ^^^^^^^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sqisign-rs`
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sqisign-verify`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:64:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   64 | sqisign-verify = { path = "crates/verify" }
+[NEXT]   [DIM4SQI]      | ^^^^^^^^^^^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sqisign-verify`
+[NEXT]   [DIM4SQI]   warning: workspace (manifest) generated 3 warnings
+[NEXT]   [DIM4SQI]      Compiling sqisign-verify v0.8.2 (/home/user/sqisign-rs/crates/verify)
+[NEXT]   [DIM4SQI]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[NEXT]   [DIM4SQI]       Finished `release` profile [optimized] target(s) in 47.80s
+[NEXT]   [DIM4SQI]        Running tests/compact_rejections.rs (target/release/build/sqisign-rs/c2bf8f650a2362fd/out/compact_rejections-c2bf8f650a2362fd)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 7 tests
+[NEXT]   [DIM4SQI]   test pairing_of_small_order_is_reported ... ok
+[NEXT]   [DIM4SQI]   test rejections_level1 ... ok
+[NEXT]   [DIM4SQI]   test rejections_level3 ... ok
+[NEXT]   [DIM4SQI]   test restart_on_a_fresh_commitment ... ok
+[NEXT]   [DIM4SQI]   test rejections_level5 ... ok
+[NEXT]   [DIM4SQI]   test top_bit_of_a_scalar_level1 ... ok
+[NEXT]   [DIM4SQI]   test issued_responses_have_no_multiples_level1 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 34.89s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/compact_roundtrip.rs (target/release/build/sqisign-rs/1b291ed84bc4b0c9/out/compact_roundtrip-1b291ed84bc4b0c9)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 5 tests
+[NEXT]   [DIM4SQI]   test sizes ... ok
+[NEXT]   [DIM4SQI]   test keygen_sign_verify_level1 ... ok
+[NEXT]   [DIM4SQI]   test keygen_sign_verify_level3 ... ok
+[NEXT]   [DIM4SQI]   test typed_api ... ok
+[NEXT]   [DIM4SQI]   test keygen_sign_verify_level5 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.01s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/compact_vectors.rs (target/release/build/sqisign-rs/bf1994843cbe8179/out/compact_vectors-bf1994843cbe8179)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 1 test
+[NEXT]   [DIM4SQI]   test vectors_level1 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/light.rs (target/release/build/sqisign-rs/61fc50b436409ae6/out/light-61fc50b436409ae6)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 3 tests
+[NEXT]   [DIM4SQI]   test light_level3 ... ok
+[NEXT]   [DIM4SQI]   test light_level1 ... ok
+[NEXT]   [DIM4SQI]   test light_level5 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.19s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/one_half.rs (target/release/build/sqisign-rs/e399b3c9d1cbaa2c/out/one_half-e399b3c9d1cbaa2c)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 4 tests
+[NEXT]   [DIM4SQI]   test one_half_top_bit_flips_level1 ... ok
+[NEXT]   [DIM4SQI]   test one_half_level1 ... ok
+[NEXT]   [DIM4SQI]   test one_half_level3 ... ok
+[NEXT]   [DIM4SQI]   test one_half_level5 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.81s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/response_loop.rs (target/release/build/sqisign-rs/75ea57dc52a54940/out/response_loop-75ea57dc52a54940)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 4 tests
+[NEXT]   [DIM4SQI]   test level3_200_messages ... ok
+[NEXT]   [DIM4SQI]   test level1_1000_messages ... ok
+[NEXT]   [DIM4SQI]   test level5_200_messages ... ok
+[NEXT]   [DIM4SQI]   test small_budget_restarts has been running for over 60 seconds
+[NEXT]   [DIM4SQI]   test small_budget_restarts ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 152.41s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/two_point.rs (target/release/build/sqisign-rs/ef3baa78097784b1/out/two_point-ef3baa78097784b1)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 7 tests
+[NEXT]   [DIM4SQI]   test fall_back_flags_through_rejections ... ok
+[NEXT]   [DIM4SQI]   test fall_back_on_unpaired_inputs ... ok
+[NEXT]   [DIM4SQI]   test conformance_level1 ... ok
+[NEXT]   [DIM4SQI]   test conformance_level3 ... ok
+[NEXT]   [DIM4SQI]   test twenty_four_signatures_level1 ... ok
+[NEXT]   [DIM4SQI]   test conformance_level5 ... ok
+[NEXT]   [DIM4SQI]   test one_half_chain_on_the_tampered_variants has been running for over 60 seconds
+[NEXT]   [DIM4SQI]   test one_half_chain_on_the_tampered_variants ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 72.14s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sha2`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:52:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   52 | sha2 = { version = "0.10", default-features = false }
+[NEXT]   [DIM4SQI]      | ^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sha2`
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sqisign-rs`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:65:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   65 | sqisign-rs = { path = "crates/sqisign-rs" }
+[NEXT]   [DIM4SQI]      | ^^^^^^^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sqisign-rs`
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sqisign-verify`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:64:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   64 | sqisign-verify = { path = "crates/verify" }
+[NEXT]   [DIM4SQI]      | ^^^^^^^^^^^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sqisign-verify`
+[NEXT]   [DIM4SQI]   warning: workspace (manifest) generated 3 warnings
+[NEXT]   [DIM4SQI]      Compiling sqisign-verify v0.8.2 (/home/user/sqisign-rs/crates/verify)
+[NEXT]   [DIM4SQI]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[NEXT]   [DIM4SQI]      Compiling sqisign-kat v0.8.2 (/home/user/sqisign-rs/crates/kat)
+[NEXT]   [DIM4SQI]       Finished `release` profile [optimized] target(s) in 32.44s
+[NEXT]   [DIM4SQI]        Running tests/kat.rs (target/release/build/sqisign-kat/4871e4be4c9e20d6/out/kat-4871e4be4c9e20d6)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 3 tests
+[NEXT]   [DIM4SQI]   test kat_v3_level3 ... ok
+[NEXT]   [DIM4SQI]   test kat_v3_level5 ... ok
+[NEXT]   [DIM4SQI]   test kat_v3_level1 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.03s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI] TESTS PASSED, build A-default
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[NEXT]   [DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[NEXT]   [DIM4SQI] STEP 1 of 3: TESTS, build C-light-primes
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sha2`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:52:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   52 | sha2 = { version = "0.10", default-features = false }
+[NEXT]   [DIM4SQI]      | ^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sha2`
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sqisign-rs`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:65:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   65 | sqisign-rs = { path = "crates/sqisign-rs" }
+[NEXT]   [DIM4SQI]      | ^^^^^^^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sqisign-rs`
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sqisign-verify`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:64:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   64 | sqisign-verify = { path = "crates/verify" }
+[NEXT]   [DIM4SQI]      | ^^^^^^^^^^^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sqisign-verify`
+[NEXT]   [DIM4SQI]   warning: workspace (manifest) generated 3 warnings
+[NEXT]   [DIM4SQI]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[NEXT]   [DIM4SQI]       Finished `release` profile [optimized] target(s) in 45.00s
+[NEXT]   [DIM4SQI]        Running tests/compact_rejections.rs (target/release/build/sqisign-rs/9a75d196dee264d5/out/compact_rejections-9a75d196dee264d5)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 7 tests
+[NEXT]   [DIM4SQI]   test pairing_of_small_order_is_reported ... ok
+[NEXT]   [DIM4SQI]   test rejections_level1 ... ok
+[NEXT]   [DIM4SQI]   test rejections_level3 ... ok
+[NEXT]   [DIM4SQI]   test restart_on_a_fresh_commitment ... ok
+[NEXT]   [DIM4SQI]   test rejections_level5 ... ok
+[NEXT]   [DIM4SQI]   test top_bit_of_a_scalar_level1 ... ok
+[NEXT]   [DIM4SQI]   test issued_responses_have_no_multiples_level1 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 33.61s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/compact_roundtrip.rs (target/release/build/sqisign-rs/f8288ab224b54e56/out/compact_roundtrip-f8288ab224b54e56)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 5 tests
+[NEXT]   [DIM4SQI]   test sizes ... ok
+[NEXT]   [DIM4SQI]   test keygen_sign_verify_level1 ... ok
+[NEXT]   [DIM4SQI]   test keygen_sign_verify_level3 ... ok
+[NEXT]   [DIM4SQI]   test typed_api ... ok
+[NEXT]   [DIM4SQI]   test keygen_sign_verify_level5 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/compact_vectors.rs (target/release/build/sqisign-rs/391577df5141d996/out/compact_vectors-391577df5141d996)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 1 test
+[NEXT]   [DIM4SQI]   test vectors_level1 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/light.rs (target/release/build/sqisign-rs/2254f0133a5c206e/out/light-2254f0133a5c206e)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 3 tests
+[NEXT]   [DIM4SQI]   test light_level3 ... ok
+[NEXT]   [DIM4SQI]   test light_level1 ... ok
+[NEXT]   [DIM4SQI]   test light_level5 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 23.03s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/one_half.rs (target/release/build/sqisign-rs/efad49ee6ae7d6ea/out/one_half-efad49ee6ae7d6ea)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 4 tests
+[NEXT]   [DIM4SQI]   test one_half_top_bit_flips_level1 ... ok
+[NEXT]   [DIM4SQI]   test one_half_level1 ... ok
+[NEXT]   [DIM4SQI]   test one_half_level3 ... ok
+[NEXT]   [DIM4SQI]   test one_half_level5 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.57s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/response_loop.rs (target/release/build/sqisign-rs/ec608cf6917e9d92/out/response_loop-ec608cf6917e9d92)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 4 tests
+[NEXT]   [DIM4SQI]   test level3_200_messages ... ok
+[NEXT]   [DIM4SQI]   test level1_1000_messages ... ok
+[NEXT]   [DIM4SQI]   test level5_200_messages ... ok
+[NEXT]   [DIM4SQI]   test small_budget_restarts has been running for over 60 seconds
+[NEXT]   [DIM4SQI]   test small_budget_restarts ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 151.20s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]        Running tests/two_point.rs (target/release/build/sqisign-rs/fdaf850207984900/out/two_point-fdaf850207984900)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 7 tests
+[NEXT]   [DIM4SQI]   test fall_back_flags_through_rejections ... ok
+[NEXT]   [DIM4SQI]   test fall_back_on_unpaired_inputs ... ok
+[NEXT]   [DIM4SQI]   test conformance_level1 ... ok
+[NEXT]   [DIM4SQI]   test conformance_level3 ... ok
+[NEXT]   [DIM4SQI]   test twenty_four_signatures_level1 ... ok
+[NEXT]   [DIM4SQI]   test conformance_level5 ... ok
+[NEXT]   [DIM4SQI]   test one_half_chain_on_the_tampered_variants has been running for over 60 seconds
+[NEXT]   [DIM4SQI]   test one_half_chain_on_the_tampered_variants ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 72.15s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sha2`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:52:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   52 | sha2 = { version = "0.10", default-features = false }
+[NEXT]   [DIM4SQI]      | ^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sha2`
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sqisign-rs`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:65:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   65 | sqisign-rs = { path = "crates/sqisign-rs" }
+[NEXT]   [DIM4SQI]      | ^^^^^^^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sqisign-rs`
+[NEXT]   [DIM4SQI]   warning: unused workspace dependency `sqisign-verify`
+[NEXT]   [DIM4SQI]     --> Cargo.toml:64:1
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   64 | sqisign-verify = { path = "crates/verify" }
+[NEXT]   [DIM4SQI]      | ^^^^^^^^^^^^^^
+[NEXT]   [DIM4SQI]      |
+[NEXT]   [DIM4SQI]   help: consider removing the workspace dependency `sqisign-verify`
+[NEXT]   [DIM4SQI]   warning: workspace (manifest) generated 3 warnings
+[NEXT]   [DIM4SQI]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[NEXT]   [DIM4SQI]      Compiling sqisign-kat v0.8.2 (/home/user/sqisign-rs/crates/kat)
+[NEXT]   [DIM4SQI]       Finished `release` profile [optimized] target(s) in 31.08s
+[NEXT]   [DIM4SQI]        Running tests/kat.rs (target/release/build/sqisign-kat/534873a783d08e6d/out/kat-534873a783d08e6d)
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   running 3 tests
+[NEXT]   [DIM4SQI]   test kat_v3_level5 ... ok
+[NEXT]   [DIM4SQI]   test kat_v3_level3 ... ok
+[NEXT]   [DIM4SQI]   test kat_v3_level1 ... ok
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.51s
+[NEXT]   [DIM4SQI]   
+[NEXT]   [DIM4SQI] TESTS PASSED, build C-light-primes
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[NEXT]   [DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[NEXT]   [DIM4SQI] STEP 2 of 3: BENCHMARK SESSION, build A-default
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:01:57Z build from clean: release, lto fat, codegen-units 1 (Cargo.toml), no target-cpu
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:02:51Z session start
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:02:51Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:10:41Z quiet: load 0.02 0.88 2.33 2/1390 300415 after 470 s
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:10:41Z pass 1: Rust
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:10:41Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/A-default/pass1
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:15:49Z pass 1: C reference
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:18:47Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:19:27Z quiet: load 0.54 0.88 1.71 3/1388 302644 after 40 s
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:19:27Z pass 2: Rust
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:19:27Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/A-default/pass2
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:24:34Z pass 2: C reference
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:27:31Z third pass (PASSES=3)
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:27:31Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:28:11Z quiet: load 0.56 0.89 1.36 1/1394 304884 after 40 s
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:28:11Z pass 3: Rust
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:28:11Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/A-default/pass3
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:33:19Z pass 3: C reference
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:36:16Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:36:56Z quiet: load 0.48 0.87 1.16 1/1393 307075 after 40 s
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:36:56Z heap
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:36:56Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper_heap --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/A-default
+[NEXT]   [DIM4SQI A-default] 2026-12-15T06:37:01Z session end
+[NEXT]   [DIM4SQI A-default] passes: 3; session value: median of the three passes' values
+[NEXT]   [DIM4SQI A-default] 
+[NEXT]   [DIM4SQI A-default] | row | megacycles | ms | per pass (megacycles, or ms where there are no cycles) |
+[NEXT]   [DIM4SQI A-default] |---|---:|---:|---|
+[NEXT]   [DIM4SQI A-default] | c-I-keygen | 31.32 |  | 31.32, 31.18, 31.83 |
+[NEXT]   [DIM4SQI A-default] | c-I-sign | 91.62 |  | 91.62, 91.58, 92.23 |
+[NEXT]   [DIM4SQI A-default] | c-I-verify | 10.98 |  | 10.96, 10.98, 11.00 |
+[NEXT]   [DIM4SQI A-default] | c-III-keygen | 102.30 |  | 102.30, 100.75, 102.89 |
+[NEXT]   [DIM4SQI A-default] | c-III-sign | 320.47 |  | 321.49, 318.30, 320.47 |
+[NEXT]   [DIM4SQI A-default] | c-III-verify | 28.92 |  | 28.97, 28.89, 28.92 |
+[NEXT]   [DIM4SQI A-default] | c-V-keygen | 218.03 |  | 218.03, 214.61, 218.90 |
+[NEXT]   [DIM4SQI A-default] | c-V-sign | 678.12 |  | 690.64, 678.12, 665.02 |
+[NEXT]   [DIM4SQI A-default] | c-V-verify | 74.49 |  | 74.47, 74.56, 74.49 |
+[NEXT]   [DIM4SQI A-default] | dim2-I-keygen | 32.72 | 11.69 | 32.72, 32.82, 32.63 |
+[NEXT]   [DIM4SQI A-default] | dim2-I-sign | 99.30 | 35.46 | 99.30, 99.03, 99.33 |
+[NEXT]   [DIM4SQI A-default] | dim2-I-verify | 11.12 | 3.97 | 11.12, 11.13, 11.12 |
+[NEXT]   [DIM4SQI A-default] | dim2-I-verify-compressed | 13.22 | 4.72 | 13.22, 13.26, 13.19 |
+[NEXT]   [DIM4SQI A-default] | dim2-III-keygen | 107.82 | 38.51 | 107.82, 108.33, 107.47 |
+[NEXT]   [DIM4SQI A-default] | dim2-III-sign | 379.80 | 135.64 | 379.80, 381.90, 375.97 |
+[NEXT]   [DIM4SQI A-default] | dim2-III-verify | 29.81 | 10.65 | 29.81, 29.83, 29.76 |
+[NEXT]   [DIM4SQI A-default] | dim2-III-verify-compressed | 35.24 | 12.59 | 35.24, 35.32, 35.15 |
+[NEXT]   [DIM4SQI A-default] | dim2-V-keygen | 248.00 | 88.57 | 249.42, 248.00, 246.84 |
+[NEXT]   [DIM4SQI A-default] | dim2-V-sign | 766.66 | 273.81 | 765.76, 766.66, 771.60 |
+[NEXT]   [DIM4SQI A-default] | dim2-V-verify | 79.75 | 28.48 | 79.75, 79.73, 79.80 |
+[NEXT]   [DIM4SQI A-default] | dim2-V-verify-compressed | 93.45 | 33.38 | 93.45, 93.31, 93.49 |
+[NEXT]   [DIM4SQI A-default] | dim4-I-keygen | 35.15 | 12.55 | 35.15, 34.93, 35.18 |
+[NEXT]   [DIM4SQI A-default] | dim4-I-sign | 47.49 | 16.96 | 47.60, 47.40, 47.49 |
+[NEXT]   [DIM4SQI A-default] | dim4-I-verify-four | 75.07 | 26.81 | 75.57, 74.26, 75.07 |
+[NEXT]   [DIM4SQI A-default] | dim4-I-verify-four-onehalf | 43.03 | 15.37 | 43.03, 42.76, 43.29 |
+[NEXT]   [DIM4SQI A-default] | dim4-I-verify-two | 47.21 | 16.86 | 47.44, 46.48, 47.21 |
+[NEXT]   [DIM4SQI A-default] | dim4-I-verify-two-nocheck | 46.46 | 16.59 | 46.46, 45.88, 46.64 |
+[NEXT]   [DIM4SQI A-default] | dim4-I-verify-two-onehalf | 28.75 | 10.27 | 28.71, 28.75, 29.25 |
+[NEXT]   [DIM4SQI A-default] | dim4-I-verify-two-onehalf-light | 26.21 | 9.36 | 26.21, 26.05, 26.58 |
+[NEXT]   [DIM4SQI A-default] | dim4-I-verify-two-onehalf-light-noprime | 25.29 | 9.03 | 25.29, 25.20, 25.64 |
+[NEXT]   [DIM4SQI A-default] | dim4-III-keygen | 133.25 | 47.59 | 133.25, 132.71, 133.82 |
+[NEXT]   [DIM4SQI A-default] | dim4-III-sign | 143.35 | 51.20 | 145.30, 143.27, 143.35 |
+[NEXT]   [DIM4SQI A-default] | dim4-III-verify-four | 193.44 | 69.09 | 193.71, 193.44, 193.32 |
+[NEXT]   [DIM4SQI A-default] | dim4-III-verify-four-onehalf | 110.97 | 39.63 | 110.98, 110.97, 110.89 |
+[NEXT]   [DIM4SQI A-default] | dim4-III-verify-two | 118.35 | 42.27 | 118.31, 118.35, 118.53 |
+[NEXT]   [DIM4SQI A-default] | dim4-III-verify-two-nocheck | 116.82 | 41.72 | 116.82, 116.77, 117.00 |
+[NEXT]   [DIM4SQI A-default] | dim4-III-verify-two-onehalf | 73.39 | 26.21 | 73.39, 73.28, 73.54 |
+[NEXT]   [DIM4SQI A-default] | dim4-III-verify-two-onehalf-light | 66.73 | 23.83 | 66.49, 66.73, 66.81 |
+[NEXT]   [DIM4SQI A-default] | dim4-III-verify-two-onehalf-light-noprime | 64.44 | 23.02 | 64.44, 64.73, 64.33 |
+[NEXT]   [DIM4SQI A-default] | dim4-V-keygen | 250.67 | 89.53 | 250.70, 248.99, 250.67 |
+[NEXT]   [DIM4SQI A-default] | dim4-V-sign | 295.86 | 105.66 | 295.86, 297.24, 295.76 |
+[NEXT]   [DIM4SQI A-default] | dim4-V-verify-four | 480.89 | 171.75 | 481.12, 480.12, 480.89 |
+[NEXT]   [DIM4SQI A-default] | dim4-V-verify-four-onehalf | 274.84 | 98.16 | 274.84, 274.81, 274.88 |
+[NEXT]   [DIM4SQI A-default] | dim4-V-verify-two | 289.56 | 103.42 | 289.47, 289.56, 289.88 |
+[NEXT]   [DIM4SQI A-default] | dim4-V-verify-two-nocheck | 287.16 | 102.56 | 287.23, 287.16, 287.07 |
+[NEXT]   [DIM4SQI A-default] | dim4-V-verify-two-onehalf | 179.35 | 64.06 | 179.35, 179.56, 179.34 |
+[NEXT]   [DIM4SQI A-default] | dim4-V-verify-two-onehalf-light | 162.67 | 58.10 | 162.67, 162.93, 162.60 |
+[NEXT]   [DIM4SQI A-default] | dim4-V-verify-two-onehalf-light-noprime | 158.91 | 56.76 | 158.86, 158.98, 158.91 |
+[NEXT]   [DIM4SQI] SESSION COMPLETE, build A-default
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[NEXT]   [DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[NEXT]   [DIM4SQI] STEP 2 of 3: BENCHMARK SESSION, build C-light-primes
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:37:01Z build from clean: release, lto fat, codegen-units 1 (Cargo.toml), no target-cpu
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:37:55Z session start
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:37:55Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:38:55Z quiet: load 0.55 0.87 1.13 1/1389 308217 after 60 s
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:38:55Z pass 1: Rust
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:38:55Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes/pass1
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:43:57Z pass 1: C reference
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:46:52Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:47:22Z quiet: load 0.61 0.89 1.03 1/1391 310349 after 30 s
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:47:22Z pass 2: Rust
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:47:22Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes/pass2
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:52:24Z pass 2: C reference
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:55:22Z third pass (PASSES=3)
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:55:22Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:56:12Z quiet: load 0.54 0.88 0.98 1/1391 312564 after 50 s
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:56:12Z pass 3: Rust
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T06:56:12Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes/pass3
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T07:01:14Z pass 3: C reference
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T07:04:10Z waiting for quiet: 1-minute and 5-minute load averages under 0.90
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T07:05:10Z quiet: load 0.38 0.88 0.97 1/1389 314838 after 60 s
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T07:05:10Z heap
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T07:05:10Z + taskset -c 13 /home/user/sqisign-rs/paper-dim4/bench/target/release/paper_heap --out /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e/C-light-primes
+[NEXT]   [DIM4SQI C-light-primes] 2026-12-15T07:05:15Z session end
+[NEXT]   [DIM4SQI C-light-primes] passes: 3; session value: median of the three passes' values
+[NEXT]   [DIM4SQI C-light-primes] 
+[NEXT]   [DIM4SQI C-light-primes] | row | megacycles | ms | per pass (megacycles, or ms where there are no cycles) |
+[NEXT]   [DIM4SQI C-light-primes] |---|---:|---:|---|
+[NEXT]   [DIM4SQI C-light-primes] | c-I-keygen | 31.61 |  | 31.75, 31.59, 31.61 |
+[NEXT]   [DIM4SQI C-light-primes] | c-I-sign | 91.81 |  | 90.96, 91.81, 92.03 |
+[NEXT]   [DIM4SQI C-light-primes] | c-I-verify | 10.98 |  | 10.95, 10.98, 10.98 |
+[NEXT]   [DIM4SQI C-light-primes] | c-III-keygen | 102.87 |  | 102.67, 102.87, 103.54 |
+[NEXT]   [DIM4SQI C-light-primes] | c-III-sign | 320.81 |  | 317.70, 320.81, 325.17 |
+[NEXT]   [DIM4SQI C-light-primes] | c-III-verify | 29.00 |  | 28.93, 29.01, 29.00 |
+[NEXT]   [DIM4SQI C-light-primes] | c-V-keygen | 212.83 |  | 219.26, 212.83, 211.39 |
+[NEXT]   [DIM4SQI C-light-primes] | c-V-sign | 678.09 |  | 678.09, 676.45, 679.64 |
+[NEXT]   [DIM4SQI C-light-primes] | c-V-verify | 74.58 |  | 74.53, 74.60, 74.58 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-I-keygen | 31.86 | 11.38 | 31.86, 31.80, 31.88 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-I-sign | 90.47 | 32.31 | 90.47, 91.72, 90.21 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-I-verify | 11.17 | 3.99 | 11.17, 11.17, 11.18 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-I-verify-compressed | 13.26 | 4.74 | 13.24, 13.26, 13.26 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-III-keygen | 103.34 | 36.91 | 103.34, 103.75, 103.33 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-III-sign | 322.32 | 115.12 | 322.34, 322.32, 321.80 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-III-verify | 29.73 | 10.62 | 29.72, 29.77, 29.73 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-III-verify-compressed | 35.17 | 12.56 | 35.18, 35.17, 35.16 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-V-keygen | 237.51 | 84.82 | 237.51, 239.64, 237.48 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-V-sign | 632.89 | 226.04 | 630.97, 638.80, 632.89 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-V-verify | 79.63 | 28.44 | 79.49, 79.63, 79.78 |
+[NEXT]   [DIM4SQI C-light-primes] | dim2-V-verify-compressed | 93.46 | 33.38 | 93.46, 93.88, 93.40 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-I-keygen | 34.17 | 12.20 | 34.17, 34.06, 34.18 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-I-sign | 45.86 | 16.38 | 45.93, 45.86, 45.70 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-I-verify-four | 75.18 | 26.85 | 74.65, 75.18, 75.45 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-I-verify-four-onehalf | 43.00 | 15.36 | 42.80, 43.06, 43.00 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-I-verify-two | 47.08 | 16.82 | 46.61, 47.08, 47.35 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-I-verify-two-nocheck | 46.16 | 16.49 | 45.86, 46.16, 46.28 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-I-verify-two-onehalf | 28.93 | 10.33 | 28.86, 29.05, 28.93 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-I-verify-two-onehalf-light | 26.33 | 9.40 | 26.28, 26.48, 26.33 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-I-verify-two-onehalf-light-noprime | 25.43 | 9.08 | 25.39, 25.53, 25.43 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-III-keygen | 129.35 | 46.20 | 132.04, 129.35, 128.55 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-III-sign | 137.51 | 49.11 | 136.97, 137.51, 137.76 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-III-verify-four | 193.04 | 68.94 | 192.81, 193.04, 193.59 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-III-verify-four-onehalf | 110.60 | 39.50 | 110.60, 110.48, 111.20 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-III-verify-two | 118.36 | 42.27 | 118.36, 118.05, 118.53 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-III-verify-two-nocheck | 116.75 | 41.70 | 116.75, 116.46, 117.19 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-III-verify-two-onehalf | 73.51 | 26.25 | 73.51, 73.13, 73.96 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-III-verify-two-onehalf-light | 66.80 | 23.86 | 66.56, 66.80, 67.16 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-III-verify-two-onehalf-light-noprime | 64.39 | 23.00 | 64.23, 64.39, 64.64 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-V-keygen | 239.66 | 85.59 | 240.15, 238.99, 239.66 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-V-sign | 283.22 | 101.15 | 282.65, 283.22, 283.27 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-V-verify-four | 480.77 | 171.71 | 480.77, 480.38, 480.88 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-V-verify-four-onehalf | 274.76 | 98.13 | 274.76, 275.31, 274.70 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-V-verify-two | 289.93 | 103.55 | 289.93, 290.03, 289.60 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-V-verify-two-nocheck | 287.33 | 102.62 | 287.33, 288.19, 287.07 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-V-verify-two-onehalf | 179.45 | 64.09 | 179.45, 179.95, 179.28 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-V-verify-two-onehalf-light | 162.70 | 58.11 | 162.70, 162.98, 162.65 |
+[NEXT]   [DIM4SQI C-light-primes] | dim4-V-verify-two-onehalf-light-noprime | 159.13 | 56.83 | 159.13, 159.14, 158.83 |
+[NEXT]   [DIM4SQI] SESSION COMPLETE, build C-light-primes
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[NEXT]   [DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[NEXT]   [DIM4SQI] STEP 3 of 3: SUMMARY
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI] SUMMARY: Improving the Efficiency of 4-Dimensional SQIsign (Ray, Barreto; ePrint 2026/2906)
+[NEXT]   [DIM4SQI] What was measured: the dimension-4 (compact) scheme with the lighter verifier.
+[NEXT]   [DIM4SQI] NOT measured here: the uncompressed format, the explicit entry.
+[NEXT]   [DIM4SQI] commit: 208f88e5080b0d11552dffc0164d0b74359a026c
+[NEXT]   [DIM4SQI] uncommitted paths: 2
+[NEXT]   [DIM4SQI] started: 2026-12-15T05:48:18Z
+[NEXT]   [DIM4SQI] pinned core: 13; builds: A C
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI]
+[NEXT]   [DIM4SQI] BUILD A-default
+[NEXT]   [DIM4SQI]   This folder: one session of paper_session.sh, compact format, build A-default.
+[NEXT]   [DIM4SQI]   bench features: ''; the crate as it is
+[NEXT]   [DIM4SQI]   commit: 208f88e5080b0d11552dffc0164d0b74359a026c; pinned core: 13
+[NEXT]   [DIM4SQI]   passes: 3; value: median of the three passes' values
+[NEXT]   [DIM4SQI]   megacycles; in parentheses, times the dimension-2 verifier of the same build
+[NEXT]   [DIM4SQI]                                                               I              III                V
+[NEXT]   [DIM4SQI]   C reference, verify                              11.0             28.9             74.5
+[NEXT]   [DIM4SQI]   Rust dimension 2, verify                         11.1             29.8             79.7
+[NEXT]   [DIM4SQI]   dimension 4, verify:
+[NEXT]   [DIM4SQI]     four points, two half-chains (SQIsignHD)       75.1 (6.75x)    193.4 (6.49x)    480.9 (6.03x)
+[NEXT]   [DIM4SQI]     two points, two half-chains                    47.2 (4.24x)    118.4 (3.97x)    289.6 (3.63x)
+[NEXT]   [DIM4SQI]     four points, one half-chain                    43.0 (3.87x)    111.0 (3.72x)    274.8 (3.45x)
+[NEXT]   [DIM4SQI]     two points, one half-chain (as published)      28.8 (2.58x)     73.4 (2.46x)    179.4 (2.25x)
+[NEXT]   [DIM4SQI]       + lighter fixed part                         26.2 (2.36x)     66.7 (2.24x)    162.7 (2.04x)
+[NEXT]   [DIM4SQI]       + lighter, no primality test                 25.3 (2.27x)     64.4 (2.16x)    158.9 (1.99x)
+[NEXT]   [DIM4SQI]   dimension 4, sign                                47.5            143.4            295.9
+[NEXT]   [DIM4SQI]   dimension 2, sign                                99.3            379.8            766.7
+[NEXT]   [DIM4SQI]   C reference, sign                                91.6            320.5            678.1
+[NEXT]   [DIM4SQI]   rows that moved by more than the noise bound between passes 1 and 2: 5
+[NEXT]   [DIM4SQI]
+[NEXT]   [DIM4SQI] BUILD C-light-primes
+[NEXT]   [DIM4SQI]   This folder: one session of paper_session.sh, compact format, build C-light-primes.
+[NEXT]   [DIM4SQI]   bench features: 'light-primes'; signers with the lighter primality (lab feature light-primes)
+[NEXT]   [DIM4SQI]   commit: 208f88e5080b0d11552dffc0164d0b74359a026c; pinned core: 13
+[NEXT]   [DIM4SQI]   passes: 3; value: median of the three passes' values
+[NEXT]   [DIM4SQI]   megacycles; in parentheses, times the dimension-2 verifier of the same build
+[NEXT]   [DIM4SQI]                                                               I              III                V
+[NEXT]   [DIM4SQI]   C reference, verify                              11.0             29.0             74.6
+[NEXT]   [DIM4SQI]   Rust dimension 2, verify                         11.2             29.7             79.6
+[NEXT]   [DIM4SQI]   dimension 4, verify:
+[NEXT]   [DIM4SQI]     four points, two half-chains (SQIsignHD)       75.2 (6.73x)    193.0 (6.49x)    480.8 (6.04x)
+[NEXT]   [DIM4SQI]     two points, two half-chains                    47.1 (4.22x)    118.4 (3.98x)    289.9 (3.64x)
+[NEXT]   [DIM4SQI]     four points, one half-chain                    43.0 (3.85x)    110.6 (3.72x)    274.8 (3.45x)
+[NEXT]   [DIM4SQI]     two points, one half-chain (as published)      28.9 (2.59x)     73.5 (2.47x)    179.4 (2.25x)
+[NEXT]   [DIM4SQI]       + lighter fixed part                         26.3 (2.36x)     66.8 (2.25x)    162.7 (2.04x)
+[NEXT]   [DIM4SQI]       + lighter, no primality test                 25.4 (2.28x)     64.4 (2.17x)    159.1 (2.00x)
+[NEXT]   [DIM4SQI]   dimension 4, sign                                45.9            137.5            283.2
+[NEXT]   [DIM4SQI]   dimension 2, sign                                90.5            322.3            632.9
+[NEXT]   [DIM4SQI]   C reference, sign                                91.8            320.8            678.1
+[NEXT]   [DIM4SQI]   rows that moved by more than the noise bound between passes 1 and 2: 2
+[NEXT]   [DIM4SQI]
+[NEXT]   [DIM4SQI] tests: A-default: PASSED (dimension-4 suites and known-answer tests)
+[NEXT]   [DIM4SQI] tests: C-light-primes: PASSED (dimension-4 suites and known-answer tests)
+[NEXT]   [DIM4SQI]
+[NEXT]   [DIM4SQI] RESULT: CLEAN. All rows present, all tests passed, signing and verification in the expected order.
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI-PASTE] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign (Ray, Barreto; ePrint 2026/2906)
+[NEXT]   [DIM4SQI-PASTE] Results of the run DIM4SQI-2026-12-15-0548-208f88e, as text. Nothing is written to disk.
+[NEXT]   [DIM4SQI-PASTE] Copy everything from each BEGIN line to its END line, both included, and paste it back.
+[NEXT]   [DIM4SQI-PASTE] ===== BEGIN BLOCK 1 of 1 (numbers, tables, machine, logs) run=DIM4SQI-2026-12-15-0548-208f88e files=49 lines=371 sha256=fb7f4d4e0e241bd53fdd07cc1d2863ac8c37fbb636b5ff775edea90a344f79c8 =====
+[NEXT]   /Td6WFoAAATm1rRGAgAhARwAAAAQz1jM40f/UkNdACISRdhCEmtawH9yTpqB9F5IFrBNIa0WHxFd
+[NEXT]   MvlDYCqZOFiHh1u0BowN2pr1mi+c2WTLozStPHiRlBMf5J020PQ1uDSuO76q5hQC3/I587hhp/5T
+[NEXT]   ImvRuMaqnfQw6yjxJPp1g0FPfEe3y8Zh45hgjlV4ui4N7LQQsnRWJPzTB6lmM60ICy+H5Ol2gYQy
+[NEXT]   Sx5YcG5O4KnKaFb6o8SYs0kXV6+sJA7R+GJ+gHIHHWXoMN9yLYJlqz+68XvjJwM0NcdEwkEWHB+A
+[NEXT]   c0H4RWYpa6s0r9knmrWT3xnrIXklnk18QQMeH37GAcCC46O1G5bVfgBKp48mauUuAxogITOjk3aq
+[NEXT]   BgcFOlxESAt4+NO0p6NseY3RLfcgD0bx6TpZjgzHi7v7WLpMfkc68xqWiV+UkOULcuYAbOUrzNXG
+[NEXT]   ZISk/E67qNwlrRIE+JGduIRZrcS7izJoOiwkyVkw6GUVIgnGDAl8fCUXsPHwECK+kOAcwZYTB6QE
+[NEXT]   XPZudY3sLtr+/ViOxKqrzwa4fSbaa9q7SBkqluGTsQAE8jo+aenr8vP7rqfralVHgRoJ28LpF6Pc
+[NEXT]   0CoMWAHGpwLtP7ZSZui06Xhz4SgNeT4kSfXFkJd/Lf88M7neqREMKHxabtN5wecg7l9vhrVezj1d
+[NEXT]   Wb7Dr99y7rvb+zrBZ6Z+4cbwqfBIfMEqLw8xEzFJc0nCIhUi1J1K2MpV6YZP/M0Zt8y59oXK+d58
+[NEXT]   p3Mvvo/RkXwpwZhYya55KnIHZ6wHOX6dEZhk08MPFrMgHA0sdsyfH3CFSvTM8+MWLm+jF5bWchzg
+[NEXT]   8bdaxDVKmDWogFVhLUbKYMCg8H4tU8NbNzRfTzUJUY/K53//EyZH77vGAGvE1k2pwLsH7Ln9h9sC
+[NEXT]   DmzEltI6NfnA6svPfdIbyBQHsRWq85lQhY3FaUhA+s4dmrE9m/gGWvsa3qngkk9zmgpOaliceqDG
+[NEXT]   HXVMgRphJxnya2vA+EgN2rlz0zNy/cHjn6z8Y8Q4inX0ja4pEhtJQG36wEaeNmsk07PSCLZeqwAs
+[NEXT]   oJ9bi0YtCDPnKMME8vzOtkJYjvWCWkez9xZPTLJDLmB/zawzE5eTfouW2JCgSlCUliCuSb8Dnx1i
+[NEXT]   fTlYmjzdEauAJ871VlhZmaWzL4FlMNA6C9WwRHnVie90SL9cIV9GhZJDYf0RoJVDDDme42d1rZS0
+[NEXT]   4QSEMjYV8axpMugeNdQJLgkbjIIlae17db+7+ugH0y/jJ6fGCh0JhKqj7YiH1ucIfrnNw+RSzVfP
+[NEXT]   6CcnxIooXZvAhHU1QGyxUKQkl3KxNJNKGyelJ4Fy3UATP/rbBMXnLHH0Oqjuw73P+hQfTlxwJ10K
+[NEXT]   I9NBcGibsonH0YvA/SV1S/492mw9dc+i+j2tcreiQBPsE7NER+/8GmeY5IYocoAyeXMRX4b0prtI
+[NEXT]   S491RuHRVJFHM9covqgQ248ZLGLbEkt6inKv+HvhexXjunHAmtJxccnpuCqlowLwxUTFqAnYaqxI
+[NEXT]   BYY2LYzF3feSuZm+4uMRW7wGrC+jyS2KrrQbqfA8Bn59or5GeUdAcKcJ6CbBnuyU++yXuirCqEFh
+[NEXT]   n9cE90Naqb9s/8m4mx6tTWj/cWjUtSEWzybVmwzYsDS6zvqNTBjDPzPGJHGi36Uc31dgXiaf3Hct
+[NEXT]   zgby7bEtZ/E5u5rsd2MTA/BJCacnu9dE2buT6Cp3H6LPiljDXoobkGatHTfYxjPkomaZO+6Afq20
+[NEXT]   l0vnK88SZD4xZ5quHaRkgGBeN7Obzs0Xtrrb5OX2rNK792arce+eIzEXUOjnND4uf15ReQjfF0Wh
+[NEXT]   aqD8rBhLh95zooL8CSPyHXtWd657ZLzkwgG74zUqu3gAY+8zSkEfbRFGs+kCjaAQm94cu65xjemL
+[NEXT]   NtLBXamGsiKCgvKsgPXuhFro9EpoIczYAN+Z+o7UUD4UyIAkxLgaSwH89PfD0mMj4nocTsR85dSA
+[NEXT]   IgZwVoq5iM7rMKnOaGLFCtMu2KkM0V2ss/i7h2PYdOBtdrveQ1PpvR3P0lKXUS/7aONHwMi+0zyY
+[NEXT]   1/9+pBH56zhYMNW5KMLEuTf+00tKCDZuY2BwmVriWBaX7lfJiGHsPq6FO79RrFskFY5NcWEP12s3
+[NEXT]   U2QEo+TupPQopjv+CvhLYMcNdqyCS0IOCEWMIYUgEi1/xkWh0yVnE0T867YyPNzBOy6AHnQ8HcV2
+[NEXT]   VedoZFvW1GD+/edLX2FZK2l4z3Spk030ewNiVtsFssqS7s0XtURjyCZcdZYZL64kyF53JxTTL4PB
+[NEXT]   yBYzVJwkhXTIOrfmP8sMosddooBWbftio3KXsZrhLlv+98I4MqD1fIhmcu0SfUnby8j4Z5CRvf+K
+[NEXT]   9HNhwIX2rauuw2q4fAf++4JUfTKaQjJthpl1KhWhz5RSO++xZitoB2hcqXxlANks89O8bELLsnK0
+[NEXT]   QB1ZN1sZx93lIhx1si1Ozq8nE6+U8ZwZdzZrQBrIn/iuW+uoPvFeKuM5e8iGCzXZtSDgYW/CZzA1
+[NEXT]   yP9pE7PH/bGmZXOWdQ3xHwrwHR4Vfg5bkyfpA3ydgSXebsxD2eghTFGB3iXooMCM/zEoPG7v7cwF
+[NEXT]   iApf0wVtsAibvFSvgGCZIZRDUvecSl3fAcUD3F4VKEvakEv1ACiYhYm0lhh5AGoCTSGZZVVMgtj3
+[NEXT]   R019k/h+4CKa3z0yMfmapOWzHI7+oSGd+c6LcEWoOI/t4aOzk4AfoUiN0rcwZMQ1PbfELRAiJUku
+[NEXT]   mu9kDXSSVdgNK1rTgbddefuOy0yFxjdtBrvPkJxPv33jfdktxUREHrZl7/Xm7UdMit7vhw++AWrs
+[NEXT]   Uq2jynXXSNhC0qAZp+OvVsgD5WZgoXZsLlDFJmqKJmOOKjoaxpU2T9ToAV+nPXhmYjk8LaCXyYbb
+[NEXT]   O4wysjaHnQrcD7CgCGE4O0PgGb/AXUYFWpPxOXTIspsl/4EkyvjW5T3NBcTmuYRT0zChr5mH8Nf+
+[NEXT]   civjnJDgM9vX3uvP0+b3r/fs7JGEoWchXnTKOmn18hObQnrCVM+ULQAJTK2oi15sYrGBkU82DvSe
+[NEXT]   a6n2HRodw0iec2e18pNErbJj3nt9Fujr9bDX0wWPm37Vmhjugx3ObtbwsJ0JW6G4+gutshF0w5C9
+[NEXT]   x4lrFvL0vF0LseSC+GRmSkkeA0LimQ2hu/tUFFZmrKKIKF17AWCToJmyCWgB7KzClKdV/Tmh1jjo
+[NEXT]   qT8sftGNkiRWHVHfDrZw2zsD92iQgX3MwywMEEsfbWZ8Ts//hc2yYyJlvtBHf510/iVTJwjLOeSp
+[NEXT]   tbXclHepeJ7S07cQKyoQ/A9vigXwKnx/bQk/8tR8LXP/o1AYQeliLaE1VEHxeCQ70hIdE8nC2fbC
+[NEXT]   hztbLvioeDoxsb4tXqStkvkylSAjZrxPrv/6SMIVZT7l7VJWtvoj5H8Jg5Y/hYmtcEuy3L3T3h2z
+[NEXT]   5pWxBTzUnIT8r75lqHyxLDnwX5JXbmqi1Xs/ORKfk1A6PkabODx4ecvkNGj7282q9P8+YBU9b9Tw
+[NEXT]   zorUtcUFIq6MLhtlcjwkvv7w2qwcGft/0BDWhQrX5SQBozgcL412CLRChBVzQ3/vvi2/NxzxKcq9
+[NEXT]   3W1j49VKnfP+yBWPKu45+1V1YvxoszLfD0JiRilGmFiwgLMfjQHX2PMQRakp8JvYY0kzhnjVziHj
+[NEXT]   55saQ0VIG2DJ7jr56kkz7vZAz/yhS6hoLtqJbmlH+LogEHqmKHdGTe92MBpGP2vrhgDdEfTFFg2E
+[NEXT]   /T6BSCfvtCtbjhvqoMx2Xe25YGXfS7WXypVeFt9RZen7I1pH844wxIWahQau0ATN/s8cnW8csV3t
+[NEXT]   jfYJtFHP4l8yaG5MvQxqkWcpvDtBpxWbQnROBpv89yci174kT0DMgrK5wq0c6lULGqAynbom85RK
+[NEXT]   AQFKKw0olqQx2n4xQUTVuzIE5kRk4pF2D5/wXaRHXxI6CRfUCHCrGkXtK2NQU2XwSnyr6fhc1Xzj
+[NEXT]   PE0sfZjAaUiFv09rBm90k0jONx9GyZIiU3e3W3dLrDCKDUCMzz8Ks7eXpBGBSVE6CIXkDVillH7o
+[NEXT]   YqkhPBKWm5niMPRFmrwHgHsT3K1cmoPNZo3oI/ydusd26Ioq4//dUkItWSY2KOJprgfAYDsPzIbC
+[NEXT]   9sSOr2lG/B+Eq+wFLLstS0w8Gd8fSNUzflOAZzhvt4BYJ0k+jI5CI9SJ+D1MJLfjF9VJ9FGIgnZ1
+[NEXT]   4J9/DpM0O12McZydZIHVgK/1eB8u+QQvCbwDfSEb0bkzO3fFu0AvY2dmKE3dtug6tAkn49O+5TYb
+[NEXT]   XpGWCuAPnsgiFdho2H8Py/Z8sKWKbPAPdfjw1f29kTd/QYMWxynkfM19d8gL25sprtXSJ20weHZQ
+[NEXT]   Nv8/j7pVNwTA4A/aFnexb39NEuHenbNZ/KpwJ0c/m+wCh5x0HOBhC6ay1+3joXzklL835IQNhOad
+[NEXT]   b9cT4O/bSTIKVf10HcYebj5b4fqyWvXRl8GIneE0S8bPlZGAK92myrQLA5RyJnVQ6x0d/IofHSP2
+[NEXT]   SDNEQ4OKlDpaA3eqvBU3C4guREZB+Zk4vxi1iOOLFHLLytpOurgtWZ6vPWTUfr8xCuKH2k3IMnOL
+[NEXT]   3tKQS70WtvFqXmhzao5KcT0NhdZctX2ZPUlBZNBofUknz2lEmYcxMw8siDkLRzWtMBs23KDft8Hu
+[NEXT]   kpKskHdabb6v9njBzVaLmwr30OsvXNeoUCfj3kuKkSrpxlTkw0lIZqqIHu6AkS5yx+9xzEEWtOt7
+[NEXT]   qv8hiAQRY2VpgVxijc0Oezno23anOmbe6s8k3a7GIxQUNNMVQKsc2gzwGB0hlydoPI6GUAvGBT/+
+[NEXT]   N2l9cSGo2+D0f554olgezPJlMkzcPPCaTH8qbHW8OUZNhaF/ePMJCaMbe/0rkGyRXHJfxf1+FtXx
+[NEXT]   3xt78k4IOHTlTXtfPUv37BFPa4V7/AdOqr2kw48k3vwektb86uesG4mWv5y1oG6S7JzVmWDuutOJ
+[NEXT]   kcz9tRFGmqcDwKuNMngr25yVaoF9okewWvaMWWg1JNhnm2Pz3II+NlpODhrDlUnTejeZKNQkkmgr
+[NEXT]   zDbaeRY5TL2oIQXhE2oilQJXnLZGH+I2XiRhSU4fl7mWLXdiXUS4JTZLk7B9px7vn6CDfzY1+I2t
+[NEXT]   4TUPhJitBHuBd2F9aXDNYc4GFP2tTxGyIDjfTLnmRu/NkxbZfIYb60DEbtez8gPo+Gt/xDNI0ZcO
+[NEXT]   wrZeRfPSFLdkngsYnSnLSR1Ls3yOOraVNdC67Tm2+I79pq6rnABJfEnmLd89kFc8sxmipuVO5kCF
+[NEXT]   61YRVSAIFOpYZcrqKaf53XFya2rXB7hMJrcHR2Lw4HqbcoMHquh6B2/+n5EVqhKIIOw4GuXWDXbZ
+[NEXT]   VCFCEQLDi0Qe9kNN3lduPqtOWb6hlJVarMNlJ8WgxFHizawVpRcRhKauU2FPI6/c+7NlNa05NHyE
+[NEXT]   hGboTYHVOToFDAlIF9ZiauSKqS8T8rTBCNKBHyZgO2D50HsHNmzV56RPweu7EYbqJ/ihMnUfeWfz
+[NEXT]   ISSSqE44erjumTB2n5DUdf2Ww10JsgUokmfscfIVsuCXXKel39Ddde+urzJeurWnN3xy7pIB63Ua
+[NEXT]   PfjbaXnV+wijj0VJCiHMM12D1LjMw+P4x/mNtP32boL8gLibE+4LPtKtz9RlM91OphUgdKgt4tw+
+[NEXT]   E0+zny0NmE7S8qzaPKaGJehzpUNjpH7SVVx8UxtdxQdWxElgB6XntqQ8NqxysSrrLJ867hCxEx32
+[NEXT]   6xAaEBPxUdEjorPpvSsFQdv7hIAO0c1B+oX1Sn3b1Iwho6nJOpY5BUhfretYO64KSmKEjV9FR/76
+[NEXT]   MVjLV09YJxO5OZZW3g0HYXTa1Ge80H9rY4g2xDiXHtVAR2mx+E8pDeDtSlfmqb80uD+Sb+eOriSX
+[NEXT]   XbyXPMJsDXlQGszr5jU4twNqQgySRjsjJqclDP+UZ6FU96tlfEs6fFQvATpF/uDCGAP97YxcBymC
+[NEXT]   SykG1R29wGtzHUpRxx/YzBPU1nbZzPqUxHyZ+ORcfXw+Y74bJ+1ECZHpKPtnfhMaIkzRjp5DmuSR
+[NEXT]   5COXW5LDPOVPMRnv/fhLZA1w2dZXfL+ZK0pd08HTEDVkbpOz+GW1xSnbAjmJW/1dJgSkwmawgexR
+[NEXT]   uyT1w2JaPLRW0FY1yvdSR1aUWcLlKMGHoq79ti7op4eI/OnDW3xjXLMXkTm+jOl/xI9bAPy+Bg1P
+[NEXT]   UO0HqiD26E1XPJXIu/JpE5vPBgDvS0VwroK77ypJee55zO5MdgnfCdS2fEWaIHGCL52BMzLcD2ak
+[NEXT]   lma9ykYCn8rLsIJDb4M4lM/8JCoSGOyRCgqCra6RyhN4xVkEjZa/lucIpSKWb1oJVUxKqhHfk7it
+[NEXT]   yXMKAMvsws/rNwJL3fRF7OhC6I4kkR1RklEN7eanNwlOI5jQvhTo8jA0DAtA1+iaMi1zx5YfKos3
+[NEXT]   gDsIttk9Bf56YnwXpep0A6VDYsVePCw+vJxutD7V0OtUHfPYpG+l7lKxmVlAoNrCKkZpAItuGFdy
+[NEXT]   ug95VGAWFwXiQQ7erNb+uPbw3PjBx2fEBtceSKW36i65ugL6Mdlkeoz9JOz4tp2bAd8VvWhhEIq2
+[NEXT]   b6HAnRDzK/Jp+Ryj8t9OO6jkfjyY6sqb/Vm8pWpj4jvw1DtMu16rsI16qq55p6wz71MUXAjpCQnH
+[NEXT]   B09oYXe3CZksGW+2ggv5PkHZzOuaV6iRCUmLA0zfT0z6cUQn2ihUsayjxCPPPpL5NvFZFli/qHFK
+[NEXT]   HUsPF8UfRl9OLMQrhqakyTSvtPnWL2CTM92OTNPj4D7lx4AIS6gV0CGrdL7IGdyyAFSFDKd56hLH
+[NEXT]   r6DHWILmz29L6G3TsNk7O4IFttMz4Od00rLNHjxVP1hVnwWURZ5LkIhrdr54Djl2r/mgwhRNEaoc
+[NEXT]   h/FTueT7Th5vlci3SHn3QSsShYLe0iTCIx7aYfDXMr844O/SqevhwyAG+D6RZXEEu1WDDEynCj5l
+[NEXT]   5KKxZVHocOON5DjeXqMB4IH5ROK7MOYpGUeYdIBe4qjdUSM+KmUu4GKhvt8D3wPjaqPgnNwSttEu
+[NEXT]   azzcic5wvQr70/SG8hukeM/7vU1+TfjpapvN9XnBSQq+nELi+gp5GQk/9l3N8TkWG1PBX6INnuRl
+[NEXT]   m7QIJiAfqMeKQfd7A7bSVWmjdakV2YJPTMtNYOJI7MgTmZ+1nmwtv6XjLIdmV3i6mEpMRmVTF6b7
+[NEXT]   eeyANZ75BVG4L/vgl//jhoSCgttAleuuElQbv0Ro9k5WGDSSTJIguVxoNUqslHr8XlLFf7LpkI7g
+[NEXT]   dXZ2pqVEkhKG2XfapkAqbgb6Ckh3c0mWUMTAmX9CqJiEUkZIECAcVQMc6BEWDbU6WTuO876sJ+z/
+[NEXT]   SfSEpYg7qti0p320WsAsMOxNWlXN3r5CzbVI6NfxXHIQUlIXbEeJ/AqwNi/4BF0sOGfkFdowYnsl
+[NEXT]   ScofCtpRVQXOFuKvAXhsfK2EMrucVreipkxhN4n0Hcorvdokk49AnSyK23AVFsOe9+KoT1T0Kc1S
+[NEXT]   uDJ1fTDxhdFjTiF7sEI8NLGOiJt2xHWwbEnWzHTHzBZCNyNhCC9/h2sVlTkeggNWmGhSomYQxt2y
+[NEXT]   zwNP93uF8HTwinuGVTjqeMavBGlTLr///unjDPThsAPyREYhlICjZ50hP/gw8dT4Fexld1V7xsaP
+[NEXT]   y3tU1MpYb0MQnRD3npi3A7UwC6/UtmOjAoYj2U32uCtEvf0ALRlgZjRBwfHiP+TL33mByUhAEYf0
+[NEXT]   JQVweVQObnD3Cz3UfJEATQeQGLcpxq5VsPRyEejb4gsKjm7FDOGwFIm76sKpKlNKAJAPfaMvNsJ/
+[NEXT]   XE7l4rG1OOoO6eMWHn/RQIDildbCgmIHcI5pRD3z4l30EFUlTLxveT8DvH4z+OuwLG7CdFvsly4Y
+[NEXT]   waHG4UdPf+DqiB/yEaen9hJLXliWFrjulLUEbLG9T0NL/1vcSm/6Jo0/ras8YGcLtQ2eY7UYCG7o
+[NEXT]   q6KC20WMENjIKE8HrWJVhymnJN60/rTj3gcSZjGnEWZM5r1IJm3JzoL2ozAOSbVa00wmOSjTOFUJ
+[NEXT]   nGP45NDrxcyGKt2DG45t7ZnJ3R+wATc9lWj511EjSUUDg1zZUOlGDVxi6iCtgWV/BI8JkkeEnYpY
+[NEXT]   rs55kCO6Qo7kSdqbzfQ5Tvqn/+a/0yaLiSWRj4lA81RsuWBqKUAKHVnjK5z/S1oXgyzaLLNejYJo
+[NEXT]   3HoA19M1C2KlOv/Tn3MuSYnDRtDqiaxFzriSiJcTIII9yd2vtwayOwjD5jt8nobAuixvfbXJ272F
+[NEXT]   96FwxyC7bymviTjoJPggQyGKs/skQdg3jcTnADxNYUtdSNuZVjHlkBoK1v9Nu13eexmE9nATI2iL
+[NEXT]   qGor2qeUwDO5myNI3tHlTLbfAdAcbpeowYwmmGLAricX35Rf6GWFjs6vpCVYb62obIkGZwD4/++s
+[NEXT]   clO1j7HxoIBaqW3uP2nKcOPCMJIxEXpZU0Aq45HnAof9Jj2TUKGcHgK6hctvouL21s4myAcwpMJ5
+[NEXT]   2fO+inNF9W0kDS2KXJQnczoroVbXnF4y/mQMpsHqOL/7PcZjhVpv3smrhCgEURi/WokvKa3OoF1M
+[NEXT]   hn2Xqu8D6xYdXUztZUKEBERslZ5REavu8ADMIk7XsImf/UOWx5IjRkp/tAMARqkCh0kdIa66eIOo
+[NEXT]   tjLjgyopK9mOnkLihuU3UBtpfau99JJDhSTCWfM6wP+U2oeNxydI5M1r5eJHbsMNdbC6mfmbUJIG
+[NEXT]   IuK4FNhGa0NgKpmsVb04JkJ7mikeQLg862wfV4DZOjjMJbczdUUckHquvjedF8NWzWNtRDF6U1Z2
+[NEXT]   LVyu80aO5ayL8E5qbcXdFHFgeAgMHO0y9O8WgWMP2A33dAyToQWyu6AoI8y8J+EIn1vvPFcNWDiH
+[NEXT]   PVh2KXIXsPFOBg7cIdBHQyDYAUrr6XWHjMq8XhFUtfoRaX1wzbZSdEbrAGOsCZ3oehYXLMRt4nUS
+[NEXT]   rCdknlwlDKLJchbOAlj4MPFR7hlqIyOnY8rkeTT6kSe8Pr8Z8CF1XxfsTJXNNRVDdtbeb2R5gZoh
+[NEXT]   duEdQihrTb8/vkxU+jZvd9R4hpcg9bv8Yx0DiVM3k+PHAA3mJATHnLHfxJe+3Cfe23UaPfqts0lq
+[NEXT]   hPwjxOi37SztLBC/O0NR5LmynHl9hRz5e21qR515iE+L807iseiY/I3sn1iAqTZylhaB6SryJfgE
+[NEXT]   3bMLjyE+84EHAx2QOaM2Tb2nNuohark+HFpXv4Dnom/4u1ldxt1UIin3TrVU4XoLSQxxxTzyniqd
+[NEXT]   bJOvWoRfmotmmBKqTVp9FdIfBUrlVHdYbxNZsplydUC5uOzfQFAzS7Z03ugrntclEWvzHEaAXdNU
+[NEXT]   cj3uc1tMECQKcOLvkcZl/2GPqhEByGBrUCyQ9hAqEjO+OBopJ461QzPz9JBz1FT1J/ggLu8BD9nl
+[NEXT]   oJrQ1GdhepSlRnQh57SNtKzL5d/gN4YyhNW8er4hUwZtB6paQ8mIzCrrl+y8OPt2Ndr5KsmT38vP
+[NEXT]   Y/FN7WF6F8pE4XaOeGt2QLIZlwLsKkKCEVMzEqCX9Exf2oujUmizq0Ecss7vBfv7wr6ueS2nFrKw
+[NEXT]   iQOL31TQw8Gg1lG2G5JlOfRk9H4xuBvQ/Y/sD7Xg4Oul/6+CnXKRhlW27Yhs2tT7oHiV8d21Iusc
+[NEXT]   IzOYdAsrK3UBcTEUvTKJORGtqoijhyyKzb2td8TmnD0LRkVRNtc8arrChm5J8VaR1AOu8GE/adYV
+[NEXT]   71tuvce7DvfGuakT1eQfHfVX1yQCelFdwStIRTHgtGIosxaigUyPJlLiG/kXZHQj9X2ypJBXKU84
+[NEXT]   KyfonshVjA89DeurVIKC/B3LC5RTVTP4+oGEqFl9qr03AKDZlHq9sR8fcH225ZclPYIPmH9hjsvv
+[NEXT]   m+1WvBGgvDaMwG/mgZlVFMUUrouEDDmPNHt3kvJtt349cMBFbD4JMqYLTQ15Q55jRSdbpA9Be7MM
+[NEXT]   DqIk9MwfUThvvDZloM3wKc5rhFac73O2DsSyMESP8cA5MYTgZKadaxdtg6lVvLXHhh8jKaPiZGUa
+[NEXT]   GJE4cKRANVQ3gVCPb9DEW3AGz2Go7rV6YHWFs2kLkzTM7V2Bbjakf1uK2FrmLwotgFsB8Q0Q4eJg
+[NEXT]   JmGHzX9JJoEucuSzrgDCE2XSJU7AVA117F8Ln+1tTD4VBtqMsUCeFo57i37LQUljSjNiFDzkT3dg
+[NEXT]   Ayeth3pxFwznvdAE1uq0b0ofR+yGrPqZ1CyXwaRH7xJCcMPOEJrcQyQq4uFEnvCB/gJHS1AJGGK6
+[NEXT]   8YkahxkK1CaEy+pYmIj+/6Gw9g8YKCyw1pTmYDW89YGnKmjwArhS+yN7MnM7Uy2BkkLm3uqDvsfI
+[NEXT]   Cr0Zo+Prwa0BfyrHM0fIB5Mo0amlTyguh20G18MY28Tx+poWpo52BtftJB3xtQDAkbWe82TOiOo/
+[NEXT]   TDjeC9JVY18KxFOGBaCgXZ/eLNcN4eHXgKYUUJYmEsTewCTFeCX0Rx0WuEr51wnGaxrDUitDuYYS
+[NEXT]   0eQb5iYpjK+aKY5WZ0sen49D2Ov68055aw0M6RMcQNlWMFg4nYiTKvc8E9UQ3RO3dHMLmDp6Hb61
+[NEXT]   ZKp7fxsRiT4vfMjNIdTzboTwzbO00RDk74m404G9d1gBjzxPjiXFPrRHp41a0Q5yJ8+HrdzVZV3a
+[NEXT]   JN9jbHB9VTwYkn1YCI4HGFl5BtdslIvC1+UnRJC4g2ZaxgMfN4oNso1x+0ymcKFsA/oUzvUJzWPI
+[NEXT]   7SFGnyCN8fNeNAaxwl/kjYX3ZCTREInAzN4PPqk9JfYGeNNpHFlklRoycr5bS4Ke30GzUGNbgBUt
+[NEXT]   PZLJHkgFNB6E7sgY64fH9oUbYQCgdBIn7ak2U6zedAn18q8p47ocqMy/p5ZsXf6bPbW0EuoYBDUW
+[NEXT]   AhT1uWZJpxlQADt6+SeKtxuMJXpIOa45IylzBc2KcQiSTBnV8CEjZLWNv3O1NPrg2YbFsI2/Jj5C
+[NEXT]   uFFKBMqpPHZMBUrOvUhizIGWve5lKi4wAKHlHozZkZlqCP+fXJA9vH4FwFS0pj2j6YEHI9VdvgYe
+[NEXT]   nsjDsnDTCoMPmzaxVuysvZ5bWq0FNzBWITQ2ofXi+FBg4s5d8RcCVaJUmw/bZKBdMhd+OWvhjcXA
+[NEXT]   YBV4w5aZ2Ik6YmmlK60qav6/bw1rfv0ja/zFIk6rr6Wc5jVH8HJhckgADmz14o0thRB5UJsdtD+Z
+[NEXT]   yZPI/1rsecmVG16Nhkj8f7z461MMvjNKU6KKkO63IaU4ukZVJGZbxdJ3GkUyxCCmdNTvsB39c/tz
+[NEXT]   rDqeSfTBfsN6/tD7cadPaH0DFkR5qN1JiFIvJLERkNyF2LcNVr4Mi1LDj1r0DHvzGo33ERArWICS
+[NEXT]   F5Z5CLVknhZrkpqSlWOdnIbV9c0ayaETi7Lgh+W2dptO3wqeNvXT01h8ZW405zGjulnzJhJsUjE1
+[NEXT]   Q+VRcFGjDlVttMzneeqfDnoA3lbFl0NQFSxjSQio0pIG3III29VxmSomU7k9uC3Yjl9t/IO2RdqU
+[NEXT]   9VWv2lYRbuKm4JOjwpGJGlFSq3s5Gksd3dq8F8Z+u78HZ6r1hWBNUWtKhhIIP+Bk9jiUQClI7NJK
+[NEXT]   U6nWDyCHV+ZOp0tVlcRWCjUJOg4GRKwQpLTBUF1g80MHokTI8NnFfmAAV6bst/FnCnQJ+oiGfMp+
+[NEXT]   BBcpDSZuRw7wD76Lo5X+McUXpHJNUTWtGJFmOUN0rbYDLUHrfPXQN0FRAMh78Q1wz73jWzggVRM4
+[NEXT]   jOZnSIitKcyq5L3UjlC6X8/yGlc0Qow5VI/9jshG82iQZ3wnecDjZknoxsus5hikk/ulOsFToV9u
+[NEXT]   wVWl6/LNlwWdBtYJJaiiCpzZVyKGTPbSgDP6iJiT3jqh8WJy+97dZmbZb5zbYtTQm747OQvgQp+d
+[NEXT]   lxKGtVSM+Dl4eCreWSlyOQpTfR+V4faru4zR/CzkBbO4mY1Xke9sd1wqaB2GyDu3QktQk2QbkFIr
+[NEXT]   oTaZ27IU/i5BO0w0fo9lNl1e7oHUt9qb7TUHScjFdgYg0wQUzQbvPCQZYUjninz6TjRiYpTmFW8m
+[NEXT]   DO2s+SoL6W6e1e6BBO8zF2gPHIh6EEHnPR+WF6Csnx60xGdx5ppGP8iPpAKbLka30OHdz0+yH2K3
+[NEXT]   iK1CeEWauBWbzOBnwkPiG+b9pJFfgek+rf3BHXRetstGCfC0fk/DU0Yntj192kxJ5CwFi1Z+JMPK
+[NEXT]   IsJhkDIpY5AC/9bAznMhtBXtrF5w+dCfxZijh5LNLIcXh2+t47wdHFJJm4OBbj+5iyZC9uLVYOs+
+[NEXT]   4/JGW5fBbgC+UyxW83vYOf0CmaHc6FPAR9IJrQmzOu7+OUh5tEIGRZ3sKdLVYxKtdf7vpXnFIVli
+[NEXT]   JOR31B+Q4YVJJW6IVuhp3SoEaIhDg0OyKHUfaqAERIV/7NuK7Xi2Q4cym8LrHtsyB2pXUHk3yvR8
+[NEXT]   CFUWIzzx32lbGLFnEZn82y2P0DRuhV7JNpG0vkUJeWln/VvsRY1nxJsGH6a8qhwUWCktPovy/hIn
+[NEXT]   HHWZbEowhl87AYeEq/3aLneRrCFjhtZmubIdD+LujEaoRFgevO3Z2lViDFhXrknZNEXi8/KGqs4g
+[NEXT]   BmEEkdPtUWVWNt87x4s8zGzKeoHNO36gNNKVUYi5QMVbzG6O8O9AVBPNX9iirOaY4Y8Eq46+Mxut
+[NEXT]   xv9Ow0tlKcFkT1npa4SFPIrPYWNH6WgU71rB6s3/o4/hHTctnczQ7WKquh0Nv5Z1y0nqPvILBP14
+[NEXT]   OFQtvYi7LU9EkpPkGs1BR0HzjmdeBh2R0dRW4TSBnxZ5zmXwtKwUw7Buf5uz/UEzxNh2x1Cd12Q6
+[NEXT]   ClJH0Z61d1oYD0deLvmMCcoAG84XBJWX8kq5Pvg9ehCByox8ccNFTMJPB2aT33uJG3wDEuTF+1PD
+[NEXT]   4Y5MhOWHEK6ng0sHBKZB+p47Uj8AOPmEpCuurzMq1E5Y40umaPiGcpCpDli+TsByxxHQMaUoy/Hn
+[NEXT]   Q56IX4Sh90m1soIPthqQ+LfQn+Oo8S6M1skL63xEfXQwv9p42Pc88GtGOGXB7aQqW6n3c+ZSu6cv
+[NEXT]   S3dMHH+aIDcVJ2BKfTYNuG6tWBpdphVZEGPWM+8BFT9tC6Rx/qnaIQtHZVMCONgwNXLbbAx3F9Am
+[NEXT]   vrVBybd0otsFVsxJgCEJ1TIAXGa53ULfwlYpM5e6RYOgh7PkjNdql6lFyoBD+lAZabfDXITXIQeD
+[NEXT]   /gVhRWXjeYolu7rbuVUGwiy4Cvq9/KEDGWD6wD7KS2nUnovsCGfa6NYdADqViw9MBcmkCLQuv3NS
+[NEXT]   m2Wn33PJiElS1BieYEi6D7Ec5+qiVItQ8jhqZz3BkIZuRS/qiPzjC8budDJSLCGGZjqpzcTvOo0K
+[NEXT]   9JQVfPBca9chadCxhOgmn7QpEZ6rBybqN4dB3OGd62bFLGxKyMgAgpCtyzdy5xb47FqOgNvAdHDY
+[NEXT]   VEho/U/HUSGcOuavgFPI10rqGI7mSgzFnrDOq266LOsR/ARxuzsze5dijs90yhAWj9feVEwLeU30
+[NEXT]   cmW0fRoe322M1+WaWUzXwKDwEe6iqANTRE4OEHKAey+ZICVykeIwqxO0vWrcPxza1Ku23lowhbGN
+[NEXT]   5vWsKOKbC1uFRNkxZBmJ30u+xtud7cd7nkPvlKo+dnf3z80HqrT8TwunMcAUQiFfSTVS/bDfavO7
+[NEXT]   LOd2kTwFt1nVEXCpaduXm5AsxayOTndkDFN1VoPlSoDKMphxDnH1yUJimCbjq8OYPOA6iq/Qg79/
+[NEXT]   lNj+iTDR9bEriHr1hzwKwyglg5S861YArGTQ7hPj4Kkr5ZulpiiWWKZuOIrB4JKdJkF4JgQTKI2R
+[NEXT]   UHWgB9hKJ0WAsuIDC2DFlJM4UM+8dEH+a1IGEnaoS7naS5ZJ9kbsOHCpS23IxrzYrSxhzMocXEOC
+[NEXT]   xOT4AJe4CenMOjx63RnIEG4qpoUeYBHtp2YNP5DMBmeHg5tI67/zkuRDrbht0eZKwnTFMcG9JpSe
+[NEXT]   ZNhkx7EZFUKha+Xo0bBKvLEGXTPoOVBn/C7biXlLOTs6OE/15c7aseHdkiOrShC4NkVVN2gRldiP
+[NEXT]   fCoMyjaqdiO/sjW5AbPTvxkHT6SGc2z6uuEWQrjbZeTPgXa2H+Wvol7cfSOtJz2+4TtyrzE25zEP
+[NEXT]   09zQbA0F9i2ocwFwYV6SA83Bwv2yKMu7s4sOZyS0bMSzS1JDalRNkpsMzzCrNUpcOo7SGiATPGsd
+[NEXT]   TlwNIqdXXZSoIsnts3j/lCs9cO9jQXUZ4puh1T8d8s21uuOCvSDH9imSZ03xeGNVNCitNTpQqWgQ
+[NEXT]   0soTj66J0OR9fDllLr0FTBhqmRNUR6wNFcRDmvcTRliacusAyPK0WuiPm8mE1uxRQfRXNm5ZW7Rv
+[NEXT]   zauq9tDLRVrjB6z6yA96mLB6JfUTAOESkWQnZQROj6zALDiyRsEm552tLvmxur8BUonAPkXJRrN4
+[NEXT]   uAyUenY25Jx3nujcq6Dqt4LUcb0FOk+9PPo1sPtrQdZ/SupZ3p6HYaKCgbaCWxBpa5HapuhoVNCv
+[NEXT]   qfdYSMhtZvyEzicoOlQ5WRdAA6HVSh+1GD7AU5FpXrIuITyYh4iDjxd49+yyKfXJ7J4gX45PH4EF
+[NEXT]   3az1Smfc6cBETjQoh6TiEY6hUPU5iUz7AVS2vXeMFx45ZRMPRA+JfjcF83Ggz+/EMdeVSAEh1M1i
+[NEXT]   CEaJrmn83z5tCgYlRKcW5pLx0gm2Y1kLmciNRMnLbCm2im6htY40/BNHpn53DVz2lpGGqOXq9Nx0
+[NEXT]   joax76MduSj6wDIzgAozqJ/SRfzP8C9tm4Ouls0KHfQk2uVOOy1rky4ExSPv8bYvTowiuGAkLoKm
+[NEXT]   JZ5ZjNVtx1AFt8rxp8SXsmgO9gQr8xeeU3pEh9YZjG98LQ1CspcVlEanxZanqi5dVaY0AUMJY2Ls
+[NEXT]   NSS+MLmOVzuoEpmLe8pxrggabhcjgzIh4DD4GXUFI8/PnHESS4cjKv1kjPtE2D8hvMyqKaH7a1XS
+[NEXT]   fErhCsO30QxC+VFCjwMkxjK71kec83bpKPDGTfkhAuaAn1RzcXNgcOmTQokaFAvMb1AQA6uMUWOt
+[NEXT]   w2B3S2knyYZS3XA9wjJDci21TacZfkKGdi267pVecCdGwVBbZ3zcjsfa9jmC3THh5hb88RTzvILC
+[NEXT]   fFl/yk2vc/ngImRmbzPmFeruzzinoJCHtABXCjGJuHruXaTcAVdDIb7UZrv+wClxLBj8g/L1RzCL
+[NEXT]   7EXUCDfLZnTKKYfTL2Xw2v5DcEkt8REB82FaBWToTPUEST1sqf93tkNQ6EcebiiMMsF8rqOZ0w2v
+[NEXT]   JemdasGD5QAhB/4lxKAES1GMxXHlWaKDM1uUkXDXZi3dcYUsXaEw8EPNkadUhqIn8OlOsl2Br28i
+[NEXT]   l3+mBKlh4PAJAtf3FPVKHP2VykVIVLy/5Nctb1600K5nw6xz7qvWYbycY6BSUtc9mI/SiRJHP/P5
+[NEXT]   7P5xtlQZha6ksub/4Pbw8yTOXMQiorAXEHUpQXAwAhObv1NzNKUp9WIz1kb0p7bFQXXBSNBdEw56
+[NEXT]   Mh3VyjeYm8HOqV6IniGhzbZwPpSpnaSjTVY/k0WCiYul9LSVo5keJXqo1hydfKvkzYC9DSIGusCu
+[NEXT]   at5BXwiu/+bLehtv1EJJ11ThUVDTGndtVi/vFhiV1EY2RX2OxHTpLh1SvtGLadqd/eDCWxGHq+1W
+[NEXT]   jJ7b5L2ArZzCt/XTMj+pZjXiXK19xz/RWYxtJ0eXXtz08OiFZyvryssLS/H71w+PEjpP3O3bZhNF
+[NEXT]   wrjqtxDVWHPXdoejx6a0bTCb7u55ZXsfJG6ftpwwkwOCk+PCW111TSjxA9TFNDGsOf36z91/4YBS
+[NEXT]   HDBp1X3+dAkOXjePgg4tmPZQBTgrXUUMRcu/YptKEM4CQ4LA6u3KE71w5yYaDCPJsoEJpfuY/xsN
+[NEXT]   q+VvyPrdMzQD93O3ZwPeOGGn2HOHSKI7uY7BkGuOCDeDgZs2KZGFXr6bCHj2W3POejyPUsX0c+do
+[NEXT]   Kz1ilHElRv9yyy1NPJVqxVcyq2ClPY/2ieHQu78dFxs2fCqMGOtpDrrSoIHX0SU9tkjXUruUZpQm
+[NEXT]   WWRzxxs/Z/7MwDT1aZDgFRUpYC9RRssE7MZ7j88AM4nEHWi8VyDyj1QgXzRArjhph4/Ac0pfoNVw
+[NEXT]   b/DEEOjvDGbNtysu9MvN2ySVx1hcKvU6+AYMN+QahIlPt/3Dzr7BUTTwlTf6Bep88vtVtdjMQPcr
+[NEXT]   h3RI6ZqZlLY/qQmfl1eI68m9nSv/Wb9ZNFbrxqFz2TqM+2nodP8U3L2sbVSlEDt1VOLKP4xYNpg9
+[NEXT]   DzsxpayrZCIJ8TSqX++BfalvH+fkX+BVQFGX/bW4eYSGbgrrT2/Dcy525v3AycGX47/2Izd0h4zw
+[NEXT]   46V5Su3IugyMye95r54mILCh2+KOONq9hfM5onXIfh1jDq2R4xcbUas5rad4kDiLRPrUHeKVY83p
+[NEXT]   a7xRAEHS3S4mxcixkL8npBasQSus3D8ELSkC5Ew4hh5ab2A6XzI2mfvXNfITnCAL+2KhbuSBHCNj
+[NEXT]   VCRsK3F2nyWLuo8g7/gsHZrjlkuI1rm05ua9CxssJho664KN7OACsmI2mxSOCWIhF/88W//3Xy86
+[NEXT]   0WEOvrwiWor4bJKeXTWA9M+cdqty1OFJ9aaY1hJv9Inb6QCXl024/c0YuJUuY7OWrMNwHGT3oIg1
+[NEXT]   EPLuyq++/2DTVe0Y2KjJ3MmV8+seKetR8ULq+QXef2Slip9GS7ONIbO3I4CMJC7NpRmUm8R1YVjw
+[NEXT]   yygqd+ncoetwjVLKZee85/zQVIAeo/fnLcXHUg6X3aezbnuFVMjJi0UEYpJGM2rBxyGdlLiOdGNn
+[NEXT]   CzXmvH2JWN9xt1+nd8GEQmK3GclU/7cWmn1KjrL3Yb1B44DdKp9x4ncdm4Ulv1134P5Y05qFGZPs
+[NEXT]   ME3M4psuYP+m2bKZ5n8ugZ0DqUfYPykEAc3BlokKtj/mFsivKfUby+lg0/UE1gcLjQ+NhTem0d//
+[NEXT]   6BVxrk5ee3tlY0+/xwOO0bNY0qgNMrwl1VlvW+P7xqG1F2KqDOqo9xZUZZKq5rMa5C4uBUMfRh/m
+[NEXT]   YCdFX3sK76Ssk+Kk9JUYlUONDnRM4HtuLGK0tucp5VUe2+kylE32TR2XWDrRdDd+rSDP592zXyE2
+[NEXT]   vwcRHY4bZ1xC73EOAPWLlOXfB/sEe8iVniBUi7JnkMaGnxSS5reYppVpOUH2sAVdE6/8AocHyVhL
+[NEXT]   AUIblOXetWreEarTe95jnyPN6+RIx3xXKWD2kjmP5XRIGgdNKdw+pcEMIMGBSmKO5ccVMa68iacL
+[NEXT]   c2hLx6P44HnrDJy7N8LuFACfdUVNgzNbdjObswhDVlCZfhkZjueXcQJCVkuYbTeG8EVStQ7F73C+
+[NEXT]   KE8+Gij00C5LsoZqnvcuPxvcBQPSw+gpeRiRVXUY7iGey3HODPPSsHgcObiAIzSlkBry+We5aSAr
+[NEXT]   qQOqbs5oiVoaOviE4UhKQauZHiCeIv697myP0bh+lFMPsbyFCKd8HkpW+ksgS5hlvmEaKryc4P4k
+[NEXT]   nQdxLzUFtSxXplt4BJA3RwQ2e9SmxeFqO+RmPmOwfcYpisurqUwJCkN+9Kzrs7Wxdo2onrvzRdVl
+[NEXT]   309njOzRWcPA4ebRUPUvg7tOPMBy8glYa462e9OGMTCv6QvN0C/WDRVbD+X8U7oK0WbngbJ0VTLV
+[NEXT]   DkzT4S5aEyxM6O3ZVpJB+rH8R086YUTZZ1ALfES1XEpkRsKGJjc/ZWk3/TFAhPKrphIiET5xazJQ
+[NEXT]   tcl9zIGoXjrrAR+5cILNh5xDnxZ4QA6+//Dz0G5UiWFmFTLS/yUh54yVKI6OAuaJGofJ5pYS2n8J
+[NEXT]   P4dHHjkcrHlNXtNIk/iyLHLv7MyWKciEP7JJ9JjEkiGjGI8neBCZw3MlcyJNFNSoAtPvilDgPkHj
+[NEXT]   dffXJE/NyT7gl7b9IFEOWMTWsZeyAdUvYfY1DVNStmdn49uoFTiThg1LDAcC2kPzbngzq2uohU47
+[NEXT]   CDLNod7Uy926LAD5vvs/N62QbgeymMkr9royVJ9n7bMYBbkSUgmC7VIy7CgNa3C57AXzJPgFHBWy
+[NEXT]   4IryPdUicI7kZuovUsEBTBZos7pdIIHXR9Al1aZtYaZM6bWoM/m7dAvDys1kpZK5z8rgCJjIS3V1
+[NEXT]   mDaHCMSf5fUkmkCoPO4uD9163ELBg/i0Ux/NnA79LaeFku5Yl7J6ux+lGnUoOvtr7IeHu5UBZ+hU
+[NEXT]   wZN79ZkP6aww7uEJ1Rn38GK68p2KJZ1i+Eu/9J4FJgWmyq+RYF6Z2ser6ERHmDRTAV7maeGWIfHx
+[NEXT]   91US+hJV98yEETb5j155Sd5XqBt15gWkp2YBwPQHDaZgIPUIn2IYX3LQiEajOGZk4Dyy+R1m7vJP
+[NEXT]   POZ6/9ZcLXY0UQGHebonjza9UZmIp6cY+degws1IzdnbEIhu5BXDNQjpQLAwMnLmoLWY8YqMGLqG
+[NEXT]   qV5/XaBxKdnW44pVcQ1dADIq1Q1DomsjkeyQJoPReE527UY/2phfuHRm60yAslWCBHWrTQjrMC4u
+[NEXT]   gBhS04nyS4kwkraMpink/sWqrF6ko1+YTKty1p2/RU9rPZxGb+E7alI+JyiP6k89lR6yDvsMVhDp
+[NEXT]   KPJAehvlWqfzqP6Pfx9cXO92bQU9/xRnqTl8NPFltfk1yxTSVsPm0EqeAXRNiFqmVACUjblfW6i5
+[NEXT]   p1l+XP98TWRXnBQPbPFJUlcsgVOXgZztlMmhx1izhTIid3h2nP8Bkf6fONhd2+JhNJujD2Q6zA+D
+[NEXT]   bMCkrK8t7sG2T84JVCWxYwcoP2pFDUcWHBeJW6yCm0kD/eORgN6SrWw4x1TDcdLSBsUPCsOzhNC6
+[NEXT]   LguPsCWe0s1gUvMgTpLIf4MZrVjfoTTyz01aapKcenFGUZml5OJsQbAm4wOgHrzGSgCPB7bQMgTw
+[NEXT]   NLeJZLn8DBzzliYKPHs8vcmU/8xKIrlLCgGgEsNRqh1depAcWRLKrAWKo36E5Pn4lxfBdO0HHAuB
+[NEXT]   NoK/AdphnJeNY83eESNld8DYMfCJuV429aoYhFcfXmW/ok9olGkTRW/4BSYQVCcAmWu0osKCUymR
+[NEXT]   TJybKQkVFR1pe+Ifo8NCW/DYqzLzxYTT9xLpA+FFHrA7Ac/5+2fG3t2HR8CiKopT8HZsGXYfjuOs
+[NEXT]   Bn4GZl6rsjKiktqy3k3tK5B76s0SoneuEUTrjkbK9SRBNxqT8ETjQd2e5eaIa+S4GGq2lWSOL11i
+[NEXT]   dPFqUGmKjwf1cCRPj2PaZZzyeEBtZduZV1NoJLlfKlXAG9LbBwtBpWFiQRSHf5AaxTsYK4yBD1uA
+[NEXT]   b7kIjro4K8h5suoP3m0My3EqPhvVLF+CuzrBm6sE55oH1/FrpEdlXavtkRI4baZ+dZKBtUq+v9Gk
+[NEXT]   j14EDfTOh+mITf2PKVL6UC2h0cZI/6V8Hl0jkkymmxdUD5nUg4x3xyFu3RnSXp7Y+ApamMLP5V9k
+[NEXT]   Z5UL2C259jsijfffl3p/pz3ixlUKu9XdgrEVz3fjXesCiVvfzW7pKVGtCpq3cI34A8HPkQ58nmss
+[NEXT]   Z3Pt+SZ7pgcm75ZIxmQ4tN3ulfMub+Otk9Mc/8tDqzlc3yLQhu99vwSLQo4SMg3oARo7r/xHEHA2
+[NEXT]   eRCIuXrd6Oc5jGFbo4FMiJfN3R47G+fZ1aKx4Ocs/4g9/iFjzK/jPAR5Tmm0i0zlNqFbsl7mWgnJ
+[NEXT]   vcQnkoHDSVYNh70W8BYluAEAvDhsskIPkOUFp5nvdCM8Euv09o+YQV/42enr9IIhYqMMJmjvmA4n
+[NEXT]   seW0ixi+/+G5/0oRUNbVpX0REtxfCX+PCPnV6crVahJvLaC02eNg/tLFLNQzSX9/nTXezNkZoBjf
+[NEXT]   ojB06e/03x4t4/VJVZHH2nvv9zP5gzR+Pgl7wXtFcOJ6/M+LcGyxihqI87kiAyUyGDXfTkYs2ZKx
+[NEXT]   eweHxF2hIHfSNhskl0FVZawwgkEJ4xrVCcrFtwOiNOI0ILm6ureFDb8teL7/9d/9VAtN1u41VaGS
+[NEXT]   zBOZmey6GawjIbjwx4CF3nrOlK3kYTpdHDIzCah7QlBYLsXY2MlqLda4V9gsJe87+vZ05vl4aeqf
+[NEXT]   XsSAfmAz6yecUOcnI8C/v8DWgyXEGfNlsxJNk/HPCeeG7JCyHi00Q/nlqyf3/bDv3LQPZ5DET7qM
+[NEXT]   hbJof9p0XE8pfzMZTLI/noJNA3ERLGUsmqg126E2FnFx47xtK9IuQ8J/rC6xMaf6M3+xLkN632m1
+[NEXT]   oEh2UGraZti3jO2F7TFTXGrob0O5SRkrm7791xxmU+UrZYSvH271lIayaQ90t24M6MOcriP4ZxMC
+[NEXT]   HfC8pKTwHjmDz29oUZKkJwPvi4/CCmBToBEa54i0lvkttmXcrJtiufFjMw4XwPyjqW3MY6VZS5r+
+[NEXT]   H/2uH1AegiOx97rRF9eh8w5kCFVupf0+PrfKQqdxJ4SkzXc6IEWXrwMffwmGq/wcGLBtyeHFRCHK
+[NEXT]   /XgXh+PBAOA+cfBWG9Lsy9Gf5OhuwgaMC485is26RxrLe0v5IGLhDArwCb0xOz5HKtRgBcey4umz
+[NEXT]   IC9a2wO7kaOZU+467yTyQkJYwMezjiCIgTdVMTvgw5tebsWJnZY2ySfzNsdCKCZYA3OUJpp+5iEx
+[NEXT]   GVxXgEfj1KwvUpUo4+kQgXhlQFANToAXH7WsBcHjyIOQPt2IT9TP9uJ/Rcoirbxd16712n7YnWhz
+[NEXT]   WNm9xqqt/utHT97nnJRdkpW7QmZV5orBN6DqnPyA8PcRyAQjMPIN75TkxWr6CXcLw9S8o3C90v7m
+[NEXT]   GrFib6Y/desaiMpaUqafQW1Kqs9fN4ZkWd/Ne7oBdR0L7DUyM26bBWU8RvR9wd671KJU9qNzAq6p
+[NEXT]   q5OCPzFY/J1hVmYIY1HjzLAryC4KnvCCi+5t7qBbpMbXQgXzQrHvlg3gZBsp67HIdnFvUUUaZByp
+[NEXT]   loAG5oBzgwYDFTvjWUzdLC7FWCbzKcn4BuAIkqUW+tliFogg2aiTCMuFfVF7jwDIRXM/8yVIGtSq
+[NEXT]   qAkaSnGdpOcNA+tdW+nKnsfGBQ2m7IsDUnEJWyz+OgyrJC+vJrXx/+tymodD76dwWsu0lY2+KVK2
+[NEXT]   D8P4ANOpueizvjEyoG51aEtJqE1AJKSc74gqNIycyXOvnIkRm8AuiYScnG8rlCumSJqneKVVTMz6
+[NEXT]   osOV3tiwdTGiyzisdV1DAuzzPjsRmJQ+n6ABdNr2AKv0ywGLeRnTPKpLlErj2SbDembnPpO+9360
+[NEXT]   CR1CyQAG51id9lVSph+4UxzMkPa58zV/xjSPK6qgG5Ap9TzVky2h2Ot+KIxvfdEn+5V4ACu7W9e0
+[NEXT]   xaDA15thooEvIEZ3BICMvFyJXi0a6MqfwD69f7db//CHQhjLNGxdTbL4pkoOwOk/TjbyeJKHgk4X
+[NEXT]   cTPzVsunsZN9Lw21ZRZed3pGDiLNAaHwSX0+w3zSdn97Fj5thNFXnPIZgRVKk10anFw9O8OZCA0y
+[NEXT]   Sgc3pyMupkw2XZEMPKDe4kyR7XDlQKTwGdz4OK2SfurTNADVfZthT6bQOveeYD+YqxdxZ8mqtSOp
+[NEXT]   EdGyncBvIiYv1tommJvGjWXQ8eld3gnfJn9rHGtYf8mYEZgjHkvFEPl4DmJazKSI7A/DYys6s62l
+[NEXT]   smqhv1aU0Slgeb1zUBEj2bcBEL8dYcmKuWLXHMjkb0KCBwIbk8SurRKzKfop8g0bapEdM3j6AGCt
+[NEXT]   UZNGJQvkFnIanluYImqUZ94ZJq3u2ByUq0FX6DPmO5KomwlH5Mrl4HCaSKLokPP8ZtR63JhTH7MA
+[NEXT]   vy3zmVZohRPBal0y88C4snRqOZ2IsfJ6eMoLv/VoBJAA26NpWf6rb5UcWEVWdQp5dLNek9ONMmOs
+[NEXT]   umimvyueHV8/bL4+V8HMgTDJ7MdRuO6N8Q23sHWwGHPbS8rdNj3wVauv3JhtSPNNWC8AokXM1iox
+[NEXT]   Eh0wu3clByTo0iJk6C53vos6QjiKv2T1RpqyoByZirrrypIfPGPefXTwhDpamLu284F1KJjllGcZ
+[NEXT]   BCjdvZzR14mqWdesKF39WcUFpHKWiAQpRMi2Nfpi2pkKiw//UWyVvMwRzhe5Gi/xr7KLOXQKTQ0b
+[NEXT]   D2OID3OJOMLIrngMh3+DVGjc6BnRxj+QV8cAUL2eM/+EI/HpcDFmO3yn6axml11hPK1LdVjXH58m
+[NEXT]   MYCFRfWF0C1cQkCFWKrxqkogbvVE/29IOemSxhrHznjKu7/4WWM//YKDyP1GjASU/oaiRupJeOTi
+[NEXT]   JYAitY1+Vnx7exbcYLoIt5dt3hRzD6VJjbXeoj8w+cXqFSDVwvUbE0G+2+chcwR3kqVnzFSVWs8M
+[NEXT]   YbHO3O9KKqY+Sipblr2dFXPQKO8lALTVmYSbF4F+g02NCEpiHLpzpB6IHfdAWpwSJ0RDcr9fl/OB
+[NEXT]   7lgb3tZmbMQLzUHzJqdQPde+De1L2lInfLft8S2ewS5cH9HLw3ESC+R1xImSW3osjwek+zXUVCvF
+[NEXT]   aHf6CCuW+ZDS3aUF/cjA4SgHoCe37aLw2GR/2lwCUycNkL28ktJzWiRwm4dhxIUNtW+byavuaXPv
+[NEXT]   B+cNyiTGZtkMsPc7LD7YFzdx2h8FCKuW3Dl2vno8XGAGo8Kk0RjrQLwIZp5hTnrDmVTMlX7VVO3R
+[NEXT]   QmWjOuHkozjeGNFJDk1hq4TR2TXvaPqGpHIfvlWgIK8qkK92deb3AKgiYCuJouZaWflbSzc0H0SC
+[NEXT]   sH3dBWUQZoR+ANTz5aQ9oZg0Lu7sNzoj9VfJgc5P+ZocAebYsJML9zF+A10cL/ezd/+ESIgfRdiG
+[NEXT]   JBKEG/ktH+EvNl3HEv3D7Qm4U9y+AHRSQab08hdPCwSLMdpyU1QOh3CpGUGv4EPqxlVepIWzJ4E4
+[NEXT]   MaLonyxabVUb9CjXzpfl/J0onryIreBVlajkBNpDEudG/idPTuNRHocUUs7Cp4/dU0qPCaVCkY99
+[NEXT]   Rkb5gI3kuaDjwK4xEPUrNgc/AkSTmoUT4JLeV6Ryc6IjQMn7fAy6CLbumokCzRVrXYW0TTKN/9EB
+[NEXT]   xTc+V/c6J5312KIN9dBnq3rHYo6NX08vEaiywwPf6kLNsfISHwnFwboxXvyl295MnIyfot36PO2F
+[NEXT]   orgX/l3Pv4RbC1sHwVBkTU3mbT8hsnAfF2NjMOXyxpHnvZwTXv7xwB3vTtaq8rd9ENY7oV3E8YIL
+[NEXT]   U+zLr31wQTKuEV7CQIjtu8mDYJh7A0TIf/vhIYcumQjl7au8+pX4dzcfZH1jGIvsmFMW8MM0Ci8I
+[NEXT]   CGOPehx/ESgu/qDp7/Uv592g7d7YoOdFtdSGNIbtw1xDZl3hrRJPY18+1Onh676zZ2pmRZfDZlk+
+[NEXT]   wC+y/MCDiZtV9Gni5CYJQxrTzv9aJR+2xfuKOkL9CPsXLI8Qtvj1UnGWNj2H6YxAv+MnTdcO1KOc
+[NEXT]   8G+SajfNBjdE6Hplj1b4SBTcUBvkKH1tyz/SeNNfhCIXePQtPg7ziX1ZE2uyEScaTCSGwtO6DpOA
+[NEXT]   jpp3sFDDHUK3JrT8MXQpKheoBPX3jrUL3Tvya6t7wBATzDn7RzWlaTkv64HeY2ZdvmXTF1utwRHa
+[NEXT]   Z8V+hrTSdHkuTZoU1Cfm9R8l/hAfb+3zJiYklau9BO5/aQ3z+edcZ3HJstb+utiWshgSwxTSX9MU
+[NEXT]   uhKylkSyBUoehPWV/RyAVRilptbiEA66InNXhvoMuqYdX5g4ciMYiUpu2nuoosegq/Jvp0NJiDli
+[NEXT]   j7HEN+ADci+EMwusTFblZoHmiKJc2aoE9qX5u2ekDDuysCtOEAJSd/bQypx0Lb9egJeQWxdllyM8
+[NEXT]   RTYKiJzXmVqdp1KMCXxHOJ6eWj1NlysDlvj2PdELzgzOF0SkM3w4Cko0wRsp5R17ntncvnZizEuM
+[NEXT]   yF7zeK1pO6/cd8VKq8Nwl9qKOxx1UjlPhve6OkKek7R3SY7oIJyohTd8KsWTsZWDm+fMs4PnRGSH
+[NEXT]   dOWD4U0vUmwpxzEeMFH9fTG5Apomiv0wZgj7KLlDlhxpAnQRG/yBWmNa/1N8Smxteo7npY3wF7X9
+[NEXT]   N8FtQwSHsDL2BUBTLo5zv9EamqGo2Wo1hFaCID+wesVlSl9UkBa4W1Ptb2p78WkmmdFWw6l7vfE4
+[NEXT]   DsT6K11fIs83c8mScOi872OAKa3VjMq+c8S9kGHAbJ2zizjWqtNmYMWsvmy8flM7KLCqQw35GKNL
+[NEXT]   bBwRqbM3V8GxZ9IeK4j2WwdKbo3EVAIJWxVSnb0x0RdgUmXS02dfQQ2i+hQXq6ukWYE+PJTxe/xm
+[NEXT]   1ZisAzEI9/CeumD7VBOV2py+iCPrr6U9ZBid6PhjIgJjR77ZD8q/pQG/wOKcUpWM1F/8TRq4vqwB
+[NEXT]   8VALunnsfL8oNdjsZ3SITVt4ujj0/NkdRr3bHep69FTNOuq3IiLq+3kc0fp8mAzjIgLQhCTRws3x
+[NEXT]   CGWRMq/x6gdy6f85L+5MQfg6L+jLkTYs1R0jPGgYboqyNNGT97x336gw4xurywGmZt0wlzoXrASB
+[NEXT]   X6Hb0gymiCK9XF+oqXo5hnYJGg74pZLNy1s+0jcCFXQRQU/ZRlg3kpN4+KsiLqZzghg86d3daOl+
+[NEXT]   ImDylmZopnBDEgJ/1VOCw89JWIrCZh/U2/khDgcOUWSC9huR0xhcRwTR7gnuFknDxVlzFroCh/rl
+[NEXT]   B5sBRTK9uSTUrrbcS10oXEze9MNdHrgClRwVscwuxKpQ6pMz+RohW56ztiK5FYoe47koWz6OIhEa
+[NEXT]   EriSu0cQv1gjL1jQcwJbJyI/6v0U/hKYcVWNWV6BPLf5hay9r9diNVlA6Ua+2WYYaIrznwJCFeAI
+[NEXT]   rYRfvpC/YHOdjUIPqhqgYI3JcXR3w0NCWQiEBgeX1F5LFUpbRLQhxYtWY5qcFAWiZSdF5zAY516A
+[NEXT]   ZQSDxUuVQ0KMrqUZ9679HrtITxYuw6osK9yMT1swoneyQMntLy2iH63VKkcy4VCrrMtroB4q044h
+[NEXT]   9aMTnakt8D/kZnKE6PmJzYS+vUlxPxtM9kAQsc/D/7dMIbDvzKrJDZN2TPtkKFCaoEy5a9onYzGL
+[NEXT]   xGAA9oIizZpumCw1fnLls11JB58eLhrMij9MogTxylcFWbeL3iCdInC2HPF3R+YGr9VY+gYV0/28
+[NEXT]   fJXKi54MxY/g6OUG5cwPjNMQKd2ptVKcW8OCOtJiBJRkPmKRLEWMaTEFt5JUWNS9sGrikI8HluoL
+[NEXT]   u5vmq/dlSZ8iaDt4bfGgc1ZgIUHzLu5Vz4IfU8ukKOgkfK8HU1t/rYgOZ7iVJE1tQ5LQnY8U1xcN
+[NEXT]   x1kZFG0FmmYDW8sv1UkH/v637/dnITzMMAQdQ1pBQL/VCAIMTTfq+kOKnbwccFqgpvtHdOD+/kc+
+[NEXT]   sCH7N9OLdStTKZeyi7gypjkumVc8bdWxk6L1ebmqux//pIm7b38RKNjQvbemNm31M7SmAZwYshZN
+[NEXT]   y1TChtHAb3SoGiQ64HdwQmmf0nsYO6b+lwEQ2KhdRXf+jwktK0dfs9wg8zM3azAKwPb6L+Lny/JI
+[NEXT]   fxCW8NLDE1sgD1o1bUC3tpgAQQk/fEB76EVyaEtYaZe535lrZsSQQ6p39iXXcB9uqfTh4atyrghv
+[NEXT]   52NACna4sQt4IIZWz2e8r+Vgc9zCC3e9ar/1sWSxBwWOZiSH/r5cGQ37o0StkGGnJmsuTNZfR7IB
+[NEXT]   BePYbjUX5vDo5iJDvMziFLH88xZPzcI6S/ha4OA8iGR/kM3niaxeiAFhoGrDEs7bQy87KMMdj+TY
+[NEXT]   ZCEYBiX99lnWjU8no2uJjqxOBrLREj++Cbh0d3ml+KQRkn7jcjJuHlh8q6iR9A9z9ffgBLNG3vfi
+[NEXT]   9BAqP/w9ZPe3Tujnted5CU3NPrf1NIIlu7rvkcGphinufW40j8Tfs5DFrgPtYeUXdU5wEZ/Zqrl2
+[NEXT]   P/FzZppFJl5r+cJJvI7Dgq0r4SDn9+Wjb4/7/DqlRQ3kkDUPEg3HU+eVhHVarNmMRTpZ/+VEl3zz
+[NEXT]   YR5jD6YHKGxJE/5Ffl6kJz4NStc64tUo3h71KHzHSt5mZsDc6l2zJH1n668OvIXt+/aH1DpO9j7A
+[NEXT]   hSBHifl/HMGxZeONIdHNohZzTwmLjlUXZCANZpvCiW0hf1R1c6aug3wtwAo3goDjaE3v3s/XAE0b
+[NEXT]   safgIQJ522D8XYei/9GDUOXJ5AFw/gXxEPww1rYKEnWTuwp0CHIck7oHp0fyaRR3FDUjdZaf8lpZ
+[NEXT]   TfgJeAhZ4yDhjaeQ+MtA78UYNyCfbR1muvOBOzhMTFC4YiUn9XHiHcR7IMuGyvxwIZswil88cUtL
+[NEXT]   EmlRVl0FBOyiFHU/T7KJbEOL/P2ZOzbav1949dnmT6PyvHbbjWdDuXOCxBT3X6li71HozBwdkeW5
+[NEXT]   S0inP58Lq8NTHehLCBp6eyIIhDS9ZZ63MKAgEnu7vuEbBkglqg+muL6kmaZ3r4QzTgzRR4KKtpur
+[NEXT]   2QVKSScg6LT1pq/g0KGRlH4jPAYqgcOm49CQGkZJCoEovTVXPx6dOORsmdxfxTgCUMPHLfKzgX7I
+[NEXT]   jbCO6OafLPB/r6hjHucGaxbW2J+qpqUVTdFVokF13QgBrP1/F6ZkKGz8X/sdRLRpM10clQTJ+c9g
+[NEXT]   6f2SUUO11WF8P2OaxGeYAXof9TeYqUqkZquCWq/L7o7egh5uOSwYHV/u+WLAn5s0MlArAdA9kEsT
+[NEXT]   N8ybBy9IayW1+l7A/ErXtqdxK00pHf4/uA7NLlmA2WYVUSVRw3AL/fP+El6jDfsqxI024M7olEhK
+[NEXT]   pd28FezxjM0mg45l9rO82IkeghiDp8jXZVtWElUsLAMI4AmuQgElNnJB61D9/PaJEUWK0iKXHqNq
+[NEXT]   bSyKc3gNqzAo+qlUqxVAThJBMd71U5XWRrjTuFZBqHIAkZuYr9YvpnB+eK1DnMqHK72TjqFr7tZ1
+[NEXT]   ppqFJUlzuueNU254F/kHSbHXH1RViNFaBOutks1kGN9ab0r7yee9xxuQnbtKTSe0Efzv9rIbTKCj
+[NEXT]   wYp5DUm8yZD8b/n3bOqgILBHBxK9fQ8CbQ6RzYKH845qLQ5Xnx9u+K+hgVV9rPxlQFNTkBa757HS
+[NEXT]   tgNnK0miav6axUycWRLL7nc//XX2CXm04hvkB0jxD173EvXrOMBEZ+/w0OTiGcfg21RSkYonPNg0
+[NEXT]   CvsNTY9pUTHzy3H//W1HPVcgnWsfxGZqlGFDuoIWmbk0MzB60csDJzLm75J1E/qKPwIznVBp2EAd
+[NEXT]   6Chn2uh/B3PWbAIQ3cVwlsJQMzhZNjwdKoYw/zhxexNsqWPN8xgNcOlv8LDjXo2kQPl/bbWm+OXw
+[NEXT]   nax/RJanV4+mb6OsMENJbAnHEOXy77XvJRRB06Xv648WCdVlLB+jDqIMzw47gBoifp6FTkoZrzCT
+[NEXT]   d852pKDnbrN4XqFCsbJvgbV1UDCN3TbLoBAhG/bE0Zi1TeknIulxazEl9OrybDykfu73zSAA6qUc
+[NEXT]   wHtummbVVr+cFzBEgPsU4GGHXFLtlVGTo1iMQk61BoR+D03izo/eZaHTm/6pfYiq14IqLoxc3RLJ
+[NEXT]   jbrOgyOlp08PbxgiLVUiO1xm8S7cY8H1H9puMxVddKSMkx2HPWn6BMOkjHjuKx7GeonPaIBMtE09
+[NEXT]   8LQRQohJc2bU2rrbllTJDFg3eQqZYsTA+XRj/j+AKHVWuT+AKq/EtYmYXs2ZFJ9fc9NTGBnDFW8F
+[NEXT]   8/4n9kTbfJ7rUrsBX/nLi2/arDBt4KFVU1fDawyLYCGt824lb0IlRtySe4qhTqLEAUvvpBDvfKh+
+[NEXT]   qituUYBC8U4Wi/XlnCIk1KlHEgjQeEzdSPRCTROa31DgOQEt8JKjaalPKs3bdINig+MR/VckFhoc
+[NEXT]   Ju8/idZ+OIQL9rBXYAFUu9a9/PaCecIMjoFTMwxWY5pKLgy2PA8HIzkvsAQXoxeSflFanMrchgNC
+[NEXT]   3HeK0PydvXORLJbsUg03Sv3WcclIYHnBXXALz+MfXrW7JfIIbtSKJrDeiSUQnPCpKm6jk/+Z/giL
+[NEXT]   kH1BFVlYUP2bs+pYOuFTToQsP0q+ffrQZwb206dCKzzsfP/V96VEux+8vlyblC3dJqWC+nezCAt8
+[NEXT]   /jmg/byng+24ibl8J36nP0CfPxCehZ+aF8c1Yv6Ez2qVhBMBWKkRF48+/CQL+Tc3uaV8SRm+l1kD
+[NEXT]   pYXcCp4FZ/A4ZgiTcKAJ+gb5VCE5LacILko/yYB+nmjZPRi9veqK5FLdbreTVgMv3Cb9klN/2Naj
+[NEXT]   4EzqcwAO2Vr/9onCjNH+5BFg9Kwfs+ZboTaM8bywsAAWsEkAA9dJiQmoI927SASioImHrZZ1GLVx
+[NEXT]   t5+xpEs4JWuFqpf/qVwEG62MVHxRv3XmDZamW6DfCv0WYsYGXeMFPpcRXsQcy1jwF9WKJN3F+utb
+[NEXT]   +swqT+zkRw2I82QYH0lCRBkH+hW7NfXb3olQ+xB4+2EfOzikmmOHqZXRUgiAK0WNba2PWWqKA605
+[NEXT]   2ASBJnlh5m2RfLJ/2BRpUv+IZjtFXFGAcAcgE3S8yjWEwCLgSe/t7J7Drzhzy+qo35xgLdJx7DTP
+[NEXT]   AABz5fcLj/s3fQAB36QBgJANM8nj87HEZ/sCAAAAAARZWg==
+[NEXT]   [DIM4SQI-PASTE] ===== END BLOCK 1 of 1 =====
+[NEXT]   [DIM4SQI-PASTE] The raw measurements are not included; add --raw for a second, longer block.
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI] DIM4SQI: Improving the Efficiency of 4-Dimensional SQIsign
+[NEXT]   [DIM4SQI]          (Ray, Barreto; ePrint 2026/2906): dimension-4 scheme, lighter verifier
+[NEXT]   [DIM4SQI] DONE: CLEAN
+[NEXT]   [DIM4SQI] ========================================================================
+[NEXT]   [DIM4SQI] Send back the block printed above, from its BEGIN line to its END line (copy and paste),
+[NEXT]   [DIM4SQI] or, if files can leave this machine, this one file: /home/user/sqisign-rs/paper-dim4/bench/sessions/DIM4SQI-2026-12-15-0548-208f88e.tar.gz
+[NEXT]   [DIM4SQI] To print the block again, without running anything: python3 paper-dim4/bench/dim4_paste.py
+[NEXT] step 1: done
+[NEXT] STEP 2 of 8: the aggressive format
+[NEXT]   [AGGRESSIVE] aggressive format: test, round trips, timings. commit 208f88e, core 13
+[NEXT]   [AGGRESSIVE] STEP 1 of 3: the test
+[NEXT]   [AGGRESSIVE]   warning: unused workspace dependency `sha2`
+[NEXT]   [AGGRESSIVE]     --> Cargo.toml:52:1
+[NEXT]   [AGGRESSIVE]      |
+[NEXT]   [AGGRESSIVE]   52 | sha2 = { version = "0.10", default-features = false }
+[NEXT]   [AGGRESSIVE]      | ^^^^
+[NEXT]   [AGGRESSIVE]      |
+[NEXT]   [AGGRESSIVE]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[NEXT]   [AGGRESSIVE]   help: consider removing the workspace dependency `sha2`
+[NEXT]   [AGGRESSIVE]   warning: unused workspace dependency `sqisign-rs`
+[NEXT]   [AGGRESSIVE]     --> Cargo.toml:65:1
+[NEXT]   [AGGRESSIVE]      |
+[NEXT]   [AGGRESSIVE]   65 | sqisign-rs = { path = "crates/sqisign-rs" }
+[NEXT]   [AGGRESSIVE]      | ^^^^^^^^^^
+[NEXT]   [AGGRESSIVE]      |
+[NEXT]   [AGGRESSIVE]   help: consider removing the workspace dependency `sqisign-rs`
+[NEXT]   [AGGRESSIVE]   warning: unused workspace dependency `sqisign-verify`
+[NEXT]   [AGGRESSIVE]     --> Cargo.toml:64:1
+[NEXT]   [AGGRESSIVE]      |
+[NEXT]   [AGGRESSIVE]   64 | sqisign-verify = { path = "crates/verify" }
+[NEXT]   [AGGRESSIVE]      | ^^^^^^^^^^^^^^
+[NEXT]   [AGGRESSIVE]      |
+[NEXT]   [AGGRESSIVE]   help: consider removing the workspace dependency `sqisign-verify`
+[NEXT]   [AGGRESSIVE]   warning: workspace (manifest) generated 3 warnings
+[NEXT]   [AGGRESSIVE]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[NEXT]   [AGGRESSIVE]       Finished `release` profile [optimized] target(s) in 44.48s
+[NEXT]   [AGGRESSIVE]        Running tests/aggressive.rs (target/release/build/sqisign-rs/41af386cc56702c0/out/aggressive-41af386cc56702c0)
+[NEXT]   [AGGRESSIVE]   
+[NEXT]   [AGGRESSIVE]   running 3 tests
+[NEXT]   [AGGRESSIVE]   test aggressive_level_1 ... ok
+[NEXT]   [AGGRESSIVE]   test aggressive_level_3 ... ok
+[NEXT]   [AGGRESSIVE]   test aggressive_level_5 ... ok
+[NEXT]   [AGGRESSIVE]   
+[NEXT]   [AGGRESSIVE]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.23s
+[NEXT]   [AGGRESSIVE]   
+[NEXT]   [AGGRESSIVE] STEP 2 of 3: build
+[NEXT]   [AGGRESSIVE]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[NEXT]   [AGGRESSIVE]      Compiling dim4-session v0.1.0 (/home/user/sqisign-rs/paper-dim4/bench)
+[NEXT]   [AGGRESSIVE]       Finished `release` profile [optimized] target(s) in 43.45s
+[NEXT]   [AGGRESSIVE] STEP 3 of 3: round trips and timings
+[NEXT]   [AGGRESSIVE] level 1, round trips
+[NEXT]   [AGGRESSIVE]   1022 bits, 128 bytes; 10 signatures
+[NEXT]   [AGGRESSIVE]        10  back to compact                    compact accepted, same degree true, same aggressive bytes true
+[NEXT]   [AGGRESSIVE]        10  compact, main verifier             accepted
+[NEXT]   [AGGRESSIVE]        10  fast, one half-chain               accepted
+[NEXT]   [AGGRESSIVE]        10  fast, two half-chains              accepted
+[NEXT]   [AGGRESSIVE]        10  strict, one: integers, degree      accepted true true
+[NEXT]   [AGGRESSIVE]        10  strict, two: integers, degree      accepted true true
+[NEXT]   [AGGRESSIVE]        10  wrong message                      MiddleCodomainMismatch
+[NEXT]   [AGGRESSIVE] level 1, timings (medians; percent against the compact main verifier)
+[NEXT]   [AGGRESSIVE]   compact, main verifier                  25.70 Mc    +0.0 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, fast                        22.41 Mc   -12.8 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, strict                      26.21 Mc    +2.0 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, fast, two half-chains       39.52 Mc   +53.8 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   compact, two half-chains                43.89 Mc   +70.8 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, strict, with test           26.88 Mc    +4.6 %  (100 runs)
+[NEXT]   [AGGRESSIVE] level 3, round trips
+[NEXT]   [AGGRESSIVE]   1560 bits, 195 bytes; 10 signatures
+[NEXT]   [AGGRESSIVE]        10  back to compact                    compact accepted, same degree true, same aggressive bytes true
+[NEXT]   [AGGRESSIVE]        10  compact, main verifier             accepted
+[NEXT]   [AGGRESSIVE]        10  fast, one half-chain               accepted
+[NEXT]   [AGGRESSIVE]        10  fast, two half-chains              accepted
+[NEXT]   [AGGRESSIVE]        10  strict, one: integers, degree      accepted true true
+[NEXT]   [AGGRESSIVE]        10  strict, two: integers, degree      accepted true true
+[NEXT]   [AGGRESSIVE]        10  wrong message                      MiddleCodomainMismatch
+[NEXT]   [AGGRESSIVE] level 3, timings (medians; percent against the compact main verifier)
+[NEXT]   [AGGRESSIVE]   compact, main verifier                  64.60 Mc    +0.0 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, fast                        56.72 Mc   -12.2 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, strict                      66.11 Mc    +2.3 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, fast, two half-chains       98.90 Mc   +53.1 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   compact, two half-chains               109.21 Mc   +69.0 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, strict, with test           67.49 Mc    +4.5 %  (100 runs)
+[NEXT]   [AGGRESSIVE] level 5, round trips
+[NEXT]   [AGGRESSIVE]   2052 bits, 257 bytes; 10 signatures
+[NEXT]   [AGGRESSIVE]        10  back to compact                    compact accepted, same degree true, same aggressive bytes true
+[NEXT]   [AGGRESSIVE]        10  compact, main verifier             accepted
+[NEXT]   [AGGRESSIVE]        10  fast, one half-chain               accepted
+[NEXT]   [AGGRESSIVE]        10  fast, two half-chains              accepted
+[NEXT]   [AGGRESSIVE]        10  strict, one: integers, degree      accepted true true
+[NEXT]   [AGGRESSIVE]        10  strict, two: integers, degree      accepted true true
+[NEXT]   [AGGRESSIVE]        10  wrong message                      MiddleCodomainMismatch
+[NEXT]   [AGGRESSIVE] level 5, timings (medians; percent against the compact main verifier)
+[NEXT]   [AGGRESSIVE]   compact, main verifier                 158.56 Mc    +0.0 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, fast                       139.58 Mc   -12.0 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, strict                     162.52 Mc    +2.5 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, fast, two half-chains      243.42 Mc   +53.5 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   compact, two half-chains               267.48 Mc   +68.7 %  (100 runs)
+[NEXT]   [AGGRESSIVE]   aggressive, strict, with test          165.08 Mc    +4.1 %  (100 runs)
+[NEXT]   [AGGRESSIVE] DONE
+[NEXT]   [AGGRESSIVE] Send back this one file: /home/user/sqisign-rs/paper-dim4/bench/sessions/AGGRESSIVE-2026-12-15-0705-208f88e.txt
+[NEXT] step 2: done
+[NEXT] STEP 3 of 8: the search loop
+[NEXT]   warning: unused workspace dependency `sha2`
+[NEXT]     --> Cargo.toml:52:1
+[NEXT]      |
+[NEXT]   52 | sha2 = { version = "0.10", default-features = false }
+[NEXT]      | ^^^^
+[NEXT]      |
+[NEXT]      = note: `cargo::unused_workspace_dependencies` is set to `warn` by default
+[NEXT]   help: consider removing the workspace dependency `sha2`
+[NEXT]   warning: unused workspace dependency `sqisign-rs`
+[NEXT]     --> Cargo.toml:65:1
+[NEXT]      |
+[NEXT]   65 | sqisign-rs = { path = "crates/sqisign-rs" }
+[NEXT]      | ^^^^^^^^^^
+[NEXT]      |
+[NEXT]   help: consider removing the workspace dependency `sqisign-rs`
+[NEXT]   warning: unused workspace dependency `sqisign-verify`
+[NEXT]     --> Cargo.toml:64:1
+[NEXT]      |
+[NEXT]   64 | sqisign-verify = { path = "crates/verify" }
+[NEXT]      | ^^^^^^^^^^^^^^
+[NEXT]      |
+[NEXT]   help: consider removing the workspace dependency `sqisign-verify`
+[NEXT]   warning: workspace (manifest) generated 3 warnings
+[NEXT]       Finished `release` profile [optimized] target(s) in 0.05s
+[NEXT]        Running tests/response_loop.rs (target/release/build/sqisign-rs/ec608cf6917e9d92/out/response_loop-ec608cf6917e9d92)
+[NEXT]   
+[NEXT]   running 3 tests
+[NEXT]   test level1_1000_messages ... level I, budget 4096: 1000 signatures under 10 keys, every one identical on both paths (bytes, samples, goodness tests, restarts) and verified; samples per signature: mean 118.70, median 83.5, min 1, max 756; goodness tests 57622; abandoned commitments 0
+[NEXT]   ok
+[NEXT]   test level3_200_messages ... level III, budget 4096: 200 signatures under 8 keys, every one identical on both paths (bytes, samples, goodness tests, restarts) and verified; samples per signature: mean 168.01, median 104.5, min 1, max 1350; goodness tests 16408; abandoned commitments 0
+[NEXT]   ok
+[NEXT]   test level5_200_messages ... level V, budget 4096: 200 signatures under 8 keys, every one identical on both paths (bytes, samples, goodness tests, restarts) and verified; samples per signature: mean 222.01, median 151.5, min 1, max 1112; goodness tests 21751; abandoned commitments 0
+[NEXT]   ok
+[NEXT]   
+[NEXT]   test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 1 filtered out; finished in 67.73s
+[NEXT]   
+[NEXT]      Compiling dim4-session v0.1.0 (/home/user/sqisign-rs/paper-dim4/bench)
+[NEXT]       Finished `release` profile [optimized] target(s) in 40.60s
+[NEXT]   multiples, level 1, 2000 signatures
+[NEXT]   sig 8: ratio 1/5 bits(q)=174 bits(q')=169 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 252: ratio 1/3 bits(q)=172 bits(q')=169 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 308: ratio 3/5 bits(q)=174 bits(q')=173 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 440: ratio 5/3 bits(q)=172 bits(q')=174 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 766: ratio 7/3 bits(q)=172 bits(q')=174 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 1076: ratio 1/3 bits(q)=174 bits(q')=171 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 1227: ratio 1/3 bits(q)=174 bits(q')=171 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 1599: ratio 1/5 bits(q)=174 bits(q')=170 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 1717: ratio 3/5 bits(q)=174 bits(q')=173 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 1896: ratio 1/3 bits(q)=174 bits(q')=171 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 1900: ratio 3/5 bits(q)=174 bits(q')=173 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   sig 1914: ratio 1/3 bits(q)=174 bits(q')=171 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   SIGNER e=174 seed next-run n=2000: lattice samples 226723, left out by the two rules 3058, primality tests 110467
+[NEXT]   TOTAL e=174 seed next-run n=2000 ratio 3/1: degree divides and fits 0, accepted 0
+[NEXT]   TOTAL e=174 seed next-run n=2000 ratio 5/1: degree divides and fits 0, accepted 0
+[NEXT]   TOTAL e=174 seed next-run n=2000 ratio 7/1: degree divides and fits 0, accepted 0
+[NEXT]   TOTAL e=174 seed next-run n=2000 ratio 1/3: degree divides and fits 365, accepted 0
+[NEXT]   TOTAL e=174 seed next-run n=2000 ratio 1/5: degree divides and fits 107, accepted 0
+[NEXT]   TOTAL e=174 seed next-run n=2000 ratio 5/3: degree divides and fits 33, accepted 0
+[NEXT]   TOTAL e=174 seed next-run n=2000 ratio 7/3: degree divides and fits 6, accepted 0
+[NEXT]   TOTAL e=174 seed next-run n=2000 ratio 3/5: degree divides and fits 107, accepted 0
+[NEXT]   multiples, level 3, 300 signatures
+[NEXT]   sig 114: ratio 1/3 bits(q)=264 bits(q')=261 verifiers [false, false, false, false, false] aggressive Some((false, false))
+[NEXT]   SIGNER e=264 seed next-run n=300: lattice samples 51243, left out by the two rules 708, primality tests 24803
+[NEXT]   TOTAL e=264 seed next-run n=300 ratio 3/1: degree divides and fits 0, accepted 0
+[NEXT]   TOTAL e=264 seed next-run n=300 ratio 5/1: degree divides and fits 0, accepted 0
+[NEXT]   TOTAL e=264 seed next-run n=300 ratio 7/1: degree divides and fits 0, accepted 0
+[NEXT]   TOTAL e=264 seed next-run n=300 ratio 1/3: degree divides and fits 47, accepted 0
+[NEXT]   TOTAL e=264 seed next-run n=300 ratio 1/5: degree divides and fits 20, accepted 0
+[NEXT]   TOTAL e=264 seed next-run n=300 ratio 5/3: degree divides and fits 8, accepted 0
+[NEXT]   TOTAL e=264 seed next-run n=300 ratio 7/3: degree divides and fits 2, accepted 0
+[NEXT]   TOTAL e=264 seed next-run n=300 ratio 3/5: degree divides and fits 20, accepted 0
+[NEXT]   multiples, level 5, 300 signatures
+[NEXT]   SIGNER e=346 seed next-run n=300: lattice samples 68281, left out by the two rules 911, primality tests 33057
+[NEXT]   TOTAL e=346 seed next-run n=300 ratio 3/1: degree divides and fits 0, accepted 0
+[NEXT]   TOTAL e=346 seed next-run n=300 ratio 5/1: degree divides and fits 0, accepted 0
+[NEXT]   TOTAL e=346 seed next-run n=300 ratio 7/1: degree divides and fits 0, accepted 0
+[NEXT]   TOTAL e=346 seed next-run n=300 ratio 1/3: degree divides and fits 55, accepted 0
+[NEXT]   TOTAL e=346 seed next-run n=300 ratio 1/5: degree divides and fits 33, accepted 0
+[NEXT]   TOTAL e=346 seed next-run n=300 ratio 5/3: degree divides and fits 11, accepted 0
+[NEXT]   TOTAL e=346 seed next-run n=300 ratio 7/3: degree divides and fits 1, accepted 0
+[NEXT]   TOTAL e=346 seed next-run n=300 ratio 3/5: degree divides and fits 33, accepted 0
+[NEXT] step 3: done
+[NEXT] STEP 4 of 8: where signing time goes
+[NEXT]      Compiling sqisign-verify v0.8.2 (/home/user/sqisign-rs/crates/verify)
+[NEXT]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[NEXT]      Compiling dim4-session v0.1.0 (/home/user/sqisign-rs/paper-dim4/bench)
+[NEXT]       Finished `release` profile [optimized] target(s) in 30.79s
+[NEXT]   sign_profile, level 1, 100 compact and 52 dimension-2 signatures
+[NEXT]   no QoS class on this system; pin the process with taskset (paper_session.sh does).
+[NEXT]   level I, compact signer, 100 signatures, timer units: rdtsc and the monotonic wall clock
+[NEXT]   signing: median 45.92, mean 47.24, min 36.23, max 71.86 megacycles
+[NEXT]   samples per signature: mean 109.34, median 67.0; samples 10934, of which 5360 reached the goodness test (49.02 percent); restarts 0
+[NEXT]   least squares of the signing time on the sample count: 0.0534 megacycles per sample, 41.40 megacycles at zero samples
+[NEXT]   the good-degree loop as a whole: 0.0888 megacycles per sample (9.71 per signature)
+[NEXT]   
+[NEXT]   the loop by stage (runs over all signatures, cycles per run, megacycles per sample, share of the loop):
+[NEXT]           200 runs         37986 cycles per run   0.00069 Mc per sample    0.78 %  loop: Gram matrix of the response lattice (product_gram_matrix)
+[NEXT]           100 runs       3214720 cycles per run   0.02940 Mc per sample   33.09 %  loop: dual lattice reduction and parallelogram (bound_parallelogram)
+[NEXT]        108763 runs          2783 cycles per run   0.02768 Mc per sample   31.15 %  loop: drawing the four coordinates of one attempt (Ibz::rand_interval)
+[NEXT]        108763 runs          2082 cycles per run   0.02071 Mc per sample   23.31 %  loop: coefficient vector and norm from the Gram matrix, ball test, one attempt
+[NEXT]           100 runs         26529 cycles per run   0.00024 Mc per sample    0.27 %  loop: building the quaternion of the sample (BallSampler::element)
+[NEXT]         10934 runs           233 cycles per run   0.00023 Mc per sample    0.26 %  loop: parity, mod-4 and range tests on q
+[NEXT]          5360 runs           773 cycles per run   0.00038 Mc per sample    0.43 %  loop: goodness test of the verifier (is_good_degree)
+[NEXT]          1222 runs         31214 cycles per run   0.00349 Mc per sample    3.93 %  loop: norm equation of a good degree and the gluing bound
+[NEXT]   
+[NEXT]   the compact signer by stage (megacycles per signature, median and mean):
+[NEXT]         1.54     1.58  compact: commitment ideal (random_given_prime_norm, small_equivalent_coprime)
+[NEXT]        23.69    25.08  compact: commitment isogeny (arbitrary_isogeny_evaluation)
+[NEXT]         6.25     6.28  compact: hinted basis of the commitment curve, change of basis (Tate)
+[NEXT]         0.10     0.12  compact: challenge hash and challenge ideal
+[NEXT]         3.71     4.18  compact: intersection with the secret ideal, small equivalent, response lattice
+[NEXT]         7.46     9.71  compact: the good-degree loop as a whole
+[NEXT]         0.24     0.25  compact: action matrix of the response, scalars, encoding
+[NEXT]   
+[NEXT]   level I, dimension-2 signer, 52 signatures: median 90.98, mean 91.93 megacycles
+[NEXT]   the dimension-2 signer by stage (megacycles per signature, median and mean):
+[NEXT]        25.04    26.30  dimension 2: commitment
+[NEXT]         0.15     0.14  dimension 2: challenge and its ideal
+[NEXT]         7.10     8.20  dimension 2: response quaternion (response_element)
+[NEXT]        32.92    36.13  dimension 2: auxiliary ideal, ideal_to_isogeny_qlapoty of the intersection, response on the image basis
+[NEXT]        10.42    10.45  dimension 2: basis doublings, kernel scalars and theta_chain_compute_and_eval
+[NEXT]        10.53    10.69  dimension 2: canonical bases with hints, change of basis matrices
+[NEXT]   sign_profile, level 3, 100 compact and 52 dimension-2 signatures
+[NEXT]   no QoS class on this system; pin the process with taskset (paper_session.sh does).
+[NEXT]   level III, compact signer, 100 signatures, timer units: rdtsc and the monotonic wall clock
+[NEXT]   signing: median 137.32, mean 158.85, min 95.19, max 359.12 megacycles
+[NEXT]   samples per signature: mean 179.90, median 115.0; samples 17990, of which 8810 reached the goodness test (48.97 percent); restarts 0
+[NEXT]   least squares of the signing time on the sample count: 0.0883 megacycles per sample, 142.96 megacycles at zero samples
+[NEXT]   the good-degree loop as a whole: 0.0998 megacycles per sample (17.95 per signature)
+[NEXT]   
+[NEXT]   the loop by stage (runs over all signatures, cycles per run, megacycles per sample, share of the loop):
+[NEXT]           200 runs         73689 cycles per run   0.00082 Mc per sample    0.82 %  loop: Gram matrix of the response lattice (product_gram_matrix)
+[NEXT]           100 runs       4712529 cycles per run   0.02620 Mc per sample   26.26 %  loop: dual lattice reduction and parallelogram (bound_parallelogram)
+[NEXT]        175305 runs          2918 cycles per run   0.02843 Mc per sample   28.50 %  loop: drawing the four coordinates of one attempt (Ibz::rand_interval)
+[NEXT]        175305 runs          2862 cycles per run   0.02789 Mc per sample   27.96 %  loop: coefficient vector and norm from the Gram matrix, ball test, one attempt
+[NEXT]           100 runs         36940 cycles per run   0.00021 Mc per sample    0.21 %  loop: building the quaternion of the sample (BallSampler::element)
+[NEXT]         17990 runs           283 cycles per run   0.00028 Mc per sample    0.28 %  loop: parity, mod-4 and range tests on q
+[NEXT]          8810 runs           799 cycles per run   0.00039 Mc per sample    0.39 %  loop: goodness test of the verifier (is_good_degree)
+[NEXT]          2063 runs         69666 cycles per run   0.00799 Mc per sample    8.01 %  loop: norm equation of a good degree and the gluing bound
+[NEXT]   
+[NEXT]   the compact signer by stage (megacycles per signature, median and mean):
+[NEXT]         3.40     3.46  compact: commitment ideal (random_given_prime_norm, small_equivalent_coprime)
+[NEXT]        83.32   107.29  compact: commitment isogeny (arbitrary_isogeny_evaluation)
+[NEXT]        16.67    16.70  compact: hinted basis of the commitment curve, change of basis (Tate)
+[NEXT]         0.31     0.35  compact: challenge hash and challenge ideal
+[NEXT]        10.94    12.49  compact: intersection with the secret ideal, small equivalent, response lattice
+[NEXT]        13.12    17.95  compact: the good-degree loop as a whole
+[NEXT]         0.57     0.57  compact: action matrix of the response, scalars, encoding
+[NEXT]   
+[NEXT]   level III, dimension-2 signer, 52 signatures: median 322.26, mean 373.87 megacycles
+[NEXT]   the dimension-2 signer by stage (megacycles per signature, median and mean):
+[NEXT]        80.78   140.67  dimension 2: commitment
+[NEXT]         0.23     0.24  dimension 2: challenge and its ideal
+[NEXT]        16.15    16.67  dimension 2: response quaternion (response_element)
+[NEXT]       145.99   160.40  dimension 2: auxiliary ideal, ideal_to_isogeny_qlapoty of the intersection, response on the image basis
+[NEXT]        27.67    27.89  dimension 2: basis doublings, kernel scalars and theta_chain_compute_and_eval
+[NEXT]        27.79    27.99  dimension 2: canonical bases with hints, change of basis matrices
+[NEXT]   sign_profile, level 5, 100 compact and 52 dimension-2 signatures
+[NEXT]   no QoS class on this system; pin the process with taskset (paper_session.sh does).
+[NEXT]   level V, compact signer, 100 signatures, timer units: rdtsc and the monotonic wall clock
+[NEXT]   signing: median 284.28, mean 296.15, min 226.95, max 568.70 megacycles
+[NEXT]   samples per signature: mean 252.09, median 172.0; samples 25209, of which 12398 reached the goodness test (49.18 percent); restarts 0
+[NEXT]   least squares of the signing time on the sample count: 0.0673 megacycles per sample, 279.18 megacycles at zero samples
+[NEXT]   the good-degree loop as a whole: 0.1142 megacycles per sample (28.80 per signature)
+[NEXT]   
+[NEXT]   the loop by stage (runs over all signatures, cycles per run, megacycles per sample, share of the loop):
+[NEXT]           200 runs         71998 cycles per run   0.00057 Mc per sample    0.50 %  loop: Gram matrix of the response lattice (product_gram_matrix)
+[NEXT]           100 runs       7230578 cycles per run   0.02868 Mc per sample   25.11 %  loop: dual lattice reduction and parallelogram (bound_parallelogram)
+[NEXT]        251745 runs          2971 cycles per run   0.02967 Mc per sample   25.97 %  loop: drawing the four coordinates of one attempt (Ibz::rand_interval)
+[NEXT]        251745 runs          3366 cycles per run   0.03361 Mc per sample   29.43 %  loop: coefficient vector and norm from the Gram matrix, ball test, one attempt
+[NEXT]           100 runs         46031 cycles per run   0.00018 Mc per sample    0.16 %  loop: building the quaternion of the sample (BallSampler::element)
+[NEXT]         25209 runs           302 cycles per run   0.00030 Mc per sample    0.26 %  loop: parity, mod-4 and range tests on q
+[NEXT]         12398 runs           767 cycles per run   0.00038 Mc per sample    0.33 %  loop: goodness test of the verifier (is_good_degree)
+[NEXT]          2773 runs        104485 cycles per run   0.01149 Mc per sample   10.06 %  loop: norm equation of a good degree and the gluing bound
+[NEXT]   
+[NEXT]   the compact signer by stage (megacycles per signature, median and mean):
+[NEXT]        10.84    10.99  compact: commitment ideal (random_given_prime_norm, small_equivalent_coprime)
+[NEXT]       170.53   191.03  compact: commitment isogeny (arbitrary_isogeny_evaluation)
+[NEXT]        43.12    43.25  compact: hinted basis of the commitment curve, change of basis (Tate)
+[NEXT]         0.16     0.16  compact: challenge hash and challenge ideal
+[NEXT]        18.99    21.48  compact: intersection with the secret ideal, small equivalent, response lattice
+[NEXT]        22.92    28.80  compact: the good-degree loop as a whole
+[NEXT]         0.38     0.39  compact: action matrix of the response, scalars, encoding
+[NEXT]   
+[NEXT]   level V, dimension-2 signer, 52 signatures: median 635.52, mean 642.47 megacycles
+[NEXT]   the dimension-2 signer by stage (megacycles per signature, median and mean):
+[NEXT]       190.89   210.91  dimension 2: commitment
+[NEXT]         0.30     0.30  dimension 2: challenge and its ideal
+[NEXT]        27.22    28.71  dimension 2: response quaternion (response_element)
+[NEXT]       242.39   259.14  dimension 2: auxiliary ideal, ideal_to_isogeny_qlapoty of the intersection, response on the image basis
+[NEXT]        72.20    72.42  dimension 2: basis doublings, kernel scalars and theta_chain_compute_and_eval
+[NEXT]        70.92    70.98  dimension 2: canonical bases with hints, change of basis matrices
+[NEXT] step 4: done
+[NEXT] STEP 5 of 8: response lattices at the three levels
+[NEXT]   response lattices, level I: 50 keys, 100 signatures each
+[NEXT]   level I: 50 keys, 5000 signatures, 5000 commitments, 116.4 samples per signature
+[NEXT]   level I, gram-I.csv: commitments: 5000 (signatures 0 to 4999)
+[NEXT]   keys: 50
+[NEXT]   nu1: median 2^-0.93, min 2^-7.23, max 2^0.21
+[NEXT]   nu2: median 2^-0.13, min 2^-3.30, max 2^1.90
+[NEXT]   nu3: median 2^0.40, min 2^-1.21, max 2^3.27
+[NEXT]   nu4: median 2^1.11, min 2^0.16, max 2^7.02
+[NEXT]   max nu3 = 2^3.27, that is N3 = 2^-8.9 X
+[NEXT]   tail of nu3 over 1.42 <= y <= 5.95 (between 1900 and 6 points above y):
+[NEXT]     y^4 Pr[nu3 > y]: min 1.08, median 1.57, max 1.89; fitted exponent -3.97
+[NEXT]     with at least 20 points above y (y <= 4.22): min 1.23, max 1.89
+[NEXT]     with at least 50 points above y (y <= 3.60): min 1.53, max 1.89
+[NEXT]     with at least 100 points above y (y <= 3.11): min 1.53, max 1.89
+[NEXT]   Pr[nu1 <= x] / x^2 over 2^-5 <= x <= 2^-1: 1.64 (8 pts at 2^-5.0), 2.05 (20 pts at 2^-4.5), 2.30 (45 pts at 2^-4.0), 2.38 (93 pts at 2^-3.5), 2.37 (185 pts at 2^-3.0), 2.30 (360 pts at 2^-2.5), 2.18 (680 pts at 2^-2.0), 2.05 (1284 pts at 2^-1.5), 1.85 (2315 pts at 2^-1.0)
+[NEXT]     Siegel: pi^2/4 = 2.467
+[NEXT]   probabilities from Pr[N3 > X/2] = c (X/sqrt p)^-4 with c = 1.57 (and with the extremes 1.08, 1.89):
+[NEXT]     level I: y = 2^11.21; 2^-44.2 (2^-44.7 to 2^-43.9); random-lattice bound 690 y^-4 = 2^-35.4
+[NEXT]     level III: y = 2^11.62; 2^-45.8 (2^-46.4 to 2^-45.6); random-lattice bound 690 y^-4 = 2^-37.1
+[NEXT]     level V: y = 2^11.96; 2^-47.2 (2^-47.7 to 2^-46.9); random-lattice bound 690 y^-4 = 2^-38.4
+[NEXT]   level I: a signature restarts with probability about 2^-44.2; 64 commitments in a row fail with probability 2^-2828
+[NEXT]   response lattices, level III: 50 keys, 100 signatures each
+[NEXT]   level III: 50 keys, 5000 signatures, 5000 commitments, 171.0 samples per signature
+[NEXT]   level III, gram-III.csv: commitments: 5000 (signatures 0 to 4999)
+[NEXT]   keys: 50
+[NEXT]   nu1: median 2^-0.94, min 2^-6.19, max 2^0.24
+[NEXT]   nu2: median 2^-0.14, min 2^-2.38, max 2^1.85
+[NEXT]   nu3: median 2^0.40, min 2^-1.60, max 2^3.60
+[NEXT]   nu4: median 2^1.11, min 2^0.17, max 2^6.19
+[NEXT]   max nu3 = 2^3.60, that is N3 = 2^-9.0 X
+[NEXT]   tail of nu3 over 1.43 <= y <= 6.29 (between 1900 and 6 points above y):
+[NEXT]     y^4 Pr[nu3 > y]: min 1.31, median 1.60, max 2.10; fitted exponent -4.04
+[NEXT]     with at least 20 points above y (y <= 4.62): min 1.31, max 1.82
+[NEXT]     with at least 50 points above y (y <= 3.45): min 1.40, max 1.64
+[NEXT]     with at least 100 points above y (y <= 2.93): min 1.48, max 1.64
+[NEXT]   Pr[nu1 <= x] / x^2 over 2^-5 <= x <= 2^-1: 1.84 (9 pts at 2^-5.0), 2.05 (20 pts at 2^-4.5), 2.30 (45 pts at 2^-4.0), 2.07 (81 pts at 2^-3.5), 2.10 (164 pts at 2^-3.0), 2.12 (331 pts at 2^-2.5), 2.12 (662 pts at 2^-2.0), 2.05 (1280 pts at 2^-1.5), 1.88 (2347 pts at 2^-1.0)
+[NEXT]     Siegel: pi^2/4 = 2.467
+[NEXT]   probabilities from Pr[N3 > X/2] = c (X/sqrt p)^-4 with c = 1.60 (and with the extremes 1.31, 2.10):
+[NEXT]     level I: y = 2^11.21; 2^-44.2 (2^-44.4 to 2^-43.8); random-lattice bound 690 y^-4 = 2^-35.4
+[NEXT]     level III: y = 2^11.62; 2^-45.8 (2^-46.1 to 2^-45.4); random-lattice bound 690 y^-4 = 2^-37.1
+[NEXT]     level V: y = 2^11.96; 2^-47.1 (2^-47.4 to 2^-46.8); random-lattice bound 690 y^-4 = 2^-38.4
+[NEXT]   level III: a signature restarts with probability about 2^-45.8; 64 commitments in a row fail with probability 2^-2932
+[NEXT]   response lattices, level V: 50 keys, 100 signatures each
+[NEXT]   level V: 50 keys, 5000 signatures, 5000 commitments, 232.8 samples per signature
+[NEXT]   level V, gram-V.csv: commitments: 5000 (signatures 0 to 4999)
+[NEXT]   keys: 50
+[NEXT]   nu1: median 2^-0.94, min 2^-7.24, max 2^0.29
+[NEXT]   nu2: median 2^-0.14, min 2^-3.66, max 2^1.94
+[NEXT]   nu3: median 2^0.39, min 2^-1.65, max 2^3.28
+[NEXT]   nu4: median 2^1.11, min 2^0.20, max 2^6.57
+[NEXT]   max nu3 = 2^3.28, that is N3 = 2^-9.7 X
+[NEXT]   tail of nu3 over 1.41 <= y <= 6.46 (between 1900 and 6 points above y):
+[NEXT]     y^4 Pr[nu3 > y]: min 1.12, median 1.60, max 2.22; fitted exponent -3.82
+[NEXT]     with at least 20 points above y (y <= 4.47): min 1.50, max 2.22
+[NEXT]     with at least 50 points above y (y <= 3.83): min 1.50, max 2.17
+[NEXT]     with at least 100 points above y (y <= 3.05): min 1.50, max 1.86
+[NEXT]   Pr[nu1 <= x] / x^2 over 2^-5 <= x <= 2^-1: 2.25 (11 pts at 2^-5.0), 1.84 (18 pts at 2^-4.5), 2.25 (44 pts at 2^-4.0), 2.38 (93 pts at 2^-3.5), 2.38 (186 pts at 2^-3.0), 2.37 (371 pts at 2^-2.5), 2.33 (727 pts at 2^-2.0), 2.08 (1303 pts at 2^-1.5), 1.88 (2351 pts at 2^-1.0)
+[NEXT]     Siegel: pi^2/4 = 2.467
+[NEXT]   probabilities from Pr[N3 > X/2] = c (X/sqrt p)^-4 with c = 1.60 (and with the extremes 1.12, 2.22):
+[NEXT]     level I: y = 2^11.21; 2^-44.2 (2^-44.7 to 2^-43.7); random-lattice bound 690 y^-4 = 2^-35.4
+[NEXT]     level III: y = 2^11.62; 2^-45.8 (2^-46.3 to 2^-45.3); random-lattice bound 690 y^-4 = 2^-37.1
+[NEXT]     level V: y = 2^11.96; 2^-47.1 (2^-47.7 to 2^-46.7); random-lattice bound 690 y^-4 = 2^-38.4
+[NEXT]   level V: a signature restarts with probability about 2^-47.1; 64 commitments in a row fail with probability 2^-3018
+[NEXT]   second encodings with the hint check off, level I, 100 signatures
+[NEXT]   signature 0: 53 samples, 400 pairs with a basis, 79 other valid encodings
+[NEXT]   signature 1: 41 samples, 400 pairs with a basis, 99 other valid encodings
+[NEXT]   signature 2: 56 samples, 400 pairs with a basis, 89 other valid encodings
+[NEXT]   signature 3: 46 samples, 400 pairs with a basis, 99 other valid encodings
+[NEXT]   signature 4: 1 samples, 400 pairs with a basis, 69 other valid encodings
+[NEXT]   signature 5: 55 samples, 400 pairs with a basis, 76 other valid encodings
+[NEXT]   signature 6: 1 samples, 400 pairs with a basis, 109 other valid encodings
+[NEXT]   signature 7: 190 samples, 400 pairs with a basis, 107 other valid encodings
+[NEXT]   signature 8: 49 samples, 400 pairs with a basis, 119 other valid encodings
+[NEXT]   signature 9: 392 samples, 400 pairs with a basis, 53 other valid encodings
+[NEXT]   signature 10: 53 samples, 400 pairs with a basis, 99 other valid encodings
+[NEXT]   signature 11: 14 samples, 400 pairs with a basis, 167 other valid encodings
+[NEXT]   signature 12: 10 samples, 400 pairs with a basis, 142 other valid encodings
+[NEXT]   signature 13: 203 samples, 400 pairs with a basis, 107 other valid encodings
+[NEXT]   signature 14: 66 samples, 400 pairs with a basis, 71 other valid encodings
+[NEXT]   signature 15: 311 samples, 400 pairs with a basis, 107 other valid encodings
+[NEXT]   signature 16: 124 samples, 400 pairs with a basis, 99 other valid encodings
+[NEXT]   signature 17: 8 samples, 400 pairs with a basis, 95 other valid encodings
+[NEXT]   signature 18: 224 samples, 400 pairs with a basis, 54 other valid encodings
+[NEXT]   signature 19: 39 samples, 400 pairs with a basis, 69 other valid encodings
+[NEXT]   signature 20: 586 samples, 400 pairs with a basis, 119 other valid encodings
+[NEXT]   signature 21: 33 samples, 400 pairs with a basis, 71 other valid encodings
+[NEXT]   signature 22: 100 samples, 400 pairs with a basis, 95 other valid encodings
+[NEXT]   signature 23: 187 samples, 400 pairs with a basis, 71 other valid encodings
+[NEXT]   signature 24: 89 samples, 400 pairs with a basis, 89 other valid encodings
+[NEXT]   signature 25: 11 samples, 400 pairs with a basis, 87 other valid encodings
+[NEXT]   signature 26: 10 samples, 400 pairs with a basis, 98 other valid encodings
+[NEXT]   signature 27: 173 samples, 400 pairs with a basis, 69 other valid encodings
+[NEXT]   signature 28: 432 samples, 400 pairs with a basis, 109 other valid encodings
+[NEXT]   signature 29: 15 samples, 400 pairs with a basis, 131 other valid encodings
+[NEXT]   signature 30: 16 samples, 400 pairs with a basis, 59 other valid encodings
+[NEXT]   signature 31: 75 samples, 400 pairs with a basis, 83 other valid encodings
+[NEXT]   signature 32: 54 samples, 400 pairs with a basis, 119 other valid encodings
+[NEXT]   signature 33: 11 samples, 400 pairs with a basis, 109 other valid encodings
+[NEXT]   signature 34: 113 samples, 400 pairs with a basis, 131 other valid encodings
+[NEXT]   signature 35: 178 samples, 400 pairs with a basis, 139 other valid encodings
+[NEXT]   signature 36: 3 samples, 400 pairs with a basis, 83 other valid encodings
+[NEXT]   signature 37: 11 samples, 400 pairs with a basis, 195 other valid encodings
+[NEXT]   signature 38: 174 samples, 400 pairs with a basis, 98 other valid encodings
+[NEXT]   signature 39: 110 samples, 400 pairs with a basis, 47 other valid encodings
+[NEXT]   signature 40: 17 samples, 400 pairs with a basis, 109 other valid encodings
+[NEXT]   signature 41: 71 samples, 400 pairs with a basis, 119 other valid encodings
+[NEXT]   signature 42: 28 samples, 400 pairs with a basis, 98 other valid encodings
+[NEXT]   signature 43: 79 samples, 400 pairs with a basis, 139 other valid encodings
+[NEXT]   signature 44: 31 samples, 400 pairs with a basis, 99 other valid encodings
+[NEXT]   signature 45: 399 samples, 400 pairs with a basis, 51 other valid encodings
+[NEXT]   signature 46: 136 samples, 400 pairs with a basis, 116 other valid encodings
+[NEXT]   signature 47: 40 samples, 400 pairs with a basis, 83 other valid encodings
+[NEXT]   signature 48: 3 samples, 400 pairs with a basis, 89 other valid encodings
+[NEXT]   signature 49: 38 samples, 400 pairs with a basis, 109 other valid encodings
+[NEXT]   signature 50: 137 samples, 400 pairs with a basis, 134 other valid encodings
+[NEXT]   signature 51: 160 samples, 400 pairs with a basis, 103 other valid encodings
+[NEXT]   signature 52: 69 samples, 400 pairs with a basis, 107 other valid encodings
+[NEXT]   signature 53: 66 samples, 400 pairs with a basis, 95 other valid encodings
+[NEXT]   signature 54: 142 samples, 400 pairs with a basis, 71 other valid encodings
+[NEXT]   signature 55: 18 samples, 400 pairs with a basis, 80 other valid encodings
+[NEXT]   signature 56: 19 samples, 400 pairs with a basis, 125 other valid encodings
+[NEXT]   signature 57: 118 samples, 400 pairs with a basis, 99 other valid encodings
+[NEXT]   signature 58: 8 samples, 400 pairs with a basis, 155 other valid encodings
+[NEXT]   signature 59: 79 samples, 400 pairs with a basis, 39 other valid encodings
+[NEXT]   signature 60: 21 samples, 400 pairs with a basis, 71 other valid encodings
+[NEXT]   signature 61: 192 samples, 400 pairs with a basis, 79 other valid encodings
+[NEXT]   signature 62: 147 samples, 400 pairs with a basis, 53 other valid encodings
+[NEXT]   signature 63: 109 samples, 400 pairs with a basis, 168 other valid encodings
+[NEXT]   signature 64: 128 samples, 400 pairs with a basis, 224 other valid encodings
+[NEXT]   signature 65: 31 samples, 400 pairs with a basis, 87 other valid encodings
+[NEXT]   signature 66: 397 samples, 400 pairs with a basis, 39 other valid encodings
+[NEXT]   signature 67: 8 samples, 400 pairs with a basis, 99 other valid encodings
+[NEXT]   signature 68: 16 samples, 400 pairs with a basis, 111 other valid encodings
+[NEXT]   signature 69: 20 samples, 400 pairs with a basis, 44 other valid encodings
+[NEXT]   signature 70: 321 samples, 400 pairs with a basis, 97 other valid encodings
+[NEXT]   signature 71: 93 samples, 400 pairs with a basis, 116 other valid encodings
+[NEXT]   signature 72: 19 samples, 400 pairs with a basis, 83 other valid encodings
+[NEXT]   signature 73: 64 samples, 400 pairs with a basis, 89 other valid encodings
+[NEXT]   signature 74: 68 samples, 400 pairs with a basis, 76 other valid encodings
+[NEXT]   signature 75: 86 samples, 400 pairs with a basis, 71 other valid encodings
+[NEXT]   signature 76: 271 samples, 400 pairs with a basis, 59 other valid encodings
+[NEXT]   signature 77: 83 samples, 400 pairs with a basis, 71 other valid encodings
+[NEXT]   signature 78: 151 samples, 400 pairs with a basis, 153 other valid encodings
+[NEXT]   signature 79: 212 samples, 400 pairs with a basis, 98 other valid encodings
+[NEXT]   signature 80: 143 samples, 400 pairs with a basis, 53 other valid encodings
+[NEXT]   signature 81: 123 samples, 400 pairs with a basis, 119 other valid encodings
+[NEXT]   signature 82: 48 samples, 400 pairs with a basis, 41 other valid encodings
+[NEXT]   signature 83: 114 samples, 400 pairs with a basis, 95 other valid encodings
+[NEXT]   signature 84: 52 samples, 400 pairs with a basis, 83 other valid encodings
+[NEXT]   signature 85: 450 samples, 400 pairs with a basis, 153 other valid encodings
+[NEXT]   signature 86: 80 samples, 400 pairs with a basis, 131 other valid encodings
+[NEXT]   signature 87: 57 samples, 400 pairs with a basis, 83 other valid encodings
+[NEXT]   signature 88: 9 samples, 400 pairs with a basis, 63 other valid encodings
+[NEXT]   signature 89: 7 samples, 400 pairs with a basis, 89 other valid encodings
+[NEXT]   signature 90: 219 samples, 400 pairs with a basis, 131 other valid encodings
+[NEXT]   signature 91: 10 samples, 400 pairs with a basis, 79 other valid encodings
+[NEXT]   signature 92: 168 samples, 400 pairs with a basis, 83 other valid encodings
+[NEXT]   signature 93: 64 samples, 400 pairs with a basis, 89 other valid encodings
+[NEXT]   signature 94: 104 samples, 400 pairs with a basis, 95 other valid encodings
+[NEXT]   signature 95: 568 samples, 400 pairs with a basis, 95 other valid encodings
+[NEXT]   signature 96: 52 samples, 400 pairs with a basis, 98 other valid encodings
+[NEXT]   signature 97: 8 samples, 400 pairs with a basis, 44 other valid encodings
+[NEXT]   signature 98: 20 samples, 400 pairs with a basis, 119 other valid encodings
+[NEXT]   signature 99: 226 samples, 400 pairs with a basis, 109 other valid encodings
+[NEXT] step 5: done
+[NEXT] STEP 6 of 8: random composites and the two-squares routine
+[NEXT]   e = 174: 1000000 random composite n = 1 mod 4 with 174 bits: accepted 0, no base below 1000 0, the base's power does not square to -1 1000000, a root of -1 and no two squares 0; 16826 probable primes met on the way, all accepted
+[NEXT]   e = 264: 1000000 random composite n = 1 mod 4 with 264 bits: accepted 0, no base below 1000 0, the base's power does not square to -1 1000000, a root of -1 and no two squares 0; 11206 probable primes met on the way, all accepted
+[NEXT]   e = 346: 1000000 random composite n = 1 mod 4 with 346 bits: accepted 0, no base below 1000 0, the base's power does not square to -1 1000000, a root of -1 and no two squares 0; 8357 probable primes met on the way, all accepted
+[NEXT] step 6: done
+[NEXT] STEP 7 of 8: MIKE's step cost
+[NEXT]       Finished `release` profile [optimized] target(s) in 0.02s
+[NEXT]   MIKE-I keygen: median 2.68 megacycles over 200 calls
+[NEXT]   MIKE-I shared_secret: median 20.82 megacycles over 200 calls
+[NEXT] step 7: done
+[NEXT] STEP 8 of 8: honest signatures, level I
+[NEXT] step 8: FAILED
+[NEXT] DONE, WITH FAILURES in step(s): 8 (see above)
+[NEXT] Commit this directory, and the files that steps 1 and 2 wrote next to it: /home/user/sqisign-rs/paper-dim4/bench/sessions/NEXT-2026-12-15-0548-208f88e
