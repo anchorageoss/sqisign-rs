@@ -1,0 +1,626 @@
+[BREAKDOWN] DIM4 COMPACT verify breakdown (paper: 4-dimensional SQIsign). commit e78e2ad, core 13, quick=0
+[BREAKDOWN] STEP 1 of 4: build (timed build, then the build with the counters of field operations)
+[BREAKDOWN]      Compiling proc-macro2 v1.0.107
+[BREAKDOWN]      Compiling libc v0.2.189
+[BREAKDOWN]      Compiling version_check v0.9.5
+[BREAKDOWN]      Compiling typenum v1.20.1
+[BREAKDOWN]      Compiling quote v1.0.47
+[BREAKDOWN]      Compiling unicode-ident v1.0.26
+[BREAKDOWN]      Compiling cfg-if v1.0.5
+[BREAKDOWN]      Compiling zerocopy v0.8.59
+[BREAKDOWN]      Compiling keccak v0.1.6
+[BREAKDOWN]      Compiling subtle v2.6.1
+[BREAKDOWN]      Compiling generic-array v0.14.7
+[BREAKDOWN]      Compiling syn v2.0.119
+[BREAKDOWN]      Compiling hybrid-array v0.4.15
+[BREAKDOWN]      Compiling getrandom v0.2.17
+[BREAKDOWN]      Compiling rand_core v0.6.4
+[BREAKDOWN]      Compiling signature v2.2.0
+[BREAKDOWN]      Compiling crypto-common v0.1.7
+[BREAKDOWN]      Compiling block-buffer v0.10.4
+[BREAKDOWN]      Compiling digest v0.10.7
+[BREAKDOWN]      Compiling zeroize_derive v1.5.0
+[BREAKDOWN]      Compiling ppv-lite86 v0.2.21
+[BREAKDOWN]      Compiling zeroize v1.9.0
+[BREAKDOWN]      Compiling sha3 v0.10.9
+[BREAKDOWN]      Compiling rand_chacha v0.3.1
+[BREAKDOWN]      Compiling sqisign-verify v0.8.2 (/home/user/sqisign-rs/crates/verify)
+[BREAKDOWN]      Compiling rand v0.8.8
+[BREAKDOWN]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[BREAKDOWN]      Compiling dim4-session v0.1.0 (/home/user/sqisign-rs/paper-dim4/bench)
+[BREAKDOWN]       Finished `release` profile [optimized] target(s) in 54.02s
+[BREAKDOWN]      Compiling version_check v0.9.5
+[BREAKDOWN]      Compiling proc-macro2 v1.0.107
+[BREAKDOWN]      Compiling libc v0.2.189
+[BREAKDOWN]      Compiling typenum v1.20.1
+[BREAKDOWN]      Compiling quote v1.0.47
+[BREAKDOWN]      Compiling unicode-ident v1.0.26
+[BREAKDOWN]      Compiling cfg-if v1.0.5
+[BREAKDOWN]      Compiling zerocopy v0.8.59
+[BREAKDOWN]      Compiling keccak v0.1.6
+[BREAKDOWN]      Compiling subtle v2.6.1
+[BREAKDOWN]      Compiling generic-array v0.14.7
+[BREAKDOWN]      Compiling syn v2.0.119
+[BREAKDOWN]      Compiling hybrid-array v0.4.15
+[BREAKDOWN]      Compiling getrandom v0.2.17
+[BREAKDOWN]      Compiling rand_core v0.6.4
+[BREAKDOWN]      Compiling signature v2.2.0
+[BREAKDOWN]      Compiling crypto-common v0.1.7
+[BREAKDOWN]      Compiling block-buffer v0.10.4
+[BREAKDOWN]      Compiling digest v0.10.7
+[BREAKDOWN]      Compiling ppv-lite86 v0.2.21
+[BREAKDOWN]      Compiling zeroize_derive v1.5.0
+[BREAKDOWN]      Compiling rand_chacha v0.3.1
+[BREAKDOWN]      Compiling zeroize v1.9.0
+[BREAKDOWN]      Compiling rand v0.8.8
+[BREAKDOWN]      Compiling sha3 v0.10.9
+[BREAKDOWN]      Compiling sqisign-verify v0.8.2 (/home/user/sqisign-rs/crates/verify)
+[BREAKDOWN]      Compiling sqisign-rs v0.8.2 (/home/user/sqisign-rs/crates/sqisign-rs)
+[BREAKDOWN]      Compiling dim4-session v0.1.0 (/home/user/sqisign-rs/paper-dim4/bench)
+[BREAKDOWN]       Finished `release` profile [optimized] target(s) in 57.01s
+[BREAKDOWN] STEP 2 of 4: DIM4 COMPACT basis check, 5 keys x 20 signatures per level (each must end with PASS)
+[BREAKDOWN]   DIM4 COMPACT | level I | basis check | 105 curves (5 public keys, 100 commitments)
+[BREAKDOWN]   DIM4 COMPACT | level I | basis check | canonical hints: same basis as before on 105, fell back on 0, DIFFERENT on 0
+[BREAKDOWN]   DIM4 COMPACT | level I | basis check | other hint pairs: 41895 tried, 41895 refused, 0 ACCEPTED WRONGLY
+[BREAKDOWN]   DIM4 COMPACT | level I | basis check | PASS
+[BREAKDOWN]   DIM4 COMPACT | level III | basis check | 105 curves (5 public keys, 100 commitments)
+[BREAKDOWN]   DIM4 COMPACT | level III | basis check | canonical hints: same basis as before on 105, fell back on 0, DIFFERENT on 0
+[BREAKDOWN]   DIM4 COMPACT | level III | basis check | other hint pairs: 41895 tried, 41895 refused, 0 ACCEPTED WRONGLY
+[BREAKDOWN]   DIM4 COMPACT | level III | basis check | PASS
+[BREAKDOWN]   DIM4 COMPACT | level V | basis check | 105 curves (5 public keys, 100 commitments)
+[BREAKDOWN]   DIM4 COMPACT | level V | basis check | canonical hints: same basis as before on 105, fell back on 0, DIFFERENT on 0
+[BREAKDOWN]   DIM4 COMPACT | level V | basis check | other hint pairs: 41895 tried, 41895 refused, 0 ACCEPTED WRONGLY
+[BREAKDOWN]   DIM4 COMPACT | level V | basis check | PASS
+[BREAKDOWN] STEP 3 of 4: DIM4 COMPACT verify breakdown, TIMINGS, 5 keys x 4 signatures x 5 runs per level
+[BREAKDOWN]   no QoS class on this system; pin the process with taskset (paper_session.sh does).
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | key 84 bytes, signature 139 bytes
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | verifier: two kernel points, one half-chain, lighter setup, no primality test
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | 5 keys x 4 signatures x 5 runs; medians; unit kcyc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | field kernels: x86-64 assembly (mulx, adcx, adox); op-counters: off
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | A. WHOLE VERIFICATION
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   from bytes, no profiler           24985.3 kcyc  100.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   decoding and the challenge hash      10.1 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   sum of the eight phases           24640.5 kcyc   98.6 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   of which the plain steps          14051.7 kcyc   56.2 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | B. PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P0 bases, challenge, response           4763.4 kcyc   19.1 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P1 two squares, kernel setup            1749.3 kcyc    7.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P2 dimension-2 steps                     121.2 kcyc    0.5 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P3 gluing                               1507.2 kcyc    6.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P4 plain steps: doublings, images      12088.3 kcyc   48.4 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P5 plain steps: codomains               1963.4 kcyc    7.9 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P6 middle test                            11.5 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P7 image check                          2436.1 kcyc    9.8 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P0 is: basis generation: recover_challenge, recover_response, hd_torsion_basis
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P1 is: Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P2 is: dimension-2 steps: IsogenyChainDim2::new, both halves
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P3 is: gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P4 is: plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P5 is: plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P6 is: final comparisons: middle_codomain_matches
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P7 is: image check: hd_image_check
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | C. SUB-PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S0  in P0        0.6 kcyc    0.0 %  chal: hd_torsion_basis on E_pk
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S1  in P0      653.5 kcyc    2.6 %  chal: x-only doublings of the basis and ec_ladder3pt
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S2  in P0     1114.7 kcyc    4.5 %  chal: the challenge isogeny chain with its image points
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S3  in P0       42.4 kcyc    0.2 %  chal: the lifts of the image points
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S4  in P0      353.2 kcyc    1.4 %  chal: the Weil pairing(s), the lambda squarings and the sign of phi Q
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S5  in P0        0.0 kcyc    0.0 %  chal: P_resc and Q_resc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S6  in P0        0.2 kcyc    0.0 %  resp: hd_torsion_basis on E_com
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S7  in P0      783.2 kcyc    3.1 %  resp: the (f - r) doublings to R_com and S_com
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S8  in P0      556.3 kcyc    2.2 %  resp: the Weil pairing at 2^r, the inverse and fp2_dlog_2e
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S9  in P0      864.6 kcyc    3.5 %  resp: recover_response_cd and the images phi R, phi S
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S11 in P1       43.7 kcyc    0.2 %  setup: norm_equation_2f_minus_q (Cornacchia)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S12 in P1     1139.5 kcyc    4.6 %  setup: the four fixed-base doubling chains, the 4-torsion points, make_canonical x2, weil4, the nulls, points_m
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S13 in P1       15.5 kcyc    0.1 %  matrices: starting_two_symplectic_matrices and the two gluing base changes
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S14 in P1      531.9 kcyc    2.1 %  b_kpp, both halves: the kernel generators from the fixed-base chains
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S15 in P1        1.1 kcyc    0.0 %  ThetaStructureDim4::new of the start, both halves
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S16 in P0      349.6 kcyc    1.4 %  checks: the canonical hints of both curves and the order of e(P, Q)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S17 in P1        0.2 kcyc    0.0 %  checks: the goodness test on q (forty Miller-Rabin rounds)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S18 in P7      205.1 kcyc    0.8 %  image: T through the dimension-2 steps and the gluing
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S19 in P7      706.7 kcyc    2.8 %  image: T through the plain steps
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S20 in P7     1141.9 kcyc    4.6 %  image: the dual plain steps and the splitting
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S21 in P7      367.9 kcyc    1.5 %  image: [a1] P_com and [a2] P_com
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P0 not covered by a sub-phase:     45.2 kcyc    0.2 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P1 not covered by a sub-phase:     17.4 kcyc    0.1 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P7 not covered by a sub-phase:     14.5 kcyc    0.1 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | D. CANDIDATE SAVINGS (estimates from the medians above; percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D1 data that depend on the key alone (a verifier could keep them per key):
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      canonical hints of E_pk 108.7, basis of E_pk 161.9, pairing e(P,Q) (S4) 353.2
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      D1 total                         623.8 kcyc    2.5 %  (plus the doublings inside S1, not separated)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D2 the (f - r) doublings to R, S on E_com (S7)    783.2 kcyc    3.1 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D3 pairings and the logarithm (S4 + S8)      909.5 kcyc    3.6 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D4 kernel generators (S12 + S14)     1671.5 kcyc    6.7 %  (a1 = 1 by scaling saves part of S14 = 531.9)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D5 image check (P7)                 2436.1 kcyc    9.8 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D6 the left edge of the strategy, now doubled in dimension 4:
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      plain steps 85, doublings of the pair 244, of them on the gluing codomain 84 in 7 stack entries; images of a pair 309
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      unit costs: one doubling of the pair in dimension 4 25.34; one point through the dimension-2 steps and the gluing 200.01;
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      the pair of generators from the tables 527.60; one doubling of a point on the product 9.30; doubling constants of a codomain 22.64
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      edge now: 84 doublings x 25.34 = 2128.2 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      edge on the product: 84 x 2 x 9.30 + 7 entries x 2 x 200.01 = 4362.0 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      D6 estimated saving             -2233.8 kcyc   -8.9 %  (negative = a loss: leave the strategy as it is)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      (implied cost of one image of the pair: 19.11 kcyc; the strategy assumes one doubling = 1.4 images)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D7 the image check inverts each null point again (inside S20): 85 dual steps x 5.67 = 482.1 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      the chain already has that inverse on the 37 fourfolds where it doubles:
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      D7 estimated saving               209.9 kcyc    0.8 %  (keep the doubling constants for the image check)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D8 exponentiation-type operations in F_p^2 (unit costs, medians of 50):
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      one inversion 11.81, one square root 35.36, one Legendre symbol 17.71, one multiplication 0.196 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      their numbers per verification are in section E of the build with the counters
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | E. field operations: not in this build (feature op-counters)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | END
+[BREAKDOWN]   no QoS class on this system; pin the process with taskset (paper_session.sh does).
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | key 130 bytes, signature 212 bytes
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | verifier: two kernel points, one half-chain, lighter setup, no primality test
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | 5 keys x 4 signatures x 5 runs; medians; unit kcyc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | field kernels: x86-64 assembly (mulx, adcx, adox); op-counters: off
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | A. WHOLE VERIFICATION
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   from bytes, no profiler           61617.5 kcyc  100.0 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   decoding and the challenge hash      14.0 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   sum of the eight phases           61086.5 kcyc   99.1 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   of which the plain steps          36161.9 kcyc   58.7 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | B. PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P0 bases, challenge, response          12151.7 kcyc   19.7 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P1 two squares, kernel setup            4101.3 kcyc    6.7 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P2 dimension-2 steps                     337.7 kcyc    0.5 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P3 gluing                               2542.8 kcyc    4.1 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P4 plain steps: doublings, images      31514.7 kcyc   51.1 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P5 plain steps: codomains               4647.2 kcyc    7.5 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P6 middle test                            19.3 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P7 image check                          5771.7 kcyc    9.4 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P0 is: basis generation: recover_challenge, recover_response, hd_torsion_basis
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P1 is: Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P2 is: dimension-2 steps: IsogenyChainDim2::new, both halves
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P3 is: gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P4 is: plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P5 is: plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P6 is: final comparisons: middle_codomain_matches
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P7 is: image check: hd_image_check
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | C. SUB-PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S0  in P0        0.7 kcyc    0.0 %  chal: hd_torsion_basis on E_pk
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S1  in P0     1675.2 kcyc    2.7 %  chal: x-only doublings of the basis and ec_ladder3pt
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S2  in P0     2949.7 kcyc    4.8 %  chal: the challenge isogeny chain with its image points
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S3  in P0      128.8 kcyc    0.2 %  chal: the lifts of the image points
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S4  in P0      867.5 kcyc    1.4 %  chal: the Weil pairing(s), the lambda squarings and the sign of phi Q
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S5  in P0        0.0 kcyc    0.0 %  chal: P_resc and Q_resc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S6  in P0        0.2 kcyc    0.0 %  resp: hd_torsion_basis on E_com
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S7  in P0     1959.5 kcyc    3.2 %  resp: the (f - r) doublings to R_com and S_com
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S8  in P0     1393.4 kcyc    2.3 %  resp: the Weil pairing at 2^r, the inverse and fp2_dlog_2e
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S9  in P0     2129.7 kcyc    3.5 %  resp: recover_response_cd and the images phi R, phi S
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S11 in P1       88.6 kcyc    0.1 %  setup: norm_equation_2f_minus_q (Cornacchia)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S12 in P1     2620.1 kcyc    4.3 %  setup: the four fixed-base doubling chains, the 4-torsion points, make_canonical x2, weil4, the nulls, points_m
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S13 in P1       19.0 kcyc    0.0 %  matrices: starting_two_symplectic_matrices and the two gluing base changes
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S14 in P1     1357.5 kcyc    2.2 %  b_kpp, both halves: the kernel generators from the fixed-base chains
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S15 in P1        1.6 kcyc    0.0 %  ThetaStructureDim4::new of the start, both halves
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S16 in P0      990.9 kcyc    1.6 %  checks: the canonical hints of both curves and the order of e(P, Q)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S17 in P1        0.5 kcyc    0.0 %  checks: the goodness test on q (forty Miller-Rabin rounds)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S18 in P7      335.0 kcyc    0.5 %  image: T through the dimension-2 steps and the gluing
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S19 in P7     1773.3 kcyc    2.9 %  image: T through the plain steps
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S20 in P7     2727.4 kcyc    4.4 %  image: the dual plain steps and the splitting
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S21 in P7      931.5 kcyc    1.5 %  image: [a1] P_com and [a2] P_com
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P0 not covered by a sub-phase:     56.3 kcyc    0.1 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P1 not covered by a sub-phase:     14.1 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P7 not covered by a sub-phase:      4.3 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | D. CANDIDATE SAVINGS (estimates from the medians above; percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D1 data that depend on the key alone (a verifier could keep them per key):
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      canonical hints of E_pk 258.7, basis of E_pk 450.8, pairing e(P,Q) (S4) 867.5
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      D1 total                        1576.9 kcyc    2.6 %  (plus the doublings inside S1, not separated)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D2 the (f - r) doublings to R, S on E_com (S7)   1959.5 kcyc    3.2 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D3 pairings and the logarithm (S4 + S8)     2260.8 kcyc    3.7 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D4 kernel generators (S12 + S14)     3977.6 kcyc    6.5 %  (a1 = 1 by scaling saves part of S14 = 1357.5)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D5 image check (P7)                 5771.7 kcyc    9.4 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D6 the left edge of the strategy, now doubled in dimension 4:
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      plain steps 129, doublings of the pair 420, of them on the gluing codomain 128 in 8 stack entries; images of a pair 492
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      unit costs: one doubling of the pair in dimension 4 40.43; one point through the dimension-2 steps and the gluing 324.73;
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      the pair of generators from the tables 1356.97; one doubling of a point on the product 15.24; doubling constants of a codomain 38.53
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      edge now: 128 doublings x 40.43 = 5174.5 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      edge on the product: 128 x 2 x 15.24 + 8 entries x 2 x 324.73 = 9097.3 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      D6 estimated saving             -3922.8 kcyc   -6.4 %  (negative = a loss: leave the strategy as it is)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      (implied cost of one image of the pair: 29.54 kcyc; the strategy assumes one doubling = 1.4 images)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D7 the image check inverts each null point again (inside S20): 129 dual steps x 9.25 = 1193.0 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      the chain already has that inverse on the 59 fourfolds where it doubles:
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      D7 estimated saving               545.6 kcyc    0.9 %  (keep the doubling constants for the image check)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D8 exponentiation-type operations in F_p^2 (unit costs, medians of 50):
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      one inversion 18.97, one square root 116.31, one Legendre symbol 58.18, one multiplication 0.336 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      their numbers per verification are in section E of the build with the counters
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | E. field operations: not in this build (feature op-counters)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | END
+[BREAKDOWN]   no QoS class on this system; pin the process with taskset (paper_session.sh does).
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | key 170 bytes, signature 278 bytes
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | verifier: two kernel points, one half-chain, lighter setup, no primality test
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | 5 keys x 4 signatures x 5 runs; medians; unit kcyc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | field kernels: x86-64 assembly (mulx, adcx, adox); op-counters: off
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | A. WHOLE VERIFICATION
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   from bytes, no profiler          150039.5 kcyc  100.0 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   decoding and the challenge hash      22.1 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   sum of the eight phases          150121.6 kcyc  100.1 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   of which the plain steps          91177.0 kcyc   60.8 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | B. PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P0 bases, challenge, response          29849.7 kcyc   19.9 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P1 two squares, kernel setup            9372.9 kcyc    6.2 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P2 dimension-2 steps                     543.9 kcyc    0.4 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P3 gluing                               4906.6 kcyc    3.3 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P4 plain steps: doublings, images      79404.8 kcyc   52.9 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P5 plain steps: codomains              11772.3 kcyc    7.8 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P6 middle test                            37.6 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P7 image check                         14233.9 kcyc    9.5 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P0 is: basis generation: recover_challenge, recover_response, hd_torsion_basis
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P1 is: Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P2 is: dimension-2 steps: IsogenyChainDim2::new, both halves
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P3 is: gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P4 is: plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P5 is: plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P6 is: final comparisons: middle_codomain_matches
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P7 is: image check: hd_image_check
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | C. SUB-PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S0  in P0        1.1 kcyc    0.0 %  chal: hd_torsion_basis on E_pk
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S1  in P0     4211.4 kcyc    2.8 %  chal: x-only doublings of the basis and ec_ladder3pt
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S2  in P0     7677.4 kcyc    5.1 %  chal: the challenge isogeny chain with its image points
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S3  in P0      282.7 kcyc    0.2 %  chal: the lifts of the image points
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S4  in P0     2100.9 kcyc    1.4 %  chal: the Weil pairing(s), the lambda squarings and the sign of phi Q
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S5  in P0        0.0 kcyc    0.0 %  chal: P_resc and Q_resc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S6  in P0        0.3 kcyc    0.0 %  resp: hd_torsion_basis on E_com
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S7  in P0     4747.1 kcyc    3.2 %  resp: the (f - r) doublings to R_com and S_com
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S8  in P0     3474.6 kcyc    2.3 %  resp: the Weil pairing at 2^r, the inverse and fp2_dlog_2e
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S9  in P0     5151.6 kcyc    3.4 %  resp: recover_response_cd and the images phi R, phi S
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S11 in P1      132.6 kcyc    0.1 %  setup: norm_equation_2f_minus_q (Cornacchia)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S12 in P1     5769.9 kcyc    3.8 %  setup: the four fixed-base doubling chains, the 4-torsion points, make_canonical x2, weil4, the nulls, points_m
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S13 in P1       23.9 kcyc    0.0 %  matrices: starting_two_symplectic_matrices and the two gluing base changes
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S14 in P1     3407.7 kcyc    2.3 %  b_kpp, both halves: the kernel generators from the fixed-base chains
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S15 in P1        1.9 kcyc    0.0 %  ThetaStructureDim4::new of the start, both halves
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S16 in P0     2088.1 kcyc    1.4 %  checks: the canonical hints of both curves and the order of e(P, Q)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S17 in P1        0.5 kcyc    0.0 %  checks: the goodness test on q (forty Miller-Rabin rounds)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S18 in P7      653.6 kcyc    0.4 %  image: T through the dimension-2 steps and the gluing
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S19 in P7     4260.6 kcyc    2.8 %  image: T through the plain steps
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S20 in P7     6999.3 kcyc    4.7 %  image: the dual plain steps and the splitting
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S21 in P7     2307.1 kcyc    1.5 %  image: [a1] P_com and [a2] P_com
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P0 not covered by a sub-phase:    114.6 kcyc    0.1 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P1 not covered by a sub-phase:     36.3 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P7 not covered by a sub-phase:     13.4 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | D. CANDIDATE SAVINGS (estimates from the medians above; percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D1 data that depend on the key alone (a verifier could keep them per key):
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      canonical hints of E_pk 496.4, basis of E_pk 954.6, pairing e(P,Q) (S4) 2100.9
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      D1 total                        3551.9 kcyc    2.4 %  (plus the doublings inside S1, not separated)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D2 the (f - r) doublings to R, S on E_com (S7)   4747.1 kcyc    3.2 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D3 pairings and the logarithm (S4 + S8)     5575.5 kcyc    3.7 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D4 kernel generators (S12 + S14)     9177.6 kcyc    6.1 %  (a1 = 1 by scaling saves part of S14 = 3407.7)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D5 image check (P7)                14233.9 kcyc    9.5 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D6 the left edge of the strategy, now doubled in dimension 4:
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      plain steps 170, doublings of the pair 572, of them on the gluing codomain 169 in 9 stack entries; images of a pair 704
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      unit costs: one doubling of the pair in dimension 4 75.04; one point through the dimension-2 steps and the gluing 619.42;
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      the pair of generators from the tables 3400.29; one doubling of a point on the product 28.46; doubling constants of a codomain 75.65
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      edge now: 169 doublings x 75.04 = 12682.3 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      edge on the product: 169 x 2 x 28.46 + 9 entries x 2 x 619.42 = 20768.7 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      D6 estimated saving             -8086.4 kcyc   -5.4 %  (negative = a loss: leave the strategy as it is)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      (implied cost of one image of the pair: 51.82 kcyc; the strategy assumes one doubling = 1.4 images)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D7 the image check inverts each null point again (inside S20): 170 dual steps x 19.35 = 3289.3 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      the chain already has that inverse on the 76 fourfolds where it doubles:
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      D7 estimated saving              1470.5 kcyc    1.0 %  (keep the doubling constants for the image check)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D8 exponentiation-type operations in F_p^2 (unit costs, medians of 50):
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      one inversion 35.76, one square root 319.00, one Legendre symbol 159.75, one multiplication 0.910 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      their numbers per verification are in section E of the build with the counters
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | E. field operations: not in this build (feature op-counters)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | END
+[BREAKDOWN] STEP 4 of 4: DIM4 COMPACT verify breakdown, FIELD OPERATION COUNTS (read section E; the cycles of this build are not to be used)
+[BREAKDOWN]   no QoS class on this system; pin the process with taskset (paper_session.sh does).
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | key 84 bytes, signature 139 bytes
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | verifier: two kernel points, one half-chain, lighter setup, no primality test
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | 2 keys x 2 signatures x 1 runs; medians; unit kcyc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | field kernels: x86-64 assembly (mulx, adcx, adox); op-counters: ON (cycles of this build are not to be used)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | A. WHOLE VERIFICATION
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   from bytes, no profiler           28050.9 kcyc  100.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   decoding and the challenge hash      15.3 kcyc    0.1 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   sum of the eight phases           27582.5 kcyc   98.3 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   of which the plain steps          15940.1 kcyc   56.8 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | B. PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P0 bases, challenge, response           5194.8 kcyc   18.5 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P1 two squares, kernel setup            1895.5 kcyc    6.8 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P2 dimension-2 steps                     115.8 kcyc    0.4 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P3 gluing                               1618.6 kcyc    5.8 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P4 plain steps: doublings, images      13731.8 kcyc   49.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P5 plain steps: codomains               2208.3 kcyc    7.9 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P6 middle test                            12.4 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P7 image check                          2805.3 kcyc   10.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P0 is: basis generation: recover_challenge, recover_response, hd_torsion_basis
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P1 is: Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P2 is: dimension-2 steps: IsogenyChainDim2::new, both halves
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P3 is: gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P4 is: plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P5 is: plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P6 is: final comparisons: middle_codomain_matches
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P7 is: image check: hd_image_check
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | C. SUB-PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S0  in P0        0.3 kcyc    0.0 %  chal: hd_torsion_basis on E_pk
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S1  in P0      719.9 kcyc    2.6 %  chal: x-only doublings of the basis and ec_ladder3pt
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S2  in P0     1182.5 kcyc    4.2 %  chal: the challenge isogeny chain with its image points
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S3  in P0       43.0 kcyc    0.2 %  chal: the lifts of the image points
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S4  in P0      398.2 kcyc    1.4 %  chal: the Weil pairing(s), the lambda squarings and the sign of phi Q
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S5  in P0        0.0 kcyc    0.0 %  chal: P_resc and Q_resc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S6  in P0        0.2 kcyc    0.0 %  resp: hd_torsion_basis on E_com
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S7  in P0      891.7 kcyc    3.2 %  resp: the (f - r) doublings to R_com and S_com
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S8  in P0      602.7 kcyc    2.1 %  resp: the Weil pairing at 2^r, the inverse and fp2_dlog_2e
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S9  in P0      944.5 kcyc    3.4 %  resp: recover_response_cd and the images phi R, phi S
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S11 in P1       46.7 kcyc    0.2 %  setup: norm_equation_2f_minus_q (Cornacchia)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S12 in P1     1230.7 kcyc    4.4 %  setup: the four fixed-base doubling chains, the 4-torsion points, make_canonical x2, weil4, the nulls, points_m
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S13 in P1       19.7 kcyc    0.1 %  matrices: starting_two_symplectic_matrices and the two gluing base changes
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S14 in P1      596.4 kcyc    2.1 %  b_kpp, both halves: the kernel generators from the fixed-base chains
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S15 in P1        1.8 kcyc    0.0 %  ThetaStructureDim4::new of the start, both halves
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S16 in P0      368.0 kcyc    1.3 %  checks: the canonical hints of both curves and the order of e(P, Q)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S17 in P1        0.4 kcyc    0.0 %  checks: the goodness test on q (forty Miller-Rabin rounds)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S18 in P7      219.1 kcyc    0.8 %  image: T through the dimension-2 steps and the gluing
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S19 in P7      863.3 kcyc    3.1 %  image: T through the plain steps
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S20 in P7     1299.6 kcyc    4.6 %  image: the dual plain steps and the splitting
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S21 in P7      403.1 kcyc    1.4 %  image: [a1] P_com and [a2] P_com
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P0 not covered by a sub-phase:     43.5 kcyc    0.2 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P1 not covered by a sub-phase:     -0.2 kcyc   -0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P7 not covered by a sub-phase:     20.3 kcyc    0.1 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | D. CANDIDATE SAVINGS (estimates from the medians above; percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D1 data that depend on the key alone (a verifier could keep them per key):
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      canonical hints of E_pk 174.4, basis of E_pk 163.8, pairing e(P,Q) (S4) 398.2
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      D1 total                         736.4 kcyc    2.6 %  (plus the doublings inside S1, not separated)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D2 the (f - r) doublings to R, S on E_com (S7)    891.7 kcyc    3.2 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D3 pairings and the logarithm (S4 + S8)     1000.9 kcyc    3.6 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D4 kernel generators (S12 + S14)     1827.1 kcyc    6.5 %  (a1 = 1 by scaling saves part of S14 = 596.4)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D5 image check (P7)                 2805.3 kcyc   10.0 %
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D6 the left edge of the strategy, now doubled in dimension 4:
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      plain steps 85, doublings of the pair 244, of them on the gluing codomain 84 in 7 stack entries; images of a pair 309
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      unit costs: one doubling of the pair in dimension 4 27.95; one point through the dimension-2 steps and the gluing 211.86;
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      the pair of generators from the tables 602.28; one doubling of a point on the product 10.05; doubling constants of a codomain 24.01
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      edge now: 84 doublings x 27.95 = 2347.8 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      edge on the product: 84 x 2 x 10.05 + 7 entries x 2 x 211.86 = 4654.2 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      D6 estimated saving             -2306.4 kcyc   -8.2 %  (negative = a loss: leave the strategy as it is)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      (implied cost of one image of the pair: 22.37 kcyc; the strategy assumes one doubling = 1.4 images)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D7 the image check inverts each null point again (inside S20): 85 dual steps x 5.69 = 483.9 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      the chain already has that inverse on the 37 fourfolds where it doubles:
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      D7 estimated saving               210.6 kcyc    0.8 %  (keep the doubling constants for the image check)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   D8 exponentiation-type operations in F_p^2 (unit costs, medians of 50):
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      one inversion 11.80, one square root 35.30, one Legendre symbol 17.65, one multiplication 0.197 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      per verification: 30 inversions, 9 square roots, 4 Legendre symbols
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |      D8 total                          742.4 kcyc  (compare with A of the TIMED build; batching or projective formulas would remove part of it)
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | E. FIELD OPERATIONS IN F_p^2 (medians of counts); spans not attributed: 0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |                mul      sqr      add      inv     sqrt legendre    small
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P0         12795     9538    20264       10        7        4        2
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P1          4080     3031     7355       13        2        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P2            75       28      197        5        0        0        3
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P3          4113     1906     9732        1        0        0        1
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P4         27316    25880   142928        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P5          4250     2720    13940        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P6            32        0       64        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   P7          5810     3701    25108        1        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S0             0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S1          2137     1337     2670        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S2          3972     1756     4304        3        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S3            23        5       10        0        1        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S4          1090      704     1416        2        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S5             0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S6             0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S7          1419     2356     6588        1        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S8          1378     1610     1430        3        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S9          2654     1626     3722        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S11            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S12         2072     2323     5757       12        2        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S13            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S14         2006      708     1594        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S15            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S16          125      144      124        0        6        4        2
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S17            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S18          571      240     1500        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S19         1360     1360    10880        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S20         2627     1384    11304        1        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown |   S21         1252      717     1424        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level I | verify breakdown | END
+[BREAKDOWN]   no QoS class on this system; pin the process with taskset (paper_session.sh does).
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | key 130 bytes, signature 212 bytes
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | verifier: two kernel points, one half-chain, lighter setup, no primality test
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | 2 keys x 2 signatures x 1 runs; medians; unit kcyc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | field kernels: x86-64 assembly (mulx, adcx, adox); op-counters: ON (cycles of this build are not to be used)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | A. WHOLE VERIFICATION
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   from bytes, no profiler           65800.2 kcyc  100.0 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   decoding and the challenge hash      15.7 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   sum of the eight phases           64993.4 kcyc   98.8 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   of which the plain steps          38299.2 kcyc   58.2 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | B. PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P0 bases, challenge, response          12654.1 kcyc   19.2 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P1 two squares, kernel setup            4344.9 kcyc    6.6 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P2 dimension-2 steps                     541.0 kcyc    0.8 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P3 gluing                               2967.8 kcyc    4.5 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P4 plain steps: doublings, images      33442.1 kcyc   50.8 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P5 plain steps: codomains               4857.1 kcyc    7.4 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P6 middle test                            20.8 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P7 image check                          6165.6 kcyc    9.4 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P0 is: basis generation: recover_challenge, recover_response, hd_torsion_basis
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P1 is: Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P2 is: dimension-2 steps: IsogenyChainDim2::new, both halves
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P3 is: gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P4 is: plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P5 is: plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P6 is: final comparisons: middle_codomain_matches
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P7 is: image check: hd_image_check
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | C. SUB-PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S0  in P0        0.3 kcyc    0.0 %  chal: hd_torsion_basis on E_pk
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S1  in P0     1746.7 kcyc    2.7 %  chal: x-only doublings of the basis and ec_ladder3pt
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S2  in P0     3060.1 kcyc    4.7 %  chal: the challenge isogeny chain with its image points
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S3  in P0      128.1 kcyc    0.2 %  chal: the lifts of the image points
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S4  in P0      912.5 kcyc    1.4 %  chal: the Weil pairing(s), the lambda squarings and the sign of phi Q
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S5  in P0        0.0 kcyc    0.0 %  chal: P_resc and Q_resc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S6  in P0        0.3 kcyc    0.0 %  resp: hd_torsion_basis on E_com
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S7  in P0     2074.2 kcyc    3.2 %  resp: the (f - r) doublings to R_com and S_com
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S8  in P0     1450.0 kcyc    2.2 %  resp: the Weil pairing at 2^r, the inverse and fp2_dlog_2e
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S9  in P0     2237.4 kcyc    3.4 %  resp: recover_response_cd and the images phi R, phi S
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S11 in P1       91.3 kcyc    0.1 %  setup: norm_equation_2f_minus_q (Cornacchia)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S12 in P1     2732.1 kcyc    4.2 %  setup: the four fixed-base doubling chains, the 4-torsion points, make_canonical x2, weil4, the nulls, points_m
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S13 in P1       22.6 kcyc    0.0 %  matrices: starting_two_symplectic_matrices and the two gluing base changes
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S14 in P1     1478.8 kcyc    2.2 %  b_kpp, both halves: the kernel generators from the fixed-base chains
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S15 in P1        3.2 kcyc    0.0 %  ThetaStructureDim4::new of the start, both halves
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S16 in P0      997.1 kcyc    1.5 %  checks: the canonical hints of both curves and the order of e(P, Q)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S17 in P1        0.6 kcyc    0.0 %  checks: the goodness test on q (forty Miller-Rabin rounds)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S18 in P7      369.2 kcyc    0.6 %  image: T through the dimension-2 steps and the gluing
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S19 in P7     1891.6 kcyc    2.9 %  image: T through the plain steps
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S20 in P7     2907.6 kcyc    4.4 %  image: the dual plain steps and the splitting
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S21 in P7      968.8 kcyc    1.5 %  image: [a1] P_com and [a2] P_com
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P0 not covered by a sub-phase:     47.5 kcyc    0.1 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P1 not covered by a sub-phase:     16.3 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P7 not covered by a sub-phase:     28.5 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | D. CANDIDATE SAVINGS (estimates from the medians above; percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D1 data that depend on the key alone (a verifier could keep them per key):
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      canonical hints of E_pk 263.7, basis of E_pk 455.9, pairing e(P,Q) (S4) 912.5
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      D1 total                        1632.0 kcyc    2.5 %  (plus the doublings inside S1, not separated)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D2 the (f - r) doublings to R, S on E_com (S7)   2074.2 kcyc    3.2 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D3 pairings and the logarithm (S4 + S8)     2362.4 kcyc    3.6 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D4 kernel generators (S12 + S14)     4211.0 kcyc    6.4 %  (a1 = 1 by scaling saves part of S14 = 1478.8)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D5 image check (P7)                 6165.6 kcyc    9.4 %
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D6 the left edge of the strategy, now doubled in dimension 4:
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      plain steps 127, doublings of the pair 412, of them on the gluing codomain 126 in 8 stack entries; images of a pair 487
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      unit costs: one doubling of the pair in dimension 4 42.77; one point through the dimension-2 steps and the gluing 369.53;
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      the pair of generators from the tables 1480.39; one doubling of a point on the product 15.94; doubling constants of a codomain 39.55
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      edge now: 126 doublings x 42.77 = 5388.8 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      edge on the product: 126 x 2 x 15.94 + 8 entries x 2 x 369.53 = 9930.4 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      D6 estimated saving             -4541.6 kcyc   -6.9 %  (negative = a loss: leave the strategy as it is)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      (implied cost of one image of the pair: 32.49 kcyc; the strategy assumes one doubling = 1.4 images)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D7 the image check inverts each null point again (inside S20): 127 dual steps x 9.54 = 1211.6 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      the chain already has that inverse on the 58 fourfolds where it doubles:
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      D7 estimated saving               553.3 kcyc    0.8 %  (keep the doubling constants for the image check)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   D8 exponentiation-type operations in F_p^2 (unit costs, medians of 50):
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      one inversion 18.96, one square root 116.37, one Legendre symbol 58.15, one multiplication 0.344 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      per verification: 35 inversions, 9 square roots, 3 Legendre symbols
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |      D8 total                         1885.3 kcyc  (compare with A of the TIMED build; batching or projective formulas would remove part of it)
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | E. FIELD OPERATIONS IN F_p^2 (medians of counts); spans not attributed: 0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |                mul      sqr      add      inv     sqrt legendre    small
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P0         19773    14772    31400       10        7        3        2
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P1          5890     4498    10932       13        2        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P2           488      234      883       10        0        0        3
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P3          4805     2571    11296        1        0        0        1
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P4         44844    42591   232534        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P5          6375     4080    20910        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P6            32        0       64        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   P7          8405     5501    36930        1        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S0             0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S1          3323     2085     4166        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S2          6342     2782     6834        3        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S3            23        5       10        0        1        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S4          1630     1064     2136        2        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S5             0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S6             0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S7          2205     3666    10256        1        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S8          2108     2512     2150        3        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S9          3917     2421     5545        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S11            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S12         2797     3409     8471       12        2        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S13            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S14         3094     1092     2457        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S15            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S16          222      237      299        0        6        3        2
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S17            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S18          616      300     1656        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S19         2040     2040    16320        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S20         3865     2084    16810        1        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown |   S21         1882     1077     2144        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level III | verify breakdown | END
+[BREAKDOWN]   no QoS class on this system; pin the process with taskset (paper_session.sh does).
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | key 170 bytes, signature 278 bytes
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | verifier: two kernel points, one half-chain, lighter setup, no primality test
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | 2 keys x 2 signatures x 1 runs; medians; unit kcyc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | field kernels: x86-64 assembly (mulx, adcx, adox); op-counters: ON (cycles of this build are not to be used)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | A. WHOLE VERIFICATION
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   from bytes, no profiler          154725.9 kcyc  100.0 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   decoding and the challenge hash      21.0 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   sum of the eight phases          153487.7 kcyc   99.2 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   of which the plain steps          93200.6 kcyc   60.2 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | B. PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P0 bases, challenge, response          30193.4 kcyc   19.5 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P1 two squares, kernel setup            9528.9 kcyc    6.2 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P2 dimension-2 steps                     732.5 kcyc    0.5 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P3 gluing                               5283.9 kcyc    3.4 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P4 plain steps: doublings, images      81268.9 kcyc   52.5 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P5 plain steps: codomains              11931.7 kcyc    7.7 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P6 middle test                            36.0 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P7 image check                         14512.5 kcyc    9.4 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P0 is: basis generation: recover_challenge, recover_response, hd_torsion_basis
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P1 is: Cornacchia and kernel setup: norm_equation_2f_minus_q, make_canonical, product null, starting_two_symplectic_matrices, gluing base changes, b_kpp
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P2 is: dimension-2 steps: IsogenyChainDim2::new, both halves
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P3 is: gluing: KaniGluingChainHalf::new after the dimension-2 chain, and the gluing images of the generators, both halves
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P4 is: plain dimension-4 steps, point pushes: double_iter and image of the saved bases, both halves
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P5 is: plain dimension-4 steps, codomain: IsogenyDim4::from_kernel and the next structure's precompute, both halves
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P6 is: final comparisons: middle_codomain_matches
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P7 is: image check: hd_image_check
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | C. SUB-PHASES (percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S0  in P0        0.9 kcyc    0.0 %  chal: hd_torsion_basis on E_pk
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S1  in P0     4240.6 kcyc    2.7 %  chal: x-only doublings of the basis and ec_ladder3pt
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S2  in P0     7774.8 kcyc    5.0 %  chal: the challenge isogeny chain with its image points
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S3  in P0      279.3 kcyc    0.2 %  chal: the lifts of the image points
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S4  in P0     2126.6 kcyc    1.4 %  chal: the Weil pairing(s), the lambda squarings and the sign of phi Q
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S5  in P0        0.0 kcyc    0.0 %  chal: P_resc and Q_resc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S6  in P0        0.4 kcyc    0.0 %  resp: hd_torsion_basis on E_com
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S7  in P0     4862.2 kcyc    3.1 %  resp: the (f - r) doublings to R_com and S_com
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S8  in P0     3504.5 kcyc    2.3 %  resp: the Weil pairing at 2^r, the inverse and fp2_dlog_2e
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S9  in P0     5227.5 kcyc    3.4 %  resp: recover_response_cd and the images phi R, phi S
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S11 in P1      131.6 kcyc    0.1 %  setup: norm_equation_2f_minus_q (Cornacchia)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S12 in P1     5841.8 kcyc    3.8 %  setup: the four fixed-base doubling chains, the 4-torsion points, make_canonical x2, weil4, the nulls, points_m
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S13 in P1       23.6 kcyc    0.0 %  matrices: starting_two_symplectic_matrices and the two gluing base changes
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S14 in P1     3448.7 kcyc    2.2 %  b_kpp, both halves: the kernel generators from the fixed-base chains
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S15 in P1        2.7 kcyc    0.0 %  ThetaStructureDim4::new of the start, both halves
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S16 in P0     2192.6 kcyc    1.4 %  checks: the canonical hints of both curves and the order of e(P, Q)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S17 in P1        0.4 kcyc    0.0 %  checks: the goodness test on q (forty Miller-Rabin rounds)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S18 in P7      676.6 kcyc    0.4 %  image: T through the dimension-2 steps and the gluing
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S19 in P7     4368.1 kcyc    2.8 %  image: T through the plain steps
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S20 in P7     7108.4 kcyc    4.6 %  image: the dual plain steps and the splitting
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S21 in P7     2350.5 kcyc    1.5 %  image: [a1] P_com and [a2] P_com
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P0 not covered by a sub-phase:    -16.0 kcyc   -0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P1 not covered by a sub-phase:     80.0 kcyc    0.1 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P7 not covered by a sub-phase:      8.9 kcyc    0.0 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | D. CANDIDATE SAVINGS (estimates from the medians above; percent of A)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D1 data that depend on the key alone (a verifier could keep them per key):
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      canonical hints of E_pk 556.7, basis of E_pk 954.0, pairing e(P,Q) (S4) 2126.6
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      D1 total                        3637.3 kcyc    2.4 %  (plus the doublings inside S1, not separated)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D2 the (f - r) doublings to R, S on E_com (S7)   4862.2 kcyc    3.1 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D3 pairings and the logarithm (S4 + S8)     5631.2 kcyc    3.6 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D4 kernel generators (S12 + S14)     9290.5 kcyc    6.0 %  (a1 = 1 by scaling saves part of S14 = 3448.7)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D5 image check (P7)                14512.5 kcyc    9.4 %
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D6 the left edge of the strategy, now doubled in dimension 4:
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      plain steps 169, doublings of the pair 568, of them on the gluing codomain 168 in 9 stack entries; images of a pair 699
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      unit costs: one doubling of the pair in dimension 4 77.27; one point through the dimension-2 steps and the gluing 651.19;
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      the pair of generators from the tables 3427.37; one doubling of a point on the product 28.72; doubling constants of a codomain 73.90
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      edge now: 168 doublings x 77.27 = 12981.5 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      edge on the product: 168 x 2 x 28.72 + 9 entries x 2 x 651.19 = 21370.0 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      D6 estimated saving             -8388.4 kcyc   -5.4 %  (negative = a loss: leave the strategy as it is)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      (implied cost of one image of the pair: 53.47 kcyc; the strategy assumes one doubling = 1.4 images)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D7 the image check inverts each null point again (inside S20): 169 dual steps x 19.31 = 3263.9 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      the chain already has that inverse on the 76 fourfolds where it doubles:
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      D7 estimated saving              1467.8 kcyc    0.9 %  (keep the doubling constants for the image check)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   D8 exponentiation-type operations in F_p^2 (unit costs, medians of 50):
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      one inversion 26.87, one square root 258.36, one Legendre symbol 129.19, one multiplication 0.656 kcyc
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      per verification: 34 inversions, 9 square roots, 7 Legendre symbols
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |      D8 total                         4143.2 kcyc  (compare with A of the TIMED build; batching or projective formulas would remove part of it)
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | E. FIELD OPERATIONS IN F_p^2 (medians of counts); spans not attributed: 0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |                mul      sqr      add      inv     sqrt legendre    small
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P0         26408    19804    41835       10        7        7        2
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P1          7372     5779    14065       13        2        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P2           394      188      745        9        0        0        3
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P3          4768     2493    11264        1        0        0        1
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P4         62404    59486   327116        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P5          8450     5408    27716        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P6            32        0       64        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   P7         10861     7141    48160        1        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S0             0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S1          4425     2777     5550        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S2          8778     3870     9430        3        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S3            23        5       10        0        1        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S4          2122     1392     2792        2        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S5             0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S6             0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S7          2943     4896    13700        1        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S8          2757     3421     2806        3        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S9          5134     3165     7240        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S11            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S12         3467     4399    10945       12        2        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S13            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S14         3893     1374     3103        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S15            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S16          228      278      306        0        6        7        2
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S17            0        0        0        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S18          607      288     1656        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S19         2704     2704    21632        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S20         5093     2744    22108        1        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown |   S21         2456     1405     2800        0        0        0        0
+[BREAKDOWN]   DIM4 COMPACT | level V | verify breakdown | END
+[BREAKDOWN] DONE
+[BREAKDOWN] All of the above is also in this one file: /home/user/sqisign-rs/paper-dim4/bench/sessions/BREAKDOWN-2026-12-22-0804-e78e2ad.txt
