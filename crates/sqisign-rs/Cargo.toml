@@ -93,6 +93,10 @@ required-features = ["mike-compat"]
 name = "bitcoin_checklist"
 required-features = ["mike-compat"]
 
+[[example]]
+name = "sync_verify_cost"
+required-features = ["compact"]
+
 [[test]]
 name = "rk"
 required-features = ["rk"]
