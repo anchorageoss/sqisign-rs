@@ -1,0 +1,300 @@
+SYNC-2026-12-21: the fork's changes dd3e352..6b7d97a on a local branch, and the checks
+Written 2026-12-22 (UTC). Machine: 32 logical CPUs, Xeon 2.80 GHz, Linux 6.12; rustc 1.99.0.
+Timed runs pinned to core 13 with taskset. Unit: megacycle (Mc, rdtsc), kcyc where the
+breakdown tool prints it. Nothing here was pushed; no PR, merge, version bump or tag.
+
+0. COMMITS (both local)
+   [One entry is left out of this copy: a commit on another local branch, made first as
+   the brief asked. It is not part of this branch. See section 11.]
+   e78e2ad on agent/fork-sync-2026-12-21, parent 0e94157, 41 files (+4952, -79):
+           "Sync with pbarreto-crypto/sqisign-rs dd3e352..6b7d97a (eight commits)"
+           22 files added, 19 modified; Paulo Barreto as co-author; no tool trailers.
+   origin/main was 0e94157 and the fork's main 6b7d97a, both as expected. The eight commits:
+   0aa2150 a39e9aa e52db1a 3b8bb12 e11e202 eaba70c 6db2d65 6b7d97a. Brought over as the
+   diff dd3e352..6b7d97a applied with a three-way merge (no git merge of the fork's history).
+   No paper source is in the diff.
+
+1. HUNKS MERGED BY HAND
+   Five of the six files named in the brief conflicted. crates/sqisign-rs/Cargo.toml merged
+   without a conflict (the fork's feature masked = ["compact"] beside main's rk and
+   mike-compat); read by hand, nothing to reconcile.
+   a. crates/sqisign-rs/src/lib.rs: both module declarations kept (masked, then mike).
+   b. crates/verify/Cargo.toml: the fork's comment and exp-inv = [] taken (division steps
+      the default, divstep-inv kept without effect); main's dudect caveat kept under it,
+      reworded to say it comes from main, that the new default does not keep main's rule,
+      and that the question is open.
+   c. crates/verify/src/fp/inv_by.rs: the fork's jacobi() placed after inv_mod, before
+      main's test module; main's black_box masks and module doc merged unchanged.
+   d. crates/verify/src/hd/mod.rs: one export list, main's (with hd_dual_images and the
+      explicit module) plus the fork's hd_unit_costs and HdUnitCosts.
+   e. self_contained.rs, two_half_image_of: main's light parameter kept in the fork's new
+      call, eval_f2_dual(chain2, codomains, pt, light, None, false).
+   f. self_contained.rs, one_half_check: main's one_half_image_of(&s.p_com, ...) with the
+      fork's x-only flag, restricted to
+      xonly = s.light && rule == ImageRule::Check && s.bound.is_none();
+      the bound-images closure asks for full points.
+   g. self_contained.rs, one_half_image_of: main's signature with the fork's xonly parameter
+      added; the fork's duplicate one_half_image and one_half_image_point dropped for main's.
+   h. self_contained.rs, inside one_half_image_of: the fork's weights
+      (light.then_some(sc1.domain_inverse)) and xonly passed to eval_f2_dual.
+   i. self_contained.rs, module tail: both kept, main's child modules (uncompressed,
+      explicit) and then the fork's HdUnitCosts and hd_unit_costs.
+   j. self_contained.rs: the fork's edit inside a block that main had deleted was dropped
+      with the block (main's deletion kept).
+   k. Not a conflict, needed to compile: main's hd_dual_images calls eval_f2_dual with the
+      two new arguments None, false.
+   The one decision that is more than bookkeeping is (f). Without "&& s.bound.is_none()",
+   6 of 9 tests of tests/hd_explicit.rs fail: main's bound image points double the third
+   component of the image, which needs the full point, and the fork's x-only triple has no
+   y. With the guard all pass, and the fork's saving applies wherever the fork had it (the
+   compact format's image check under the lighter setup).
+
+2. LEAN (Lean 4.37.1, the version both lean-toolchain files select; core only)
+   lean/         PASS. lake build exit 0, "Build completed successfully (17 jobs).", 33 s.
+                 143 theorems in the source (Arithmetic 31, Gluing 23, Kani 21, Sixteen 22,
+                 Structure 20, Symmetry 5, TwoPoint 21).
+                 sorry 0, axiom 0, opaque 0, unsafe 0, native_decide 0; no warnings.
+                 The build prints 55 "#print axioms" lines: 47 with
+                 [propext, Classical.choice, Quot.sound], 2 with [propext, Classical.choice],
+                 6 "does not depend on any axioms".
+   lean-signet/  PASS. lake build exit 0, "Build completed successfully (11 jobs).", 0.5 s.
+                 34 theorems in the source (Bounds 17, Cases 4, Endo 8, Walks 5).
+                 sorry 0, axiom 0, opaque 0, unsafe 0, native_decide 0; no warnings.
+                 The build prints 17 lines: 15 with [propext, Classical.choice, Quot.sound],
+                 2 without axioms.
+   Beyond the printed lines, a scratch script outside the repo walked every theorem of
+   both environments (156 constants in lean/, 60 in lean-signet/, the declared ones plus
+   those Lean generates for structures and recursors): none depends on an axiom other than
+   propext, Classical.choice and Quot.sound, and neither folder declares an axiom, an
+   opaque constant or an unsafe one. These are Lean's three standard axioms.
+   What the theorems state against the Rust code and the paper was not reviewed here;
+   each folder's README says what is and is not checked.
+   The build outputs (.lake, lake-manifest.json) were removed from both folders afterwards.
+
+3. BREAKDOWN (paper-dim4/breakdown_run.sh 13)
+   Ended with "[BREAKDOWN] DONE" (not "WITH FAILURES"), exit 0, 2 min 40 s in all, far
+   under the 15 minute cap. Its log: BREAKDOWN-2026-12-22-0804-e78e2ad.txt in this folder.
+   Basis check PASS at levels I, III, V (105 curves each; 41895 other hint pairs tried,
+   all refused, 0 accepted wrongly).
+   Level I, whole verification from bytes: 24985.3 kcyc. Top five phases:
+     P4 plain steps: doublings, images    12088.3 kcyc  48.4 %
+     P0 bases, challenge, response         4763.4 kcyc  19.1 %
+     P7 image check                        2436.1 kcyc   9.8 %
+     P5 plain steps: codomains             1963.4 kcyc   7.9 %
+     P1 two squares, kernel setup          1749.3 kcyc   7.0 %
+   (then P3 gluing 1507.2, P2 dimension-2 steps 121.2, P6 middle test 11.5).
+   Largest sub-phases (P4 and P5 have none): S20 dual plain steps and splitting 1141.9,
+   S12 fixed-base chains and canonical torsion 1139.5, S2 challenge isogeny chain 1114.7,
+   S9 response recovery and images 864.6, S7 the (f - r) doublings on E_com 783.2.
+   Field operations per verification (counter build): 30 / 35 / 34 inversions,
+   9 / 9 / 9 square roots, 4 / 3 / 7 Legendre symbols at levels I / III / V.
+
+4. SIGNER RULE
+   cargo test -p sqisign-verify --release --features compact --lib goodness
+   5 passed, 0 failed, 0 ignored (36 filtered out).
+
+5. KATS AND CI COMMANDS (on the tree of e78e2ad)
+   cargo test -p sqisign-kat --release --test kat                         3 passed (I, III, V)
+   SQISIGN_FORCE_PORTABLE=1, same command                                 3 passed
+   cargo test -p sqisign-verify -p sqisign-rs --release                   107 passed, 0 failed, 3 ignored
+   cargo test -p sqisign-verify -p sqisign-rs --release --features compact 191 passed, 0 failed, 4 ignored
+   Also: cargo check --release --all-targets clean for the workspace and for the feature
+   sets compact,toy,instrument,uncompressed,rk,op-counters; compact,exp-inv; masked;
+   compact,rk,instrument,reference-loop,light-primes,masked.
+   cargo fmt --check: the fork's crates/sqisign-rs/tests/masked_commitment.rs is not
+   rustfmt-clean (two places). Left as Paulo wrote it; CI's fmt job would fail on it.
+
+6. VERIFICATION FROM BYTES: DEFAULT INVERSION AGAINST exp-inv
+   Program: crates/sqisign-rs/examples/sync_verify_cost.rs (new, not committed).
+   Builds:  default  cargo build -p sqisign-rs --release --features compact --example sync_verify_cost
+            exp-inv  the same with --features compact,sqisign-verify/exp-inv
+            main     the default build of the same file on a detached checkout of 0e94157
+                     (same checkout, HEAD returned to the sync branch afterwards)
+   Run:     taskset -c 13 <binary> <label> 4 5 10
+            4 keys x 5 signatures x 10 passes = 200 verifications per level and dimension,
+            run once per build, no repeats. Dimension 2 is the round-3 signature (decode
+            key, decode signature, verify). Dimension 4 is the main verifier on the compact
+            format (two kernel points, one half-chain, lighter setup, no primality test).
+            All three builds verified the same bytes (same input checksum per level) and
+            accepted all of them. x86-64 assembly field kernels in all three.
+   Not in the brief: the build of main. Without it the gain since main cannot be split.
+
+   Medians, Mc:
+                          main 0e94157   sync, exp-inv   sync, default
+   level I    dim 2          11.260         11.229          11.214
+   level I    dim 4          25.267         24.409          24.306
+   level III  dim 2          29.987         30.071          29.765
+   level III  dim 4          63.747         62.008          60.073
+   level V    dim 2          77.546         77.544          77.092
+   level V    dim 4         158.574        152.900         149.137
+   one inversion in F_p, I / III / V:  exponentiation 0.018 / 0.058 / 0.129
+                                       division steps 0.011 / 0.018 / 0.026
+
+   Dimension 4, gain of the sync branch over main, and its two parts:
+                 total            inversion alone      everything else     inversion's share
+   level I    0.961 Mc (3.8 %)   0.103 Mc (0.4 %)     0.858 Mc (3.4 %)        11 %
+   level III  3.674 Mc (5.8 %)   1.935 Mc (3.0 %)     1.739 Mc (2.7 %)        53 %
+   level V    9.437 Mc (6.0 %)   3.763 Mc (2.4 %)     5.674 Mc (3.6 %)        40 %
+   (inversion alone = exp-inv minus default; everything else = main minus exp-inv;
+   percentages are of main's median.)
+   Check against the counts of section 3: 30 / 35 / 34 inversions times the unit difference
+   0.007 / 0.040 / 0.103 Mc predicts 0.2 / 1.4 / 3.5 Mc; measured 0.1 / 1.9 / 3.8 Mc.
+   Same order, so the split is real; the last digit is not.
+
+   Dimension 2: the fork changes almost nothing. Inversion alone 0.015 / 0.306 / 0.452 Mc
+   (0.1 % / 1.0 % / 0.6 %); main to default 0.046 / 0.222 / 0.454 Mc (0.4 % / 0.7 % / 0.6 %).
+   The dimension-2 samples are spread wider than these differences (quartiles 11.16 to
+   11.54, 29.67 to 30.69, 76.76 to 79.48 Mc in the default build), so read them as
+   "at most about 1 %". At level III exp-inv came out 0.08 Mc slower than main: noise.
+
+   Ratio dimension 4 over dimension 2:
+                 main      sync, exp-inv   sync, default
+   level I       2.244        2.174           2.167
+   level III     2.126        2.062           2.018
+   level V       2.045        1.972           1.935
+
+   Quartiles, dimension 4 (q1 to q3, Mc): main 25.165 to 25.364, 63.537 to 63.996,
+   158.198 to 159.162; exp-inv 24.333 to 24.509, 61.772 to 62.221, 152.451 to 153.385;
+   default 24.233 to 24.393, 59.889 to 60.223, 148.843 to 149.701. At levels III and V the
+   three builds do not overlap. At level I default and exp-inv do (0.103 Mc apart, inside
+   each other's quartiles), so at level I the inversion's part is not resolved by one run.
+   The breakdown tool's level I figure (24985 kcyc) is 2.8 % above the 24.306 Mc here:
+   other keys and signatures, and its binary is the bench crate's with light-primes.
+
+   Run limit: all timed runs together took under 5 minutes of the 20 allowed (breakdown
+   script 2 min 40 s including its builds, the three runs above 40 s each, one smoke run
+   of 1 s). Nothing was cut.
+
+   Raw output of the three runs:
+   main | field kernels: x86-64 assembly (mulx, adcx, adox) | 4 keys x 5 signatures x 10 passes per level and dimension
+   main | level I   | one inversion in F_p         | median     0.018 Mc | q1     0.018 | q3     0.018 | min     0.017 | max     0.058 | n = 200
+   main | level I   | dimension 2, from bytes      | median    11.260 Mc | q1    11.199 | q3    11.584 | min    11.129 | max    12.836 | n = 200
+   main | level I   | dimension 4, main verifier   | median    25.267 Mc | q1    25.165 | q3    25.364 | min    24.984 | max    28.981 | n = 200
+   main | level I   | sizes: dim 2 key 83 B, signature 200 B; dim 4 key 84 B, signature 139 B | inputs fnv cd8e1a79352d0831
+   main | level III | one inversion in F_p         | median     0.058 Mc | q1     0.058 | q3     0.058 | min     0.058 | max     0.084 | n = 200
+   main | level III | dimension 2, from bytes      | median    29.987 Mc | q1    29.852 | q3    30.884 | min    29.740 | max    32.703 | n = 200
+   main | level III | dimension 4, main verifier   | median    63.747 Mc | q1    63.537 | q3    63.996 | min    63.202 | max    65.329 | n = 200
+   main | level III | sizes: dim 2 key 129 B, signature 306 B; dim 4 key 130 B, signature 212 B | inputs fnv e4fa16cb03a96612
+   main | level V   | one inversion in F_p         | median     0.129 Mc | q1     0.129 | q3     0.129 | min     0.128 | max     0.174 | n = 200
+   main | level V   | dimension 2, from bytes      | median    77.546 Mc | q1    77.219 | q3    79.979 | min    77.007 | max    83.597 | n = 200
+   main | level V   | dimension 4, main verifier   | median   158.574 Mc | q1   158.198 | q3   159.162 | min   157.441 | max   164.773 | n = 200
+   main | level V   | sizes: dim 2 key 169 B, signature 406 B; dim 4 key 170 B, signature 278 B | inputs fnv 53116a78cdf1e660
+   main wall 40.32 s
+   expinv | field kernels: x86-64 assembly (mulx, adcx, adox) | 4 keys x 5 signatures x 10 passes per level and dimension
+   expinv | level I   | one inversion in F_p         | median     0.018 Mc | q1     0.017 | q3     0.018 | min     0.017 | max     0.057 | n = 200
+   expinv | level I   | dimension 2, from bytes      | median    11.229 Mc | q1    11.171 | q3    11.545 | min    11.096 | max    12.138 | n = 200
+   expinv | level I   | dimension 4, main verifier   | median    24.409 Mc | q1    24.333 | q3    24.509 | min    24.151 | max    28.892 | n = 200
+   expinv | level I   | sizes: dim 2 key 83 B, signature 200 B; dim 4 key 84 B, signature 139 B | inputs fnv cd8e1a79352d0831
+   expinv | level III | one inversion in F_p         | median     0.058 Mc | q1     0.058 | q3     0.058 | min     0.058 | max     0.085 | n = 200
+   expinv | level III | dimension 2, from bytes      | median    30.071 Mc | q1    29.902 | q3    30.918 | min    29.774 | max    32.052 | n = 200
+   expinv | level III | dimension 4, main verifier   | median    62.008 Mc | q1    61.772 | q3    62.221 | min    61.291 | max    64.186 | n = 200
+   expinv | level III | sizes: dim 2 key 129 B, signature 306 B; dim 4 key 130 B, signature 212 B | inputs fnv e4fa16cb03a96612
+   expinv | level V   | one inversion in F_p         | median     0.129 Mc | q1     0.129 | q3     0.129 | min     0.128 | max     0.166 | n = 200
+   expinv | level V   | dimension 2, from bytes      | median    77.544 Mc | q1    77.310 | q3    79.995 | min    77.073 | max    83.313 | n = 200
+   expinv | level V   | dimension 4, main verifier   | median   152.900 Mc | q1   152.451 | q3   153.385 | min   151.766 | max   155.230 | n = 200
+   expinv | level V   | sizes: dim 2 key 169 B, signature 406 B; dim 4 key 170 B, signature 278 B | inputs fnv 53116a78cdf1e660
+   expinv wall 39.72 s
+   default | field kernels: x86-64 assembly (mulx, adcx, adox) | 4 keys x 5 signatures x 10 passes per level and dimension
+   default | level I   | one inversion in F_p         | median     0.011 Mc | q1     0.011 | q3     0.011 | min     0.011 | max     0.051 | n = 200
+   default | level I   | dimension 2, from bytes      | median    11.214 Mc | q1    11.155 | q3    11.538 | min    11.088 | max    12.067 | n = 200
+   default | level I   | dimension 4, main verifier   | median    24.306 Mc | q1    24.233 | q3    24.393 | min    24.065 | max    26.117 | n = 200
+   default | level I   | sizes: dim 2 key 83 B, signature 200 B; dim 4 key 84 B, signature 139 B | inputs fnv cd8e1a79352d0831
+   default | level III | one inversion in F_p         | median     0.018 Mc | q1     0.018 | q3     0.018 | min     0.018 | max     0.033 | n = 200
+   default | level III | dimension 2, from bytes      | median    29.765 Mc | q1    29.669 | q3    30.689 | min    29.577 | max    32.296 | n = 200
+   default | level III | dimension 4, main verifier   | median    60.073 Mc | q1    59.889 | q3    60.223 | min    59.559 | max    61.834 | n = 200
+   default | level III | sizes: dim 2 key 129 B, signature 306 B; dim 4 key 130 B, signature 212 B | inputs fnv e4fa16cb03a96612
+   default | level V   | one inversion in F_p         | median     0.026 Mc | q1     0.026 | q3     0.026 | min     0.026 | max     0.041 | n = 200
+   default | level V   | dimension 2, from bytes      | median    77.092 Mc | q1    76.762 | q3    79.480 | min    76.540 | max    83.836 | n = 200
+   default | level V   | dimension 4, main verifier   | median   149.137 Mc | q1   148.843 | q3   149.701 | min   147.840 | max   152.267 | n = 200
+   default | level V   | sizes: dim 2 key 169 B, signature 406 B; dim 4 key 170 B, signature 278 B | inputs fnv 53116a78cdf1e660
+   default wall 39.23 s
+
+   The example file was passed through rustfmt after these runs (two lines rewrapped,
+   whitespace only).
+
+7. DOES KEY GENERATION AND SIGNING NOW RUN THE DIVISION STEPS ON SECRET VALUES
+   Yes. Fp::inv (crates/verify/src/fp/fp.rs) is one crate-wide switch: division steps
+   unless the feature exp-inv is on. No signer call site asks for the exponentiation by
+   name, and sqisign-rs does not turn exp-inv on. So in a default build every inversion
+   of key generation and signing is by division steps, among them, on values that depend
+   on the secret key or the secret commitment:
+     - the change-of-basis matrices of the secret isogeny (change_of_basis_matrix_tate and
+       its inverse, through ec_dlog_2_tate and the pairing code in ec/pairing.rs): key
+       generation (sqisign.rs:201, compact.rs:221) and signing (sqisign.rs:434 and 443,
+       compact.rs:598 and 790);
+     - the theta chains of the secret and commitment isogenies (theta/gluing.rs through
+       theta_chain_compute_and_eval: id2iso/mod.rs:374, sqisign.rs:410);
+     - the normalisation of the secret-dependent curves (compact.rs:218 and 594,
+       sqisign.rs:427), and Fp2::inv and the batched inversion wherever the signers call them.
+   This is what main's rule forbade. The evidence on main was a dudect run: |t| from 10 to
+   47 before the black_box masks, below 2.9 (at most 3.4) after, with the caveat that
+   black_box is a hint to the compiler and has to be measured again on another compiler or
+   target. The fork brings no new constant-time measurement with the change of default.
+   Nothing was measured for this here either.
+
+   Places that still call it lab only, or still describe the old switch:
+     - crates/verify/src/fp/inv_by.rs:8, module doc: "Lab only (feature divstep-inv, off by
+       default), and not to be used where operands are secret."
+     - crates/verify/src/fp/fp.rs:171, doc of inv_divsteps: "Lab only, not for secret
+       operands", a few lines under the fork's doc of Fp::inv, which says "constant-time
+       division steps".
+     - CHANGELOG.md:183 to 185: "Lab only, off by default, and not to be used where
+       operands are secret: the feature is crate-wide, so it reaches signing through
+       Fp::inv". The fork adds no CHANGELOG entry for the new default.
+     - paper-dim4/dim4_run.sh:51: "field inversion by division steps (lab feature
+       divstep-inv)"; that build is now the same as the default one.
+     - paper-dim4/ct (the dudect crate), paper-dim4/bench/Cargo.toml and light_report.py
+       still treat divstep-inv as a separate build.
+     - crates/verify/Cargo.toml:56 to 58, my merged comment, which records main's rule and
+       says the question is open.
+   None of these was edited: which of the two statements stands is your decision.
+
+8. TWO POINTS RAISED BY THE AUTOMATIC SECURITY REVIEW OF THE SYNC COMMIT
+   a. Division steps on secrets by default: section 7.
+   b. The x-only branch of the gluing's dual_eval_with (crates/verify/src/hd/dim2.rs)
+      returns (X Z : 1 : Z) without the lift; the review supposed the lift tested that x is
+      on the curve. By reading: it does not. lift_kummer calls Fp2::sqrt, which returns a
+      value without testing that its argument is a square, and returns None only for the
+      zero vector; the image condition compares x-coordinates alone (x_eq) and the identity
+      of the fourth component, which both branches produce the same way. So for the rule
+      the x-only branch is used with (Check, no bound images) it accepts and refuses the
+      same inputs as the full branch. The tests agree (light, aggressive, one_half,
+      hd_explicit: all pass). By reading and by tests, not by proof.
+      In both branches the product relation x1x2 * z1z2 = x1z2 * z1x2 is traced and not
+      enforced; that was so on main already.
+
+9. OUTSIDE THE REPO
+   - ~/.elan/toolchains/leanprover--lean4---v4.37.1 (3.3 GB): Lean 4.37.1, unpacked from
+     the official release archive lean-4.37.1-linux.tar.zst on github.com/leanprover/lean4
+     (sha256 dd354d8f12414de3ca9c53290c70c38f4272bd6d6c9b659da24fd3438873bea1, equal to
+     the digest GitHub publishes). elan 4.2.4 was already installed; its own download host
+     (releases.lean-lang.org) resets connections from this machine, so elan could not
+     fetch the toolchain itself. Nothing else was installed.
+   - ~/.cargo/registry: cargo fetched crate sources there during today's builds (the
+     ordinary dependencies of the workspace and of the bench crate, such as proc-macro2,
+     syn, quote, libc). No tracked lock file changed.
+   - The session scratch folder under /tmp holds the downloaded archive, the Lean audit
+     scripts, build logs and the three measurement binaries.
+   - Remote "paulo" (the fork) was already configured; fetched, never merged.
+
+10. NOT DONE, OR LEFT AS FOUND
+   - Untracked on the sync branch, not committed: this file, the breakdown log, and
+     crates/sqisign-rs/examples/sync_verify_cost.rs. The brief asked for the sync as one
+     commit, so they are left for you to add or drop.
+   - cargo clippy was not part of the brief and was not rerun; the fmt finding is in
+     section 5.
+   - The division-step code has a fixed width of 12 limbs of 62 bits (744 bits, enough for
+     level V). [The rest of this note is left out of this copy: it concerns the other
+     local branch. See section 11.]
+   - No constant-time measurement of the new default (section 7).
+
+11. LATER THE SAME DAY
+   Sections 0 to 10 are as written at the end of the session, when nothing had been
+   committed beyond e78e2ad or pushed. Afterwards, at the user's word, so that Paulo can
+   read them:
+   - b93ad6b: the breakdown log and crates/sqisign-rs/examples/sync_verify_cost.rs, pushed
+     to origin as agent/fork-sync-2026-12-21 together with e78e2ad;
+   - this record, committed and pushed on top.
+   This copy leaves out two passages, marked in sections 0 and 10: one commit entry and
+   the end of one note, both about a local branch that is not published. Nothing else was
+   changed. No PR was opened.
