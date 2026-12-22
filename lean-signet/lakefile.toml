@@ -1,0 +1,6 @@
+name = "signet"
+defaultTargets = ["Signet"]
+
+[[lean_lib]]
+name = "Signet"
+roots = ["Walks", "Endo", "Cases", "Bounds"]

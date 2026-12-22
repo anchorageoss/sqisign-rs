@@ -515,6 +515,16 @@ impl<L: FpBackend> KaniGluingChainHalf<L> {
     /// `N_dim4⁻¹` maps to the product `Am²`, the product is split into two dim-2
     /// theta points, each Hadamard'd and pushed through the dim-2 dual chain.
     pub fn splitting_eval(&self, y: &ThetaPointDim4<L>) -> Option<TuplePoint4<L>> {
+        self.splitting_eval_with(y, false)
+    }
+
+    /// [`Self::splitting_eval`], the components as `x`-only triples when
+    /// `xonly` (see the dimension-2 `dual_eval_with`).
+    pub fn splitting_eval_with(
+        &self,
+        y: &ThetaPointDim4<L>,
+        xonly: bool,
+    ) -> Option<TuplePoint4<L>> {
         // domain_base_change null = N_dim4 · (dim2_cod ⊗ dim2_cod).
         let dim2_cod = self.isogenies_dim2.codomain_null();
         let product_null = product_theta_dim2to4(dim2_cod, dim2_cod);
@@ -543,8 +553,8 @@ impl<L: FpBackend> KaniGluingChainHalf<L> {
         zero_trace::vector(zero_trace::D4_SPLIT_FACTOR, &q2);
         let q1h = hadamard2(&q1);
         let q2h = hadamard2(&q2);
-        let tp1 = self.isogenies_dim2.dual_eval(&q1h)?;
-        let tp2 = self.isogenies_dim2.dual_eval(&q2h)?;
+        let tp1 = self.isogenies_dim2.dual_eval_with(&q1h, xonly)?;
+        let tp2 = self.isogenies_dim2.dual_eval_with(&q2h, xonly)?;
         Some(TuplePoint4::new(tp1.p1, tp2.p1, tp1.p2, tp2.p2))
     }
 

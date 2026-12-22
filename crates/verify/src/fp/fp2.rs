@@ -236,6 +236,14 @@ impl<L: FpBackend> Fp2<L> {
         norm.is_square()
     }
 
+    /// [`Self::is_square`] in variable time, for public values
+    /// ([`Fp::is_square_vartime`] on the norm).
+    #[inline]
+    pub fn is_square_vartime(&self) -> bool {
+        count(OP_LEGENDRE);
+        self.re.sqr().add(&self.im.sqr()).is_square_vartime()
+    }
+
     /// Square root in 𝔽p² by the algorithm of Aardal et al. (ePrint
     /// 2024/1563), computed exactly as the SQIsign round-3 reference does:
     /// the result is one of the two roots, chosen deterministically by the
@@ -289,6 +297,65 @@ impl<L: FpBackend> Fp2<L> {
             re: Fp::<L>::select(&s.re, &s.re.neg(), negate),
             im: Fp::<L>::select(&s.im, &s.im.neg(), negate),
         }
+    }
+
+    /// The sign normalisation of [`Self::sqrt_canonical_even`] alone: `self`
+    /// or `-self`, whichever has an even real part, or, when the real part
+    /// is zero, an even imaginary part.
+    #[inline]
+    pub fn canonical_even_sign(&self) -> Self {
+        let re_is_zero = self.re.ct_is_zero();
+        let re_is_odd = lsb_choice(self.re.encode()[0]);
+        let im_is_odd = lsb_choice(self.im.encode()[0]);
+        let negate = re_is_odd | (re_is_zero & im_is_odd);
+        Self {
+            re: Fp::<L>::select(&self.re, &self.re.neg(), negate),
+            im: Fp::<L>::select(&self.im, &self.im.neg(), negate),
+        }
+    }
+
+    /// A square root of `self` and the inverse of `self` from the two
+    /// exponentiations of a square root: `None` when `self` is zero or not
+    /// a square, which is known after the first one. Variable time (public
+    /// data: the verifier's lifts).
+    ///
+    /// The first exponentiation is the progenitor `g = N^((p-3)/4)` of the
+    /// norm `N = re^2 + im^2`: `g^2 N = N^((p-1)/2)` is the Legendre symbol
+    /// of `N`, that is, whether `self` is a square; for a square, `g N` is
+    /// a square root of `N` and `g^2 = 1/N`, so that `1/self = conj(self)
+    /// g^2`. The second is that of [`Self::sqrt`], on the same values.
+    pub fn sqrt_with_inverse(&self) -> Option<(Self, Self)> {
+        count(OP_SQRT);
+        let norm = self.re.sqr().add(&self.im.sqr());
+        if bool::from(norm.ct_is_zero()) {
+            return None;
+        }
+        let g = norm.exp3div4();
+        let g2 = g.sqr();
+        if !bool::from(g2.mul(&norm).ct_equal(&Fp::<L>::one())) {
+            return None;
+        }
+        let inv = Self {
+            re: self.re.mul(&g2),
+            im: self.im.mul(&g2).neg(),
+        };
+        // as in `sqrt`, with delta = g N
+        let mut x0 = g.mul(&norm);
+        let im_is_zero = self.im.ct_is_zero();
+        x0 = Fp::<L>::select(&x0, &self.re, im_is_zero);
+        x0 = x0.add(&self.re);
+        let t0 = x0.add(&x0);
+        let mut x1 = t0.exp3div4();
+        x0 = x0.mul(&x1);
+        x1 = x1.mul(&self.im);
+        let two_x0 = x0.add(&x0);
+        let t1 = two_x0.sqr();
+        let f = t0.sub(&t1).ct_is_zero();
+        let root = Self {
+            re: Fp::<L>::select(&x1, &x0, f),
+            im: Fp::<L>::select(&x0.neg(), &x1, f),
+        };
+        Some((root, inv))
     }
 
     /// Frobenius `a + bi -> a - bi` (the same map as [`Self::conjugate`],
@@ -463,3 +530,55 @@ fn lsb_choice(b: u8) -> Choice {
 // `L::FpEncodedBytes::USIZE` resolves above. (typenum::Unsigned is the
 // underlying trait.)
 use typenum::Unsigned as _;
+
+#[cfg(test)]
+mod vartime_square_tests {
+    use super::*;
+
+    fn agree<L: FpBackend>() {
+        let mut x = Fp2::<L>::from_small(3).add(&Fp2::<L>::i_element());
+        let (mut squares, mut others) = (0, 0);
+        for k in 0..400u64 {
+            x = x.sqr().add(&Fp2::<L>::from_small(7 + k));
+            let n = x.re.sqr().add(&x.im.sqr());
+            // an element of F_p and its negative: one a square, one not
+            for y in [x.re.clone(), x.re.neg(), n.clone(), n.neg()] {
+                let want = bool::from(y.is_square());
+                assert_eq!(y.is_square_vartime(), want);
+                // the division steps end: no fallback on the exponentiation
+                let mut p = Array::<u8, L::FpEncodedBytes>::default();
+                let pb = L::prime_le_bytes();
+                let k = p.len().min(pb.len());
+                p[..k].copy_from_slice(&pb[..k]);
+                let j = crate::fp::inv_by::jacobi(&y.encode(), &p);
+                assert_eq!(j, Some(if want { 1 } else { -1 }));
+                if want {
+                    squares += 1;
+                } else {
+                    others += 1;
+                }
+            }
+            assert_eq!(x.is_square_vartime(), bool::from(x.is_square()));
+            // the combined root: a root and the inverse, or neither
+            match x.sqrt_with_inverse() {
+                Some((s, inv)) => {
+                    assert!(bool::from(x.is_square()));
+                    assert!(bool::from(s.sqr().ct_equal(&x)));
+                    assert!(bool::from(inv.mul(&x).ct_equal(&Fp2::one())));
+                }
+                None => assert!(!bool::from(x.is_square())),
+            }
+        }
+        assert!(squares > 300 && others > 300);
+        assert!(Fp::<L>::zero().is_square_vartime());
+        assert!(Fp::<L>::one().is_square_vartime());
+        assert!(Fp2::<L>::zero().sqrt_with_inverse().is_none());
+    }
+
+    #[test]
+    fn vartime_square_and_combined_root_agree_with_the_exponentiations() {
+        agree::<crate::P324_3>();
+        agree::<crate::P500_27>();
+        agree::<crate::P664_17>();
+    }
+}

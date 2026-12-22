@@ -147,11 +147,16 @@ impl<L: FpBackend> Fp<L> {
     /// `1 / self mod p`. Returns zero if `self == 0` (no panic on
     /// zero input).
     #[inline]
+    ///
+    /// By constant-time division steps ([`Self::inv_divsteps`]), which
+    /// cost about half an exponentiation at level I and less than a fifth
+    /// at level V; the cargo feature `exp-inv` restores the inversion by
+    /// exponentiation ([`Self::inv_exp`]). Both return the same value.
     pub fn inv(&self) -> Self {
-        if cfg!(feature = "divstep-inv") {
-            return self.inv_divsteps();
+        if cfg!(feature = "exp-inv") {
+            return self.inv_exp();
         }
-        self.inv_exp()
+        self.inv_divsteps()
     }
 
     /// The inversion by exponentiation, whatever the features.
@@ -192,6 +197,24 @@ impl<L: FpBackend> Fp<L> {
     #[inline]
     pub fn is_square(&self) -> Choice {
         L::is_square(&self.limbs)
+    }
+
+    /// [`Self::is_square`] in variable time, for public values: the Jacobi
+    /// symbol by division steps ([`crate::fp::inv_by::jacobi`]), and the
+    /// exponentiation where that does not end or with the cargo feature
+    /// `exp-inv`.
+    pub fn is_square_vartime(&self) -> bool {
+        if !cfg!(feature = "exp-inv") {
+            let x = self.encode();
+            let mut p = Array::<u8, L::FpEncodedBytes>::default();
+            let pb = L::prime_le_bytes();
+            let k = p.len().min(pb.len());
+            p[..k].copy_from_slice(&pb[..k]);
+            if let Some(j) = crate::fp::inv_by::jacobi(&x, &p) {
+                return j >= 0;
+            }
+        }
+        bool::from(self.is_square())
     }
 
     /// `self / 2 mod p`.

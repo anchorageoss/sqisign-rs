@@ -6,12 +6,17 @@
 //! round-3 specification's `TorsionBasisFromHint`; it is kept so that the
 //! library's Sage verifier is the oracle for the compact format.
 
-use crate::ec::basis::is_on_curve;
 use crate::ec::point::ec_mul;
 use crate::ec::{EcCurve, EcPoint, JacPoint};
 use crate::fp::{Fp2, FpBackend};
 
 use super::params::HdLevel;
+
+/// Whether `x` is the abscissa of a point of the curve: `x^3 + A x^2 + x`
+/// is a square. Variable time (the verifier's hints are public).
+fn is_on_curve<L: FpBackend>(x: &Fp2<L>, curve: &EcCurve<L>) -> bool {
+    x.add(&curve.a).mul(x).add_one().mul(x).is_square_vartime()
+}
 
 // The library's square roots: `sqrt_Fp2_det` (the root with an even real
 // part, or an even imaginary part when the real part is zero) for the
@@ -168,14 +173,142 @@ pub fn canonical_hints<L: HdLevel>(curve_a: &Fp2<L>) -> Option<(u32, u32)> {
     let nqr = L::nqr_table();
     let z_nqr = L::z_nqr_table();
 
-    let hp = (0..20).find(|&k| bool::from(is_on_curve(&nqr[k], &curve)))? as u32;
+    let hp = (0..20).find(|&k| is_on_curve(&nqr[k], &curve))? as u32;
 
     let alpha = sqrt_det(&curve_a.sqr().sub(&Fp2::<L>::from_small(4)))
         .sub(curve_a)
         .half();
-    let hq = (0..20).find(|&k| bool::from(is_on_curve(&z_nqr[k].mul(&alpha), &curve)))? as u32;
+    let hq = (0..20).find(|&k| is_on_curve(&z_nqr[k].mul(&alpha), &curve))? as u32;
 
     Some((hp, hq))
+}
+
+/// The outcome of [`hd_torsion_basis_canonical`].
+pub enum CanonicalBasis<L: FpBackend> {
+    /// The hints are the canonical ones; the basis they select.
+    Basis(JacPoint<L>, JacPoint<L>),
+    /// The hints are not the canonical ones of the curve (or the
+    /// coefficient is that of no curve).
+    NonCanonical,
+    /// A value that the combined computation divides by vanishes: the
+    /// caller falls back on [`canonical_hints`] and [`hd_torsion_basis`].
+    Degenerate,
+}
+
+/// One point of the basis: the cofactor multiple `(X : Z)` of the table
+/// entry `x0`, its affine `x` and a `y` above it (either root), from one
+/// combined square root. `Ok(None)`: `x0` is not on the curve. `Err`: a
+/// degenerate case.
+///
+/// With `u = X Z (X^2 + A X Z + Z^2) = y^2 Z^4` and `w = u Z^2`, a square
+/// root `s` of `w` and `1/w` give `1/Z = u Z / w` and `y = s / Z^3`; and `w`
+/// is a square exactly when the multiple, hence `x0`, is on the curve: the
+/// x-only ladder keeps the points of the curve and those of its twist
+/// apart.
+#[allow(clippy::type_complexity)]
+fn lift_cleared<L: FpBackend>(
+    x0: Fp2<L>,
+    curve_a: &Fp2<L>,
+    cofactor: &[u64],
+    cofactor_bits: usize,
+    curve: &mut EcCurve<L>,
+) -> Result<Option<(Fp2<L>, Fp2<L>)>, ()> {
+    let k = ec_mul(
+        &EcPoint::new(x0, Fp2::one()),
+        cofactor,
+        cofactor_bits,
+        curve,
+    );
+    let z2 = k.z.sqr();
+    let u =
+        k.x.sqr()
+            .add(&curve_a.mul(&k.x).mul(&k.z))
+            .add(&z2)
+            .mul(&k.x)
+            .mul(&k.z);
+    if bool::from(u.ct_is_zero()) {
+        return Err(());
+    }
+    let Some((s, w_inv)) = u.mul(&z2).sqrt_with_inverse() else {
+        return Ok(None);
+    };
+    let z_inv = u.mul(&k.z).mul(&w_inv);
+    let x = k.x.mul(&z_inv);
+    let y = s.mul(&z_inv.sqr().mul(&z_inv));
+    Ok(Some((x, y)))
+}
+
+/// [`canonical_hints`] and [`hd_torsion_basis`] in one computation: the
+/// basis that the hints `(hp, hq)` select, if they are the canonical hints
+/// of the curve. The same points as [`hd_torsion_basis`], `Q` in another
+/// representation.
+///
+/// The table entries before each hint are tested as [`canonical_hints`]
+/// tests them. The entry of each hint is tested by the square root that
+/// lifts its point ([`lift_cleared`]), which also normalises it, so that
+/// neither a Legendre symbol nor an inversion is spent on it. `Q` is
+/// lifted directly, and its sign is the library's: with `x(P - Q) = (t1 +
+/// t0) / (x_P - x_Q)^2` in the notation of the library's
+/// `difference_point`, the library takes for `t0` the root of `t1^2 - ...`
+/// with an even real part, and `Q` is the point for which `t0` is that
+/// root. No square root is taken for it.
+pub fn hd_torsion_basis_canonical<L: HdLevel>(
+    curve_a: &Fp2<L>,
+    hp: u32,
+    hq: u32,
+) -> CanonicalBasis<L> {
+    let Some(mut curve) = EcCurve::from_a(curve_a) else {
+        return CanonicalBasis::NonCanonical;
+    };
+    let nqr = L::nqr_table();
+    let z_nqr = L::z_nqr_table();
+    let (hp, hq) = (hp as usize, hq as usize);
+    if hp >= nqr.len() || hq >= z_nqr.len() {
+        return CanonicalBasis::NonCanonical;
+    }
+    if (0..hp).any(|k| is_on_curve(&nqr[k], &curve)) {
+        return CanonicalBasis::NonCanonical;
+    }
+    let disc = curve_a.sqr().sub(&Fp2::<L>::from_small(4));
+    let alpha = sqrt_det(&disc).sub(curve_a).half();
+    if (0..hq).any(|k| is_on_curve(&z_nqr[k].mul(&alpha), &curve)) {
+        return CanonicalBasis::NonCanonical;
+    }
+    let (cof, bits) = L::cofactor();
+    let (xp, yp) = match lift_cleared(nqr[hp].clone(), curve_a, &cof, bits, &mut curve) {
+        Ok(Some(v)) => v,
+        Ok(None) => return CanonicalBasis::NonCanonical,
+        Err(()) => return CanonicalBasis::Degenerate,
+    };
+    let yp = yp.canonical_even_sign();
+    let (xq, yq) = match lift_cleared(z_nqr[hq].mul(&alpha), curve_a, &cof, bits, &mut curve) {
+        Ok(Some(v)) => v,
+        Ok(None) => return CanonicalBasis::NonCanonical,
+        Err(()) => return CanonicalBasis::Degenerate,
+    };
+    // t1 and the square of t0, as in hd_difference_point
+    let d = xp.sub(&xq);
+    let zpq = d.sqr();
+    let pq = xp.mul(&xq);
+    let t0_sq = d.mul(&pq.sub(&Fp2::one())).sqr();
+    let pqa = pq.mul(curve_a);
+    let t1 = pq.add_one().mul(&xp.add(&xq)).add(&pqa.add(&pqa));
+    let disc_pq = t1.sqr().sub(&t0_sq);
+    // x(P - Q') (x_P - x_Q)^2 for Q' = (x_Q, y_Q), by the addition law
+    let v = yp.add(&yq).sqr().sub(&curve_a.add(&xp).add(&xq).mul(&zpq));
+    let t0 = v.sub(&t1);
+    if bool::from(t0.ct_is_zero()) || !bool::from(t0.sqr().ct_equal(&disc_pq)) {
+        return CanonicalBasis::Degenerate;
+    }
+    let yq = if bool::from(t0.ct_equal(&t0.canonical_even_sign())) {
+        yq
+    } else {
+        yq.neg()
+    };
+    CanonicalBasis::Basis(
+        JacPoint::new(xp, yp, Fp2::one()),
+        JacPoint::new(xq, yq, Fp2::one()),
+    )
 }
 
 /// The hinted basis of `E_A[2^f]` at this level's tables and cofactor.

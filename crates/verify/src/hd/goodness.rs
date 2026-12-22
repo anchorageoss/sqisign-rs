@@ -93,9 +93,33 @@ pub fn is_admissible_degree(e: u32, q: &U6) -> bool {
     two_e.wrapping_sub(q).0[0] & 3 == 1
 }
 
+/// Whether the pair `(a1, a2)` of the norm equation `a1^2 + a2^2 = 2^e − q`
+/// is one that the signer of the dimension-4 formats sets aside:
+/// `2 a1 + a2 = 2^(e/2 + 1)`, for `e` even. For such a pair the fourfold in
+/// the middle of the verifier's chain is a product of two surfaces, and the
+/// compact verifier rejects an honest signature on its image check. With
+/// `t = 2^(e/2) − a1` the pair is `(2^(e/2) − t, 2t)` and the degree is
+/// `t (2^(e/2 + 1) − 5t)`; about one candidate of the signer in `2^88` at
+/// level I has such a pair. The verifiers do not make this test.
+pub fn is_product_pair(e: u32, a1: &U6, a2: &U6) -> bool {
+    e % 2 == 0 && a1.wrapping_add(a1).wrapping_add(a2) == U6::pow2(e / 2 + 1)
+}
+
+/// The last test of the signer of the dimension-4 formats on a candidate
+/// degree `q`: the norm equation `a1^2 + a2^2 = 2^e − q` has a solution
+/// that the verifier finds, `v_2(a2)` is at most `max_m` (the verifier's
+/// bound on the gluing), and the pair is not one of [`is_product_pair`].
+pub fn signer_keeps_degree(e: u32, q: &U6, max_m: usize) -> bool {
+    match super::kani::norm_equation_2f_minus_q(e, q) {
+        Some((a1, a2)) => a2.trailing_zeros() as usize <= max_m && !is_product_pair(e, &a1, &a2),
+        None => false,
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{is_good_degree, is_probable_prime, U6};
+    use super::{is_good_degree, is_probable_prime, is_product_pair, signer_keeps_degree, U6};
+    use crate::hd::kani::norm_equation_2f_minus_q;
 
     #[test]
     fn small_numbers_against_trial_division() {
@@ -138,5 +162,87 @@ mod tests {
         assert!(is_good_degree(e, &U6::from_u64(3)));
         // q = 7: 2^174 - 7 = 1 mod 4 and composite
         assert!(!is_good_degree(e, &U6::from_u64(7)));
+    }
+
+    #[test]
+    fn product_pairs_at_small_sizes() {
+        let u = U6::from_u64;
+        // the pairs of the paper's runs at reduced parameters
+        assert!(is_product_pair(14, &u(105), &u(46)));
+        assert!(!is_product_pair(14, &u(71), &u(90)));
+        assert!(is_product_pair(10, &u(31), &u(2)));
+        assert!(!is_product_pair(10, &u(17), &u(26)));
+        assert!(is_product_pair(6, &u(5), &u(6)));
+        // every pair with a1 odd, a2 even and positive at e = 6, 8, 10, 12:
+        // the test agrees with its definition, and such a pair has
+        // a2 = 2t and q = t (2^(e/2 + 1) - 5t) for t = 2^(e/2) - a1
+        for e in [6u32, 8, 10, 12] {
+            let nu = 1u64 << (e / 2);
+            for a1 in (1..nu).step_by(2) {
+                for a2 in (2..nu).step_by(2) {
+                    let is = is_product_pair(e, &u(a1), &u(a2));
+                    assert_eq!(is, 2 * a1 + a2 == 2 * nu, "{e} {a1} {a2}");
+                    if is {
+                        let t = nu - a1;
+                        assert_eq!(a2, 2 * t);
+                        assert_eq!((1u64 << e) - a1 * a1 - a2 * a2, t * (2 * nu - 5 * t));
+                    }
+                }
+            }
+        }
+    }
+
+    /// At each level, a good degree within the signer's range whose pair is
+    /// a product pair exists, the verifier's norm equation returns that
+    /// pair, and the signer's last test sets it aside; the next good degree
+    /// found in the same way but with a pair off the line is kept.
+    #[test]
+    fn signer_sets_product_pairs_aside_at_the_three_levels() {
+        for e in [174u32, 264, 346] {
+            let nu = U6::pow2(e / 2);
+            let two_e = U6::pow2(e);
+            let mut found = false;
+            // t odd, from 2^(e/2) / 8 up: within 2^(e/2)/15 <= t <= 2^(e/2)/3
+            let mut t = U6::pow2(e / 2 - 3).wrapping_add(&U6::ONE);
+            for _ in 0..4000 {
+                let a1 = nu.wrapping_sub(&t);
+                let a2 = t.wrapping_add(&t);
+                let n = a1.wrapping_mul(&a1).wrapping_add(&a2.wrapping_mul(&a2));
+                let q = two_e.wrapping_sub(&n);
+                if is_good_degree(e, &q) {
+                    // 9q >= 2^e: the signer's range
+                    let nine_q = q.wrapping_mul(&U6::from_u64(9));
+                    assert!(!nine_q.lt(&two_e));
+                    assert_eq!(norm_equation_2f_minus_q(e, &q), Some((a1, a2)));
+                    assert!(is_product_pair(e, &a1, &a2));
+                    assert_eq!(a2.trailing_zeros(), 1);
+                    assert!(!signer_keeps_degree(e, &q, 40));
+                    // the same degree would be kept without the rule
+                    found = true;
+                    break;
+                }
+                t = t.wrapping_add(&U6::from_u64(2));
+            }
+            assert!(found, "no good degree with a product pair found at e = {e}");
+            // a good degree with a pair off the line is kept
+            let mut kept = false;
+            let mut q = U6::pow2(e - 1).wrapping_add(&U6::from_u64(3));
+            for _ in 0..4000 {
+                if is_good_degree(e, &q) {
+                    let (a1, a2) = norm_equation_2f_minus_q(e, &q).unwrap();
+                    assert!(!is_product_pair(e, &a1, &a2));
+                    assert_eq!(
+                        signer_keeps_degree(e, &q, 40),
+                        a2.trailing_zeros() as usize <= 40
+                    );
+                    kept |= signer_keeps_degree(e, &q, 40);
+                    if kept {
+                        break;
+                    }
+                }
+                q = q.wrapping_add(&U6::from_u64(4));
+            }
+            assert!(kept, "no kept degree found at e = {e}");
+        }
     }
 }

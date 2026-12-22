@@ -133,6 +133,13 @@ impl<L: FpBackend> ThetaStructureDim4<L> {
         true
     }
 
+    /// The weights `1/O` of [`Self::precompute`], up to a common scalar;
+    /// `None` before it.
+    #[inline]
+    pub fn inv_null(&self) -> Option<&[Fp2<L>; N]> {
+        self.precomputed.then_some(&self.inv_null)
+    }
+
     /// Double a theta point on this structure: `P ↦ 2·P`.
     ///
     /// Ports `ThetaPointDim4.double` (suitable-null-point path) from the sage

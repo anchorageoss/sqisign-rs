@@ -1,0 +1,6 @@
+name = "dim4sqi"
+defaultTargets = ["Dim4SQI"]
+
+[[lean_lib]]
+name = "Dim4SQI"
+roots = ["Kani", "Symmetry", "Sixteen", "TwoPoint", "Arithmetic", "Gluing", "Structure"]

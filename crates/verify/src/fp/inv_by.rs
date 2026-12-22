@@ -205,6 +205,72 @@ pub fn inv_mod(x: &[u8], p: &[u8], out: &mut [u8]) {
     to_bytes(&d, out);
 }
 
+/// The Jacobi symbol of `x` modulo the odd prime `p` (both little-endian
+/// bytes of the same length, `x < p`): `1`, `-1`, or `0` for `x = 0`.
+/// Variable time, for public values. `None` if the computation did not end
+/// within its allowance of steps, which is not known to happen; the caller
+/// then computes the symbol another way.
+///
+/// The symbol is carried through division steps that keep `f` and `g`
+/// nonnegative, as in Hamburg, "Computing the Jacobi symbol using
+/// Bernstein-Yang" (ePrint 2021/1271), in the form of libsecp256k1's
+/// `jacobi64`: with `f` odd, halving `g` changes the sign of `(g / f)` when
+/// `f` is 3 or 5 modulo 8, exchanging two odd values changes it when both
+/// are 3 modulo 4, and adding `f` to `g` does not change it. A batch is 56
+/// steps on the low 64 bits, so that the three low bits of `f` that the
+/// rules read are exact to its end.
+pub fn jacobi(x: &[u8], p: &[u8]) -> Option<i32> {
+    const STEPS: u32 = 56;
+    let bits = 8 * p.len() - p.iter().rev().take_while(|b| **b == 0).count() * 8;
+    debug_assert!(bits >= 46 && bits + 2 <= 62 * N);
+    let n = (bits / 62 + 1).min(N);
+    let (mut f, mut g) = (to_limbs(p), to_limbs(x));
+    let mut eta = -1i64;
+    let mut jac = 0u64;
+    for _ in 0..(8 * bits).div_ceil(STEPS as usize) {
+        // (g / 1) = 1: the steps end here, and would not move from
+        // f = g = 1; g = 0 with another f is a common factor
+        if f[0] == 1 && f[1..n].iter().all(|l| *l == 0) {
+            return Some(1 - 2 * (jac & 1) as i32);
+        }
+        if g[..n].iter().all(|l| *l == 0) {
+            return Some(0);
+        }
+        let low = |v: &[i64; N]| (v[0] as u64) | ((v[1] as u64) << 62);
+        let (mut ff, mut gg) = (low(&f), low(&g));
+        let (mut u, mut v, mut q, mut r) = (1u64, 0u64, 0u64, 1u64);
+        for _ in 0..STEPS {
+            if gg & 1 == 1 {
+                if eta < 0 {
+                    eta = -eta;
+                    jac ^= (ff & gg) >> 1;
+                    core::mem::swap(&mut ff, &mut gg);
+                    core::mem::swap(&mut u, &mut q);
+                    core::mem::swap(&mut v, &mut r);
+                }
+                gg = gg.wrapping_add(ff);
+                q += u;
+                r += v;
+            }
+            gg >>= 1;
+            u <<= 1;
+            v <<= 1;
+            eta -= 1;
+            jac ^= (ff >> 1) ^ (ff >> 2);
+        }
+        // the matrix is scaled by 2^56; update_fg divides by 2^62
+        let pad = 62 - STEPS;
+        let t = [
+            (u << pad) as i64,
+            (v << pad) as i64,
+            (q << pad) as i64,
+            (r << pad) as i64,
+        ];
+        update_fg(&mut f, &mut g, &t, n);
+    }
+    None
+}
+
 #[cfg(test)]
 mod tests {
     use super::division_steps;

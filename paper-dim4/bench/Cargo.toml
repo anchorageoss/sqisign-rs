@@ -138,6 +138,9 @@ toy = ["sqisign-verify/toy"]
 # it changes every row, dimension 2 and signing included, so a session uses
 # it for all rows or for none.
 divstep-inv = ["sqisign-verify/divstep-inv"]
+# The inversion by exponentiation, as before the division steps became the
+# default: for comparing the two in one session.
+exp-inv = ["sqisign-verify/exp-inv"]
 # Lab: the signers' lighter primality (see sqisign-rs): PAPER_FEATURES=light-primes.
 light-primes = ["sqisign-rs/light-primes"]
 
@@ -149,3 +152,14 @@ codegen-units = 1
 [[bin]]
 name = "multiples"
 path = "src/multiples.rs"
+
+# Where the cycles of one compact verification go (phases, sub-phases, unit
+# costs, candidate savings); with `op-counters`, the field operations too.
+[[bin]]
+name = "verify_breakdown"
+path = "src/verify_breakdown.rs"
+
+# The merged basis-from-hints routine against the two it replaces.
+[[bin]]
+name = "basis_check"
+path = "src/basis_check.rs"

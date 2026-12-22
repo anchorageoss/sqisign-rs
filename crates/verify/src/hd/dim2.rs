@@ -652,6 +652,15 @@ impl<L: FpBackend> GluingThetaIsogenyDim2<L> {
     /// `domain_bc` null (`inv(codomain_bc.null_dual)` up to the global Hadamard
     /// scalar, which cancels in the Kummer ratios).
     pub fn dual_eval(&self, coords: &[Fp2<L>; 4]) -> Option<TuplePoint<L>> {
+        self.dual_eval_with(coords, false)
+    }
+
+    /// [`Self::dual_eval`]; with `xonly`, each point that is not the
+    /// identity is returned as the triple `(X Z : 1 : Z)`, which has the
+    /// affine `x` of the point and no `y`: for a caller that compares
+    /// `x`-coordinates only, this spares an inversion and the square roots
+    /// of the lifts. `None` in the same cases.
+    pub fn dual_eval_with(&self, coords: &[Fp2<L>; 4], xonly: bool) -> Option<TuplePoint<L>> {
         // 1 / null_bc up to a common factor; the Kummer ratios below cancel it.
         if self.null_bc.iter().any(|x| bool::from(x.ct_is_zero())) {
             return None;
@@ -676,6 +685,22 @@ impl<L: FpBackend> GluingThetaIsogenyDim2<L> {
             zero_trace::flag(zero_trace::D2_DUAL_NOT_PRODUCT, !product);
         }
 
+        if xonly {
+            let zero = |c: &Fp2<L>| bool::from(c.ct_is_zero());
+            let xz = |x: &Fp2<L>, z: &Fp2<L>| JacPoint::new(x.mul(z), Fp2::one(), z.clone());
+            let (p1, p2) = if !zero(&z1z2) {
+                (xz(&x1z2, &z1z2), xz(&z1x2, &z1z2))
+            } else if zero(&z1x2) && !zero(&x1z2) {
+                (JacPoint::identity(), xz(&x1x2, &x1z2))
+            } else if !zero(&z1x2) && zero(&x1z2) {
+                (xz(&x1x2, &z1x2), JacPoint::identity())
+            } else if zero(&z1x2) && zero(&x1z2) && !zero(&x1x2) {
+                (JacPoint::identity(), JacPoint::identity())
+            } else {
+                return None;
+            };
+            return Some(TuplePoint::new(p1, p2));
+        }
         let (p1, p2) = if !bool::from(z1z2.ct_is_zero()) {
             let z2_inv = crate::hd::field::inv(&z1z2);
             let x2 = z1x2.mul(&z2_inv);
@@ -914,6 +939,12 @@ impl<L: FpBackend> IsogenyChainDim2<L> {
     /// codomain back to a `TuplePoint` on `E1 × E2`. Applies the plain duals
     /// (reverse order, each `precomp = inv(domain null)`) then the gluing dual.
     pub fn dual_eval(&self, coords: &[Fp2<L>; 4]) -> Option<TuplePoint<L>> {
+        self.dual_eval_with(coords, false)
+    }
+
+    /// [`Self::dual_eval`], the points as `x`-only triples when `xonly`
+    /// (see the gluing's `dual_eval_with`).
+    pub fn dual_eval_with(&self, coords: &[Fp2<L>; 4], xonly: bool) -> Option<TuplePoint<L>> {
         let mut cur = coords.clone();
         for j in (0..self.plain.len()).rev() {
             // Forward plain[j] maps D_j -> D_{j+1}; its dual uses precomp = inv(D_j).
@@ -932,7 +963,7 @@ impl<L: FpBackend> IsogenyChainDim2<L> {
             cur = hadamard2(&prod);
             zero_trace::vector(zero_trace::D2_DUAL_PLAIN, &cur);
         }
-        self.gluing.dual_eval(&cur)
+        self.gluing.dual_eval_with(&cur, xonly)
     }
 }
 

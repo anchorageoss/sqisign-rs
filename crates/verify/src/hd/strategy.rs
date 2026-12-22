@@ -96,6 +96,11 @@ pub struct StrategyChain<L: FpBackend> {
     /// a point through the forward chain (`apply_plain_image`) without rebuilding
     /// the isogenies - used by the stage-6 HD-image evaluation.
     pub image_precomp: Vec<[Fp2<L>; THETA_DIM4_N]>,
+    /// For each plain step, the inverse of its domain's theta null point up
+    /// to a scalar, where the chain computed it as a doubling constant
+    /// (the two-point chain records it; `None` elsewhere). The dual
+    /// evaluation of the image check needs exactly this vector.
+    pub domain_inverse: Vec<Option<[Fp2<L>; THETA_DIM4_N]>>,
 }
 
 impl<L: FpBackend> StrategyChain<L> {
@@ -139,6 +144,7 @@ pub fn run_strategy_chain_prof<L: FpBackend, P: Profiler>(
             kernels: Vec::new(),
             codomains: Vec::new(),
             image_precomp: Vec::new(),
+            domain_inverse: Vec::new(),
         });
     }
     let strategy = optimised_strategy(l, STRATEGY_MUL_C);
@@ -215,5 +221,6 @@ pub fn run_strategy_chain_prof<L: FpBackend, P: Profiler>(
         kernels,
         codomains,
         image_precomp,
+        domain_inverse: (0..l).map(|_| None).collect(),
     })
 }

@@ -283,6 +283,20 @@ pub fn recover_challenge_light_prof<L: HdLevel, P: Profiler>(
     chal: &[u64],
     prof: &mut P,
 ) -> Option<ChallengeRecovery<L>> {
+    recover_challenge_light_with::<L, P>(a_pk, hp, hq, chal, None, prof)
+}
+
+/// [`recover_challenge_light_prof`] with the hinted basis of the
+/// public-key curve when the caller has it already (from
+/// [`hd_torsion_basis_canonical`](crate::hd::basis::hd_torsion_basis_canonical)).
+pub(crate) fn recover_challenge_light_with<L: HdLevel, P: Profiler>(
+    a_pk: &Fp2<L>,
+    hp: u32,
+    hq: u32,
+    chal: &[u64],
+    basis: Option<(JacPoint<L>, JacPoint<L>)>,
+    prof: &mut P,
+) -> Option<ChallengeRecovery<L>> {
     let f = L::TWO_ADIC_EXPONENT;
     let rescale1 = (f - L::LAMBDA - L::R) as usize;
     // the ladder walks whole limbs: its 2^n is 2^lambda only then
@@ -293,7 +307,10 @@ pub fn recover_challenge_light_prof<L: HdLevel, P: Profiler>(
     e_pk.normalize_a24();
 
     let t = prof.now();
-    let (p_pk, q_pk) = hd_torsion_basis::<L>(a_pk, hp, hq)?;
+    let (p_pk, q_pk) = match basis {
+        Some(b) => b,
+        None => hd_torsion_basis::<L>(a_pk, hp, hq)?,
+    };
     prof.sub_add(0, prof.now() - t);
     let t = prof.now();
     let pmq = jac_add(&p_pk, &q_pk.neg(), &e_pk);
@@ -323,9 +340,36 @@ pub fn recover_challenge_light_prof<L: HdLevel, P: Profiler>(
     if images.iter().any(|x| bool::from(x.has_zero_coordinate())) {
         return None;
     }
-    let mut xp = images[0].clone();
-    xp.normalize();
-    let p_chal_resc = curve_point_lift(&xp.x, &e_chal.a);
+    // P above the first image (X : Z), from one combined square root: with
+    // u = X Z (X^2 + A X Z + Z^2) = y^2 Z^4, a root s of u Z^2 and its
+    // inverse give 1/Z = u Z / (u Z^2) and y = s / Z^3. The root may be
+    // the opposite of the library's (`curve_point_lift`); Q is lifted from
+    // P below, so the pair changes by a common sign at most, under which
+    // the verdict is the same. Where u Z^2 is no nonzero square, the
+    // computation is the earlier one.
+    let (ix, iz) = (&images[0].x, &images[0].z);
+    let iz2 = iz.sqr();
+    let u = ix
+        .sqr()
+        .add(&e_chal.a.mul(ix).mul(iz))
+        .add(&iz2)
+        .mul(ix)
+        .mul(iz);
+    let p_chal_resc = match u.mul(&iz2).sqrt_with_inverse() {
+        Some((root, w_inv)) => {
+            let z_inv = u.mul(iz).mul(&w_inv);
+            JacPoint::new(
+                ix.mul(&z_inv),
+                root.mul(&z_inv.sqr().mul(&z_inv)),
+                Fp2::one(),
+            )
+        }
+        None => {
+            let mut xp = images[0].clone();
+            xp.normalize();
+            curve_point_lift(&xp.x, &e_chal.a)
+        }
+    };
     let q_chal_resc = hd_lift_q(
         &p_chal_resc.x,
         &p_chal_resc.y,

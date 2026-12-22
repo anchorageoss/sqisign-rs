@@ -151,6 +151,21 @@ pub fn recover_response_prof<L: HdLevel, P: Profiler>(
     s: ResponseScalars,
     prof: &mut P,
 ) -> Result<ResponseRecovery<L>, ResponseError> {
+    recover_response_with::<L, P>(chal, a_com, hcp, hcq, s, None, prof)
+}
+
+/// [`recover_response_prof`] with the hinted basis of the commitment curve
+/// when the caller has it already (from
+/// [`hd_torsion_basis_canonical`](crate::hd::basis::hd_torsion_basis_canonical)).
+pub(crate) fn recover_response_with<L: HdLevel, P: Profiler>(
+    chal: &ChallengeRecovery<L>,
+    a_com: &Fp2<L>,
+    hcp: u32,
+    hcq: u32,
+    s: ResponseScalars,
+    basis: Option<(JacPoint<L>, JacPoint<L>)>,
+    prof: &mut P,
+) -> Result<ResponseRecovery<L>, ResponseError> {
     let ResponseScalars { a, b, c_or_d, q } = s;
     // The rule for the dropped scalar inverts a when a is odd and b
     // otherwise; with a and b both even it is not defined, and the
@@ -161,7 +176,10 @@ pub fn recover_response_prof<L: HdLevel, P: Profiler>(
     let r = L::R;
     let rescale = (L::TWO_ADIC_EXPONENT - r) as usize;
     let t = prof.now();
-    let (p_com, q_com) = hd_torsion_basis::<L>(a_com, hcp, hcq).ok_or(ResponseError::Other)?;
+    let (p_com, q_com) = match basis {
+        Some(b) => b,
+        None => hd_torsion_basis::<L>(a_com, hcp, hcq).ok_or(ResponseError::Other)?,
+    };
     prof.sub_add(6, prof.now() - t);
     let t = prof.now();
     let mut e_com = EcCurve::from_a(a_com).ok_or(ResponseError::Other)?;

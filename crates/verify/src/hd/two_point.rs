@@ -329,6 +329,7 @@ pub fn run_strategy_chain_two_point_prof<L: FpBackend, P: Profiler>(
             kernels: Vec::new(),
             codomains: Vec::new(),
             image_precomp: Vec::new(),
+            domain_inverse: Vec::new(),
         });
     }
     let strategy = optimised_strategy(l, STRATEGY_MUL_C);
@@ -345,6 +346,7 @@ pub fn run_strategy_chain_two_point_prof<L: FpBackend, P: Profiler>(
     let mut kernels: Vec<[ThetaPointDim4<L>; 4]> = Vec::with_capacity(l);
     let mut codomains: Vec<ThetaPointDim4<L>> = Vec::with_capacity(l);
     let mut image_precomp: Vec<[Fp2<L>; THETA_DIM4_N]> = Vec::with_capacity(l);
+    let mut domain_inverse: Vec<Option<[Fp2<L>; THETA_DIM4_N]>> = (0..l).map(|_| None).collect();
 
     for k in 0..l {
         let mut prev: u32 = level.iter().sum();
@@ -358,6 +360,9 @@ pub fn run_strategy_chain_two_point_prof<L: FpBackend, P: Profiler>(
             };
             if !ready {
                 return None;
+            }
+            if domain_inverse[k].is_none() {
+                domain_inverse[k] = cur.inv_null().cloned();
             }
             let s = strategy[strat_idx];
             level.push(s);
@@ -417,6 +422,7 @@ pub fn run_strategy_chain_two_point_prof<L: FpBackend, P: Profiler>(
         kernels,
         codomains,
         image_precomp,
+        domain_inverse,
     })
 }
 

@@ -41,8 +41,8 @@ use sqisign_verify::ec::{EcBasis, EcCurve};
 use sqisign_verify::fp::Fp2;
 use sqisign_verify::hd::{
     canonical_hints, canonical_scalars, encode_public_key, encode_signature, hd_challenge,
-    hd_challenge_len, hd_torsion_basis, is_good_degree, norm_equation_2f_minus_q, pk_wire_bytes,
-    sig_wire_bytes, HdLevel, MAX_CHAL_BYTES, MAX_GLUING_M, MAX_PK_WIRE_BYTES, U6, W,
+    hd_challenge_len, hd_torsion_basis, is_good_degree, pk_wire_bytes, sig_wire_bytes,
+    signer_keeps_degree, HdLevel, MAX_CHAL_BYTES, MAX_GLUING_M, MAX_PK_WIRE_BYTES, U6, W,
 };
 
 use crate::id2iso::{
@@ -120,6 +120,28 @@ pub enum CompactSignError {
     Encode,
 }
 
+/// A commitment computed outside the signer: the curve, the images of
+/// `E_0`'s basis of `E_0[2^f]` under the isogeny of `ideal`, and that ideal,
+/// of odd norm (what the signer's own commitment step produces). Lab,
+/// feature `masked`.
+#[cfg(feature = "masked")]
+#[derive(Clone)]
+pub struct Commitment<L: HdLevel, const N: usize> {
+    /// `E_com`.
+    pub curve: EcCurve<L>,
+    /// Images of the precomputed basis of `E_0[2^f]`.
+    pub basis: EcBasis<L>,
+    /// The ideal of the isogeny `E_0 -> E_com`, of odd norm.
+    pub ideal: QuatIdeal<N>,
+}
+
+/// The commitment the signer is given, if any (always none without the
+/// feature `masked`).
+#[cfg(feature = "masked")]
+type Given<'a, L, const N: usize> = Option<&'a Commitment<L, N>>;
+#[cfg(not(feature = "masked"))]
+type Given<'a, L, const N: usize> = Option<&'a (EcCurve<L>, EcBasis<L>, QuatIdeal<N>)>;
+
 /// How many response samples to try on one commitment before starting
 /// over with a fresh one.
 const MAX_RESPONSE_TRIES: usize = 4096;
@@ -139,7 +161,7 @@ fn seeded(entropy: &mut impl Rng, dom: &[u8; 3]) -> Option<ShakeRng> {
 }
 
 /// The hinted basis of `E[2^f]` as an x-only basis, with its hints.
-fn hinted_basis<L: HdLevel>(curve: &EcCurve<L>) -> Option<(EcBasis<L>, u32, u32)> {
+pub(crate) fn hinted_basis<L: HdLevel>(curve: &EcCurve<L>) -> Option<(EcBasis<L>, u32, u32)> {
     let (hp, hq) = canonical_hints::<L>(&curve.a)?;
     let (p, q) = hd_torsion_basis::<L>(&curve.a, hp, hq)?;
     let pmq = jac_add(&p, &q.neg(), curve);
@@ -268,6 +290,39 @@ pub fn compact_sign<L: HdLevel, const N: usize>(
     out: &mut [u8],
 ) -> Result<usize, CompactSignError> {
     compact_sign_stats(params, pk, sk, msg, entropy, out).map(|(n, _)| n)
+}
+
+/// Sign `msg` on a commitment computed by the caller, one attempt: the
+/// challenge and the response for that commitment, or
+/// [`CompactSignError::NoGoodResponse`] if its response class gives no good
+/// degree within the sampling budget (the caller then brings another
+/// commitment). Lab, feature `masked`.
+#[cfg(feature = "masked")]
+pub fn compact_sign_on_commitment<L: HdLevel, const N: usize>(
+    params: &Params<N>,
+    pk: &CompactPublicKey<L>,
+    sk: &CompactSecretKey<L, N>,
+    msg: &[u8],
+    entropy: &mut impl Rng,
+    out: &mut [u8],
+    commitment: &Commitment<L, N>,
+) -> Result<usize, CompactSignError> {
+    let mut rng = seeded(entropy, b"csg").ok_or(CompactSignError::Entropy)?;
+    let mut stats = CompactSignStats::default();
+    let mut rec = SignRecords::default();
+    sign_one_commitment(
+        params,
+        pk,
+        sk,
+        msg,
+        &mut rng,
+        out,
+        &mut stats,
+        MAX_RESPONSE_TRIES,
+        ResponseLoop::Once,
+        &mut rec,
+        Some(commitment),
+    )
 }
 
 /// What the response sampler did for one signature: how many lattice
@@ -462,6 +517,7 @@ fn sign_with_budget<L: HdLevel, const N: usize>(
             max_tries,
             response_loop,
             rec,
+            None,
         ) {
             Ok(n) => return Ok((n, stats)),
             // failures of this commitment: try another
@@ -492,6 +548,7 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
     max_tries: usize,
     response_loop: ResponseLoop,
     rec: &mut SignRecords<N>,
+    given: Given<'_, L, N>,
 ) -> Result<usize, CompactSignError> {
     use CompactSignError as E;
     let alg = &params.alg;
@@ -503,26 +560,34 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
     let four = Ibz::<N>::set(4, 4);
     let nine = Ibz::<N>::set(9, 5);
 
-    // commitment (round 3)
-    let (mut e_com, b_com, ideal_commit) = loop {
-        let t = profile::now();
-        let Some(ideal) =
-            QuatIdeal::random_given_prime_norm(&params.sec_degree, alg, rng).map(Zeroizing::new)
-        else {
-            continue;
-        };
-        let Some((beta, ideal)) = ideal.small_equivalent_coprime(Some(&Ibz::two()), alg, rng)
-        else {
-            continue;
-        };
-        drop(Zeroizing::new(beta));
-        let ideal = Zeroizing::new(ideal);
-        profile::add(profile::HD_COMMIT_IDEAL, t);
-        let t = profile::now();
-        let evaluated = arbitrary_isogeny_evaluation::<L, N>(&ideal, alg, act, rng);
-        profile::add(profile::HD_COMMIT_ISOGENY, t);
-        if let Some((e, b)) = evaluated {
-            break (e, Zeroizing::new(b), ideal);
+    // commitment (round 3), unless one is given
+    #[cfg(feature = "masked")]
+    let given = given.map(|c| (c.curve.clone(), c.basis.clone(), c.ideal));
+    #[cfg(not(feature = "masked"))]
+    let given = given.cloned();
+    let (mut e_com, b_com, ideal_commit) = if let Some((e, b, i)) = given {
+        (e, Zeroizing::new(b), Zeroizing::new(i))
+    } else {
+        loop {
+            let t = profile::now();
+            let Some(ideal) = QuatIdeal::random_given_prime_norm(&params.sec_degree, alg, rng)
+                .map(Zeroizing::new)
+            else {
+                continue;
+            };
+            let Some((beta, ideal)) = ideal.small_equivalent_coprime(Some(&Ibz::two()), alg, rng)
+            else {
+                continue;
+            };
+            drop(Zeroizing::new(beta));
+            let ideal = Zeroizing::new(ideal);
+            profile::add(profile::HD_COMMIT_IDEAL, t);
+            let t = profile::now();
+            let evaluated = arbitrary_isogeny_evaluation::<L, N>(&ideal, alg, act, rng);
+            profile::add(profile::HD_COMMIT_ISOGENY, t);
+            if let Some((e, b)) = evaluated {
+                break (e, Zeroizing::new(b), ideal);
+            }
         }
     };
     let t = profile::now();
@@ -665,10 +730,11 @@ fn sign_one_commitment<L: HdLevel, const N: usize>(
             continue;
         }
         let t = profile::now();
-        let glues = matches!(
-            norm_equation_2f_minus_q(L::E_EMBED, &q6),
-            Some((_, a2)) if a2.trailing_zeros() as usize <= MAX_GLUING_M
-        );
+        // Also set aside here: a pair with 2 a1 + a2 = 2^(e/2 + 1), for
+        // which the middle of the verifier's chain is a product of two
+        // surfaces and the compact verifier rejects the honest signature
+        // (about one candidate in 2^88 at level I).
+        let glues = signer_keeps_degree(L::E_EMBED, &q6, MAX_GLUING_M);
         profile::add(profile::LOOP_NORM_EQUATION, t);
         if !glues {
             continue;
